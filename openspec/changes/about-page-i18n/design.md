@@ -19,12 +19,11 @@ The about page (`internal/features/help/about.templ`) renders all of its copy as
 - **Resolve each string with `i18n.T(ctx, "about.<key>")`, mirroring `help.templ`.** The template's implicit context (already exercised by `SignInGate`) provides the locale, so no `AboutPage` signature change is needed.
 - **Keep emoji icons and the `mailto:` link literal.** They are not language-dependent; only their surrounding copy moves to keys.
 - **YAML formatting: multi-line block scalars (`>-`), single-line double-quoted.** Matches project localization conventions; `i18n.T` returns the decoded string regardless.
-- **Render the four fair-play rules from one block scalar (`about.fairplay.rules`).** The task splits `rules` on newlines and renders each line as its own `<li>` (templ escapes text content, so there is no XSS). Alternative: a separate key per rule — rejected because the user explicitly designed the `>-` block to keep the list together for translators.
+- **Render the four fair-play rules as four separate keys (`about.fairplay.rules1-4`).** Each rule is a separate i18n key rendered as its own `<li>` in the template. Alternative: a single block scalar — rejected because templ does not support Go control flow (loops, conditionals) inside templ components, making it impossible to split a string on newlines within a template.
 - **Three keys added beyond the initially listed structure**, needed so no English remains templ-hardcoded: `about.goals.body` (summary paragraph after the cards), `about.fairplay.rulesHeading` ("What counts"), and `about.contact.body` ("Questions? Reach us at"). Recorded as assumptions.
 
 ## Risks / Trade-offs
 
-- **A translation containing a newline renders an extra list item; one without fewer.** → Mitigation: split on `\n` and trim each line so the list shape tracks the translation.
 - **New keys not yet in `en.yaml` cause `i18n.T` to emit the key name.** → Mitigation: pre-load every key in `en.yaml`; run `make i18n` (expected "up to date") and regenerate templ before shipping.
 - **Edit generated `es.yaml` / `pt.yaml`.** → They receive placeholder auto-generated labels now; expected, not a regression.
 
