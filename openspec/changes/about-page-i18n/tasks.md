@@ -6,12 +6,12 @@
 
 ## 2. Refactor about.templ to resolve copy through i18n keys
 
-- [ ] 2.1 Add the `github.com/invopop/ctxi18n/i18n` import to `internal/features/help/about.templ` and regenerate (`make templ`) — verify the templ compiles with no errors.
-- [ ] 2.2 Replace every hardcoded about-page string with `i18n.T(ctx, "about.<key>")` (heading titles, intro/goals/fairplay/antipatterns/future bodies, card titles/bodies, the "What counts" sub-heading, and contact). Keep emoji icons and the `mailto:help@julython.org` link literal. Verify by loading the page in `make dev` that it renders identically to before and a grep for remaining hard-coded copy returns nothing.
+- [x] 2.1 Add the `github.com/invopop/ctxi18n/i18n` import to `internal/features/help/about.templ` and regenerate (`make templ`) — verify the templ compiles with no errors.
+- [x] 2.2 Replace every hardcoded about-page string with `i18n.T(ctx, "about.<key>")` (heading titles, intro/goals/fairplay/antipatterns/future bodies, card titles/bodies, the "What counts" sub-heading, and contact). Keep emoji icons and the `mailto:help@julython.org` link literal. Verify by loading the page in `make dev` that it renders identically to before and a grep for remaining hard-coded copy returns nothing.
 
 ## 3. Render the fair-play rules as list items
 
-- [ ] 3.1 Split `about.fairplay.rules` on newlines and render each line as its own `<li>` (preserving the list styling). Verify in `make dev` that all four rules render as separate list items on the English page.
+- [x] 3.1 Split `about.fairplay.rules` on newlines and render each line as its own `<li>` (preserving the list styling). Verify in `make dev` that all four rules render as separate list items on the English page.
 
 ## 4. Verify localized rendering
 
