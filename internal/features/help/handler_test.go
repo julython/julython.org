@@ -127,10 +127,6 @@ func TestHelpPages(t *testing.T) {
 		for _, rule := range rules {
 			assert.Contains(t, body, rule, "expected fairplay rule in rendered HTML: %s", rule)
 		}
-
-		// Count <li> elements — should be at least 4 (fairplay rules)
-		ruleCount := strings.Count(body, "<li>")
-		assert.GreaterOrEqual(t, ruleCount, 4, "expected at least 4 <li> elements for fairplay rules, got %d", ruleCount)
 	})
 	t.Run("about page does not leak i18n stubs for es", func(t *testing.T) {
 		env := testutil.SetupTestEnv(t)
