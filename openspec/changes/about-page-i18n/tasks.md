@@ -2,7 +2,7 @@
 
 ## 1. Add the `about:` namespace to en.yaml
 
-- [ ] 1.1 Add an `about:` namespace to `internal/i18n/locales/en.yaml` with keys `about.intro.title/body/bodyFollowUp`, `about.goals.title/body/cards.{fun,learn,kind}.emoji/title/body`, `about.fairplay.title/body/rulesHeading/rules` (block scalar, 4 rules), `about.antipatterns.title/body/disclaimer`, `about.future.title/body/majordomoTitle/majordomoBody/majordomoBodyFollowUp`, `about.contact.body/email` (multi-line strings as `>-`, single-line as double-quoted). Verify by running `make i18n` and confirming it reports "up to date" with all keys detected (no missing-key warnings).
+- [x] 1.1 Add an `about:` namespace to `internal/i18n/locales/en.yaml` with keys `about.intro.title/body/bodyFollowUp`, `about.goals.title/body/cards.{fun,learn,kind}.emoji/title/body`, `about.fairplay.title/body/rulesHeading/rules` (block scalar, 4 rules), `about.antipatterns.title/body/disclaimer`, `about.future.title/body/majordomoTitle/majordomoBody/majordomoBodyFollowUp`, `about.contact.body/email` (multi-line strings as `>-`, single-line as double-quoted). Verify by running `make i18n` and confirming it reports "up to date" with all keys detected (no missing-key warnings).
 
 ## 2. Refactor about.templ to resolve copy through i18n keys
 
