@@ -338,7 +338,7 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 	var translations map[string]string
 	if !isEnglish && !dryRun {
 		client := NewOllamaClient()
-		if isOllamaAvailable(context.Background(), client.BaseURL) {
+		if client.isOllamaAvailable(context.Background()) {
 			translations, err = client.Translate(context.Background(), missingEntries, targetLang)
 			if err != nil {
 				if !allowFallback {
@@ -382,11 +382,19 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 
 	// Write flat keys.
 	for _, e := range singularGrouped[""] {
-		existing.root[e.key] = resolveValue(e, translations, allowFallback)
+		val := resolveValue(e, translations, allowFallback)
+		if val == "" && !allowFallback {
+			continue
+		}
+		existing.root[e.key] = val
 	}
 	for _, ns := range sortedNonEmpty(singularGrouped) {
 		for _, e := range singularGrouped[ns] {
-			setNestedValue(existing.root, ns+"."+e.key, resolveValue(e, translations, allowFallback))
+			val := resolveValue(e, translations, allowFallback)
+			if val == "" && !allowFallback {
+				continue
+			}
+			setNestedValue(existing.root, ns+"."+e.key, val)
 		}
 	}
 
@@ -429,8 +437,8 @@ func resolveValue(e missingEntry, translations map[string]string, allowFallback 
 			}
 		}
 		if !allowFallback {
-			logf("error: key %q not in Ollama response and --allow-fallback not set — aborting", e.key)
-			os.Exit(1)
+			logf("warning: key %q not translated by Ollama, leaving untranslated", e.key)
+			return ""
 		}
 		logf("warning: key %q not in Ollama response — falling back to keyToLabel", e.key)
 	}

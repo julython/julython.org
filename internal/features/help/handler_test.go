@@ -8,6 +8,7 @@ import (
 	"july/internal/testutil"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestHelpPages(t *testing.T) {
@@ -131,4 +132,23 @@ func TestHelpPages(t *testing.T) {
 		ruleCount := strings.Count(body, "<li>")
 		assert.GreaterOrEqual(t, ruleCount, 4, "expected at least 4 <li> elements for fairplay rules, got %d", ruleCount)
 	})
+	t.Run("about page does not leak i18n stubs for es", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		testutil.CreateTestScenario(t, env)
+
+		req, err := http.NewRequest(http.MethodGet, env.Server.URL+"/about", nil)
+		require.NoError(t, err)
+		req.Header.Set("Accept-Language", "es")
+		resp, err := env.Client.Do(req)
+		require.NoError(t, err)
+		body := testutil.DecodeBody(t, resp)
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+		stubs := []string{"default branch", "merge excluded", "rate limits", "ai assisted"}
+		for _, stub := range stubs {
+			assert.NotContains(t, body, stub, "es locale leaked stub fragment: %s", stub)
+		}
+	})
+
 }

@@ -215,7 +215,7 @@ create-game:  ## Create a new game
 # ============================================
 
 i18n:  ## Sync missing i18n keys to locale files
-	go run ./cmd/i18nsync -allow-fallback -locales=$(LOCALES_DIR)
+	go run ./cmd/i18nsync $(args) -locales=$(LOCALES_DIR)
 
 # ============================================
 # Help

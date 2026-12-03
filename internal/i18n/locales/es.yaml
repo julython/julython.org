@@ -84,43 +84,43 @@ es:
     WhatsHappening: ¿Qué Está Pasando?
     about:
         antipatterns:
-            body: body
-            disclaimer: disclaimer
-            title: title
+            body: Atacar a otros a través de nombres de proyectos o inundar a los mantenedores de código abierto con contribuciones de baja calidad no será tolerado. No hay premios; si así quieres pasar tus noches y fines de semana, por favor hazlo en otro lugar.
+            disclaimer: '* Violar estas normas puede resultar en la eliminación de tu cuenta y todos los puntos asociados.'
+            title: Antipatrones
         contact:
-            body: body
-            email: email
+            body: ¿Preguntas? Contáctanos en
+            email: help@julython.org
         fairplay:
-             body: body
-             rulesAiAssisted: ai assisted
-             rulesDefaultBranch: default branch
-             rulesHeading: heading
-             rulesMergeExcluded: merge excluded
-             rulesRateLimits: rate limits
-             title: title
+            body: Es bastante fácil manipular este sistema, por lo que hemos introducido algunas reglas para limitar a los actores malintencionados y el spam. Con el auge de los LLM y la codificación agentica, es aún más fácil inflar una puntuación artificialmente, así que hemos añadido algunas salvaguardas.
+            rulesAiAssisted: 'Los commits asistidos por IA son bienvenidos, siempre que sirvan a los objetivos #1 y #2 anteriores.'
+            rulesDefaultBranch: Solo se puntúan los commits fusionados en la rama por defecto.
+            rulesHeading: Qué cuenta
+            rulesMergeExcluded: Se excluyen los commits de fusión.
+            rulesRateLimits: Se aplican límites de tasa para evitar la inundación de commits.
+            title: Juego Limpio y IA
         future:
-            body: body
-            majordomoBody: body
-            majordomoBodyFollowUp: body follow up
-            majordomoTitle: title
-            title: title
+            body: Queremos empujarte a probar cosas nuevas y hacer que el desarrollo de software sea divertido y accesible. Nuestro sitio web y herramientas están diseñados para incentivarte a seguir subiendo tu puntuación un poco cada día.
+            majordomoBody: Estamos trabajando en un asistente local llamado majordomo. Vigila tus repositorios usando los mismos webhooks que configuraste para Julython, pero se ejecuta localmente, por lo que puede rastrear ramas y PRs y ayudar a asegurar que estés escribiendo pruebas y siguiendo buenos patrones mientras desarrollas.
+            majordomoBodyFollowUp: 'Para proteger tu privacidad y mantener los costos mínimos, majordomo está diseñado para funcionar solo con modelos locales. Los detalles completos aún se están desarrollando, pero la dirección es clara: un compañero de codificación privado y de bajo costo que te ayuda a crecer como desarrollador.'
+            majordomoTitle: Presentando majordomo
+            title: El Futuro
         goals:
-            body: body
+            body: Muchos de los participantes originales eran programadores de Python y la mayoría de los repositorios todavía se basan en Python hoy en día, pero no hay requisito de lenguaje. Obtén puntos contribuyendo a los repositorios; cuanto más enlaces y commits hagas, mayor será tu puntuación.
             cards:
                 fun:
-                    body: cards.fun.body
-                    title: cards.fun.title
+                    body: La regla más importante. Disfruta del viaje.
+                    title: ¡Diviértete!
                 kind:
-                    body: cards.kind.body
-                    title: cards.kind.title
+                    body: No seas grosero ni cruel con los demás en el juego.
+                    title: Sé Amable
                 learn:
-                    body: cards.learn.body
-                    title: cards.learn.title
-            title: title
+                    body: Prueba un nuevo lenguaje, framework o proyecto.
+                    title: Aprende Algo Nuevo
+            title: Objetivos
         intro:
-            body: body
-            bodyFollowUp: follow up
-            title: title
+            body: Julython fue fundada en 2012 en una reunión del Grupo de Usuarios de Python de Austin. La idea se basa tentativamente en el ahora extinto National Novel Writing Month (NaNoWriMo), donde se alentaba a los participantes a escribir una novela en 30 días durante noviembre. Nuestro objetivo es lograr que la gente contribuya a bases de código de código abierto y hacerlo divertido y gratificante. Registra tus repositorios con nuestro sistema de webhook y registramos y puntuamos tus commits durante todo el mes.
+            bodyFollowUp: Elegimos julio porque notamos que la asistencia a nuestras reuniones disminuía en el verano, ¡parece que a la gente le interesa menos la programación cuando hace buen tiempo!
+            title: Acerca de Julython
     players:
         NoBoards: no boards
         NoBoardsHint: no boards hint

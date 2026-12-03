@@ -173,19 +173,14 @@ en:
                     title: "Be Kind"
                     body: "Don't be rude or mean to others in the game."
         fairplay:
-            title: "Fair Play & AI"
+            title: "Fair Play and AI"
             body: >-
                 It's pretty easy to game this system, so we've introduced a few rules to limit bad
                 actors and spam. With the rise of LLMs and agentic coding it's even easier to run
                 up a score artificially — so we've added some guardrails.
             rulesHeading: "What counts"
-            rules: >-
-                Only commits merged into the <span class="text-gray-200 font-mono">default</span> branch are scored.
-                Merge commits are excluded.
-                Rate limits apply to prevent commit flooding.
-                AI-assisted commits are welcome — as long as they serve goals #1 and #2 above.
             rulesDefaultBranch: >-
-                Only commits merged into the <span class="text-gray-200 font-mono">default</span> branch are scored.
+                Only commits merged into the default branch are scored.
             rulesMergeExcluded: "Merge commits are excluded."
             rulesRateLimits: "Rate limits apply to prevent commit flooding."
             rulesAiAssisted: "AI-assisted commits are welcome — as long as they serve goals #1 and #2 above."
@@ -202,14 +197,14 @@ en:
                 We want to push you to try new things and make software development fun and
                 accessible. Our website and tools are designed to nudge you to keep your score
                 ticking up a little every day.
-            majordomoTitle: "Introducing <span class=\"font-mono\">majordomo</span>"
+            majordomoTitle: "Introducing majordomo"
             majordomoBody: >-
-                We're working on a local assistant called <span class="font-mono text-green-400">majordomo</span>.
+                We're working on a local assistant called majordomo.
                 It watches your repositories using the same webhooks you set up for Julython, but
                 runs locally — so it can track branches and PRs and help ensure you're writing
                 tests and following good patterns as you develop.
             majordomoBodyFollowUp: >-
-                To protect your privacy and keep costs minimal, <span class="font-mono text-green-400">majordomo</span> is
+                To protect your privacy and keep costs minimal, majordomo is
                 designed to work with local models only. The full details are still being worked out,
                 but the direction is clear: a private, low-cost coding companion that helps you
                 grow as a developer.

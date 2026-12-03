@@ -1,8 +1,6 @@
 package help
 
 import (
-	"html/template"
-
 	"github.com/invopop/ctxi18n/i18n"
 	"july/internal/components/layout"
 )
@@ -51,7 +49,7 @@ templ aboutPage(user *layout.UserInfo) {
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-3">
 				<h3 class="text-lg font-semibold text-purple-300">{ i18n.T(ctx, "about.fairplay.rulesHeading") }</h3>
 				<ul class="list-disc list-inside space-y-2 text-gray-400 text-sm">
-					<li>{ template.HTML(i18n.T(ctx, "about.fairplay.rulesDefaultBranch")) }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rulesDefaultBranch") }</li>
 					<li>{ i18n.T(ctx, "about.fairplay.rulesMergeExcluded") }</li>
 					<li>{ i18n.T(ctx, "about.fairplay.rulesRateLimits") }</li>
 					<li>{ i18n.T(ctx, "about.fairplay.rulesAiAssisted") }</li>
@@ -72,13 +70,13 @@ templ aboutPage(user *layout.UserInfo) {
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-3">
 				<h3 class="text-lg font-semibold text-purple-300">
-					{ template.HTML(i18n.T(ctx, "about.future.majordomoTitle")) }
+					{ i18n.T(ctx, "about.future.majordomoTitle") }
 				</h3>
 				<p class="text-gray-400 leading-relaxed">
-					{ template.HTML(i18n.T(ctx, "about.future.majordomoBody")) }
+					{ i18n.T(ctx, "about.future.majordomoBody") }
 				</p>
 				<p class="text-gray-400 leading-relaxed">
-					{ template.HTML(i18n.T(ctx, "about.future.majordomoBodyFollowUp")) }
+					{ i18n.T(ctx, "about.future.majordomoBodyFollowUp") }
 				</p>
 			</div>
 			<p class="text-gray-400">
