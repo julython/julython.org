@@ -91,17 +91,13 @@ pt:
             body: body
             email: email
         fairplay:
-            body: body
-            rules1: rules1
-            rules2: rules2
-            rules3: rules3
-            rules4: rules4
-            rulesAiAssisted: ai assisted
-            rulesDefaultBranch: default branch
-            rulesHeading: heading
-            rulesMergeExcluded: merge excluded
-            rulesRateLimits: rate limits
-            title: title
+             body: body
+             rulesAiAssisted: ai assisted
+             rulesDefaultBranch: default branch
+             rulesHeading: heading
+             rulesMergeExcluded: merge excluded
+             rulesRateLimits: rate limits
+             title: title
         future:
             body: body
             majordomoBody: body
