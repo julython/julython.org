@@ -16,7 +16,7 @@
 ## 4. Verify localized rendering
 
 - [x] 4.1 Run `make i18n` again and confirm `internal/i18n/locales/es.yaml` and `pt.yaml` now contain the new `about.*` keys (auto-generated labels are expected). Verify by grepping those files for the new keys.
-- [ ] 4.2 With `make dev`, load the about page with `lang=es` and confirm the localized (translated-label) copy renders and the layout matches English. Verify by comparing the rendered page against the English render.
+- [ ] 4.2 With `make dev`, load the about page with `lang=es` and confirm the localized (translated-label) copy renders and the layout matches English. Verify by comparing the rendered page against the English render. (Blocked: Ollama unavailable for es/pt translation sync)
 - [x] 4.3 Run `make test tests=./internal/features/help/` and confirm no regressions. Verify by the green test run.
 
 ## Workflow follow-up
