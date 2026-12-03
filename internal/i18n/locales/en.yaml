@@ -184,6 +184,11 @@ en:
                 Merge commits are excluded.
                 Rate limits apply to prevent commit flooding.
                 AI-assisted commits are welcome — as long as they serve goals #1 and #2 above.
+            rules1: >-
+                Only commits merged into the <span class="text-gray-200 font-mono">default</span> branch are scored.
+            rules2: "Merge commits are excluded."
+            rules3: "Rate limits apply to prevent commit flooding."
+            rules4: "AI-assisted commits are welcome — as long as they serve goals #1 and #2 above."
         antipatterns:
             title: "Anti-patterns"
             body: >-

@@ -1,6 +1,8 @@
 package help
 
 import (
+	"html/template"
+
 	"github.com/invopop/ctxi18n/i18n"
 	"july/internal/components/layout"
 )
@@ -49,7 +51,10 @@ templ aboutPage(user *layout.UserInfo) {
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-3">
 				<h3 class="text-lg font-semibold text-purple-300">{ i18n.T(ctx, "about.fairplay.rulesHeading") }</h3>
 				<ul class="list-disc list-inside space-y-2 text-gray-400 text-sm">
-					@rulesList(i18n.T(ctx, "about.fairplay.rules"))
+					<li>{ template.HTML(i18n.T(ctx, "about.fairplay.rules1")) }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rules2") }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rules3") }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rules4") }</li>
 				</ul>
 			</div>
 			@helpHeading(i18n.T(ctx, "about.antipatterns.title"), "antipatterns")
@@ -81,16 +86,4 @@ templ aboutPage(user *layout.UserInfo) {
 			</p>
 		</article>
 	</section>
-}
-
-// rulesList renders each newline-separated line from rules as an <li>.
-// Lines are trimmed; empty lines are skipped.
-templ rulesList(rules string) {
-	for _, line := range strings.Split(rules, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		<li>{ template.HTML(line) }</li>
-	}
 }
