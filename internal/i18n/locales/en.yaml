@@ -139,3 +139,75 @@ en:
         SelectTileForAI: Select a tile for AI analysis
         ThisWeek: this week
         UniqueDirs: unique dirs
+    about:
+        intro:
+            title: About Julython
+            body: >-
+                Julython was founded in 2012 at an Austin Python Users Group meeting. The idea is
+                loosely based on the now defunct National Novel Writing Month (NaNoWriMo),
+                where participants were encouraged to write a novel in 30 days during November. Our
+                goal is to get people to contribute to open source code bases and make it fun and
+                rewarding. Register your repositories with our webhook system and we'll record and
+                score your commits throughout the month.
+            bodyFollowUp: >-
+                We chose July because we noticed attendance at our meetups dropped off in the summer —
+                it seems people are less interested in coding when it's nice outside!
+        goals:
+            title: Goals
+            body: >-
+                Many of the original participants were Python programmers and the majority of
+                repositories are still Python-based today — but there's no language requirement.
+                Score points by contributing to repositories; the more you link and commit to,
+                the higher your score.
+            cards:
+                fun:
+                    emoji: "🎉"
+                    title: "Have Fun!"
+                    body: "The most important rule. Enjoy the journey."
+                learn:
+                    emoji: "🧠"
+                    title: "Learn Something New"
+                    body: "Try a new language, framework, or project."
+                kind:
+                    emoji: "🤝"
+                    title: "Be Kind"
+                    body: "Don't be rude or mean to others in the game."
+        fairplay:
+            title: "Fair Play and AI"
+            body: >-
+                It's pretty easy to game this system, so we've introduced a few rules to limit bad
+                actors and spam. With the rise of LLMs and agentic coding it's even easier to run
+                up a score artificially — so we've added some guardrails.
+            rulesHeading: "What counts"
+            rulesDefaultBranch: >-
+                Only commits merged into the default branch are scored.
+            rulesMergeExcluded: "Merge commits are excluded."
+            rulesRateLimits: "Rate limits apply to prevent commit flooding."
+            rulesAiAssisted: "AI-assisted commits are welcome — as long as they serve goals #1 and #2 above."
+        antipatterns:
+            title: "Anti-patterns"
+            body: >-
+                Attacking others through project names or flooding open source maintainers with
+                low-quality contributions will not be tolerated. There are no prizes — if that's
+                how you want to spend your nights and weekends, please do so somewhere else.
+            disclaimer: "* Violating these norms may result in your account and all associated points being removed."
+        future:
+            title: "The Future"
+            body: >-
+                We want to push you to try new things and make software development fun and
+                accessible. Our website and tools are designed to nudge you to keep your score
+                ticking up a little every day.
+            majordomoTitle: "Introducing majordomo"
+            majordomoBody: >-
+                We're working on a local assistant called majordomo.
+                It watches your repositories using the same webhooks you set up for Julython, but
+                runs locally — so it can track branches and PRs and help ensure you're writing
+                tests and following good patterns as you develop.
+            majordomoBodyFollowUp: >-
+                To protect your privacy and keep costs minimal, majordomo is
+                designed to work with local models only. The full details are still being worked out,
+                but the direction is clear: a private, low-cost coding companion that helps you
+                grow as a developer.
+        contact:
+            body: "Questions? Reach us at "
+            email: "help@julython.org"

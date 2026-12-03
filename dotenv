@@ -22,3 +22,9 @@ JULY_DATABASE_NAME=july
 
 # Optional: Redis for sessions
 JULY_REDIS_URL=redis://localhost:6379
+
+# i18n settings
+OLLAMA_AUTH_HEADER=
+OLLAMA_API_KEY=
+OLLAMA_API_URL=
+I18N_MODEL=

@@ -60,6 +60,9 @@ func SetLanguage(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 	})
 
-	ref := shared.SafeRedirect(r.Header.Get("Referer"))
+	ref := shared.SafeRedirect(r.URL.Query().Get("return"))
+	if ref == "/" {
+		ref = shared.SafeRedirect(r.Header.Get("Referer"))
+	}
 	http.Redirect(w, r, ref, http.StatusSeeOther)
 }

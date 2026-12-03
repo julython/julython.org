@@ -96,9 +96,9 @@ templ navbar(data LayoutData) {
 				<div class="border-t border-white/10 mt-2 pt-3 space-y-1">
 					<p class="text-xs font-semibold uppercase tracking-wider text-gray-500 px-3 mt-3 mb-2">{ i18n.T(ctx, "Language") }</p>
 					{{ lang := ctxi18n.Locale(ctx).Code() }}
-					<a href="/set-language?lang=en" class={ "flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-white/5 transition-colors", templ.KV("text-july-400 font-bold", lang == "en"), templ.KV("text-gray-400 hover:text-white", lang != "en") }>🇺🇸 English</a>
-					<a href="/set-language?lang=es" class={ "flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-white/5 transition-colors", templ.KV("text-july-400 font-bold", lang == "es"), templ.KV("text-gray-400 hover:text-white", lang != "es") }>🇪🇸 Español</a>
-					<a href="/set-language?lang=pt" class={ "flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-white/5 transition-colors", templ.KV("text-july-400 font-bold", lang == "pt"), templ.KV("text-gray-400 hover:text-white", lang != "pt") }>🇧🇷 Português</a>
+					<a href={ templ.SafeURL(fmt.Sprintf("/set-language?lang=en&return=%s", data.CurrentPath)) } class={ "flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-white/5 transition-colors", templ.KV("text-july-400 font-bold", lang == "en"), templ.KV("text-gray-400 hover:text-white", lang != "en") }>🇺🇸 English</a>
+					<a href={ templ.SafeURL(fmt.Sprintf("/set-language?lang=es&return=%s", data.CurrentPath)) } class={ "flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-white/5 transition-colors", templ.KV("text-july-400 font-bold", lang == "es"), templ.KV("text-gray-400 hover:text-white", lang != "es") }>🇪🇸 Español</a>
+					<a href={ templ.SafeURL(fmt.Sprintf("/set-language?lang=pt&return=%s", data.CurrentPath)) } class={ "flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-white/5 transition-colors", templ.KV("text-july-400 font-bold", lang == "pt"), templ.KV("text-gray-400 hover:text-white", lang != "pt") }>🇧🇷 Português</a>
 				</div>
 			</div>
 		</div>
@@ -140,13 +140,13 @@ templ LanguageDropdown(data LayoutData) {
 		</button>
 		<div id="language-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-surface-light rounded-lg shadow-xl border border-white/10 py-2">
 			<div class="px-4 py-2 text-xs text-gray-400 uppercase tracking-wider">{ i18n.T(ctx, "Language") }</div>
-			<a href="/set-language?lang=en" class={ "w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-2", templ.KV("text-july-400 font-bold", lang == "en"), templ.KV("text-gray-300", lang != "en") }>
+			<a href={ templ.SafeURL(fmt.Sprintf("/set-language?lang=en&return=%s", data.CurrentPath)) } class={ "w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-2", templ.KV("text-july-400 font-bold", lang == "en"), templ.KV("text-gray-300", lang != "en") }>
 				🇺🇸 English
 			</a>
-			<a href="/set-language?lang=es" class={ "w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-2", templ.KV("text-july-400 font-bold", lang == "es"), templ.KV("text-gray-300", lang != "es") }>
+			<a href={ templ.SafeURL(fmt.Sprintf("/set-language?lang=es&return=%s", data.CurrentPath)) } class={ "w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-2", templ.KV("text-july-400 font-bold", lang == "es"), templ.KV("text-gray-300", lang != "es") }>
 				🇪🇸 Español
 			</a>
-			<a href="/set-language?lang=pt" class={ "w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-2", templ.KV("text-july-400 font-bold", lang == "pt"), templ.KV("text-gray-300", lang != "pt") }>
+			<a href={ templ.SafeURL(fmt.Sprintf("/set-language?lang=pt&return=%s", data.CurrentPath)) } class={ "w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-2", templ.KV("text-july-400 font-bold", lang == "pt"), templ.KV("text-gray-300", lang != "pt") }>
 				🇧🇷 Português
 			</a>
 		</div>

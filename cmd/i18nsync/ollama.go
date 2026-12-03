@@ -15,9 +15,9 @@ import (
 
 // ollamaChatRequest is the request body for Ollama's /v1/chat/completions endpoint.
 type ollamaChatRequest struct {
-	Model    string               `json:"model"`
-	Messages []ollamaChatMessage  `json:"messages"`
-	Stream   bool                 `json:"stream"`
+	Model    string              `json:"model"`
+	Messages []ollamaChatMessage `json:"messages"`
+	Stream   bool                `json:"stream"`
 }
 
 // ollamaChatMessage represents a message in the chat request.
@@ -28,16 +28,16 @@ type ollamaChatMessage struct {
 
 // ollamaChatResponse is the non-streamed response from Ollama's /v1/chat/completions endpoint.
 type ollamaChatResponse struct {
-	Choices []ollamaChoice        `json:"choices"`
-	Usage   ollamaUsage           `json:"usage"`
-	Error   *ollamaError          `json:"error,omitempty"`
+	Choices []ollamaChoice `json:"choices"`
+	Usage   ollamaUsage    `json:"usage"`
+	Error   *ollamaError   `json:"error,omitempty"`
 }
 
 // ollamaChoice represents a single choice in the v1 response.
 type ollamaChoice struct {
-	Index        int                 `json:"index"`
-	Message      ollamaChatMessage   `json:"message"`
-	FinishReason string              `json:"finish_reason"`
+	Index        int               `json:"index"`
+	Message      ollamaChatMessage `json:"message"`
+	FinishReason string            `json:"finish_reason"`
 }
 
 // ollamaUsage provides token usage statistics.
@@ -56,13 +56,16 @@ type ollamaError struct {
 
 // OllamaClient wraps connection details for a local Ollama instance.
 type OllamaClient struct {
-	BaseURL string
-	Model   string
-	HTTP    *http.Client
+	BaseURL   string
+	Model     string
+	AuthToken string
+	HTTP      *http.Client
 }
 
 // NewOllamaClient creates a client configured from environment variables.
 // Defaults: OLLAMA_API_URL=http://localhost:11434, I18N_MODEL=llama3.2:3b.
+// Auth is driven by OLLAMA_API_KEY (optional). OLLAMA_AUTH_HEADER may override
+// the header name used to carry the token.
 func NewOllamaClient() *OllamaClient {
 	url := os.Getenv("OLLAMA_API_URL")
 	if url == "" {
@@ -73,11 +76,32 @@ func NewOllamaClient() *OllamaClient {
 		model = "llama3.2:3b"
 	}
 	return &OllamaClient{
-		BaseURL: url,
-		Model:   model,
+		BaseURL:   url,
+		Model:     model,
+		AuthToken: os.Getenv("OLLAMA_API_KEY"),
 		HTTP: &http.Client{
 			Timeout: 120 * time.Second,
 		},
+	}
+}
+
+// applyAuth attaches credentials to an outgoing request. When a token is
+// configured it sets either the standard Authorization: Bearer header or, if
+// OLLAMA_AUTH_HEADER is set, that custom header name carrying the raw token.
+func (c *OllamaClient) applyAuth(req *http.Request) {
+	if c.AuthToken == "" {
+		return
+	}
+	headerName := "Authorization"
+	if custom := strings.TrimSpace(os.Getenv("OLLAMA_AUTH_HEADER")); custom != "" {
+		headerName = custom
+		req.Header.Set(custom, c.AuthToken)
+	} else {
+		req.Header.Set(headerName, "Bearer "+c.AuthToken)
+	}
+	if os.Getenv("I18N_SYNC_DEBUG") != "" {
+		fmt.Printf("[i18nsync] auth: %q header set (token length %d)\n",
+			headerName, len(c.AuthToken))
 	}
 }
 
@@ -125,6 +149,7 @@ JSON output:`, targetLang, pairs.String(), targetLang)
 		return nil, fmt.Errorf("create request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	c.applyAuth(req)
 
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
@@ -184,14 +209,16 @@ JSON output:`, targetLang, pairs.String(), targetLang)
 	return result, nil
 }
 
-// isOllamaAvailable checks if Ollama is reachable without making a full translation call.
-func isOllamaAvailable(ctx context.Context, baseURL string) bool {
-	client := &http.Client{Timeout: 5 * time.Second}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/api/tags", nil)
+// isOllamaAvailable checks if Ollama is reachable. The check authenticates (when a
+// token is configured) so callers can distinguish reachability/auth failures rather
+// than treating an auth-denied endpoint as merely offline.
+func (c *OllamaClient) isOllamaAvailable(ctx context.Context) bool {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+"/v1/models", nil)
 	if err != nil {
 		return false
 	}
-	resp, err := client.Do(req)
+	c.applyAuth(req)
+	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return false
 	}

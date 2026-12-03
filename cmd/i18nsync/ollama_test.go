@@ -48,21 +48,21 @@ func TestIsOllamaAvailable(t *testing.T) {
 	}))
 	defer okServer.Close()
 
-	if !isOllamaAvailable(context.Background(), okServer.URL) {
+	if !(&OllamaClient{BaseURL: okServer.URL, HTTP: &http.Client{Timeout: 5 * time.Second}}).isOllamaAvailable(context.Background()) {
 		t.Error("expected Ollama to be available")
 	}
 
 	// Server that doesn't respond.
 	// We use a port that nothing listens on.
-	if isOllamaAvailable(context.Background(), "http://localhost:1") {
+	if (&OllamaClient{BaseURL: "http://localhost:1", HTTP: &http.Client{Timeout: 5 * time.Second}}).isOllamaAvailable(context.Background()) {
 		t.Error("expected Ollama to be unavailable on unused port")
 	}
 }
 
 func TestTranslate_success(t *testing.T) {
 	want := map[string]string{
-		"Home":     "Inicio",
-		"SignIn":   "Iniciar sesion",
+		"Home":   "Inicio",
+		"SignIn": "Iniciar sesion",
 	}
 	resp := map[string]interface{}{
 		"choices": []map[string]interface{}{
@@ -75,9 +75,9 @@ func TestTranslate_success(t *testing.T) {
 			},
 		},
 		"usage": map[string]int{
-			"prompt_tokens":       10,
-			"completion_tokens":   20,
-			"total_tokens":        30,
+			"prompt_tokens":     10,
+			"completion_tokens": 20,
+			"total_tokens":      30,
 		},
 	}
 
@@ -238,9 +238,9 @@ func TestTranslate_stripsMarkdownFences(t *testing.T) {
 				},
 			},
 			"usage": map[string]int{
-				"prompt_tokens":       5,
-				"completion_tokens":   10,
-				"total_tokens":        15,
+				"prompt_tokens":     5,
+				"completion_tokens": 10,
+				"total_tokens":      15,
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -320,17 +320,17 @@ func TestTranslate_success_fullKey(t *testing.T) {
 		"profile.webhooksSubtitle": "Webhooks conectados",
 	}
 	resp := map[string]interface{}{
-			"choices": []map[string]interface{}{
-				{
-					"message": map[string]interface{}{
-						"role":    "assistant",
-						"content": mapToString(want),
-					},
-					"finish_reason": "stop",
+		"choices": []map[string]interface{}{
+			{
+				"message": map[string]interface{}{
+					"role":    "assistant",
+					"content": mapToString(want),
 				},
+				"finish_reason": "stop",
 			},
-			"usage": map[string]int{},
-		}
+		},
+		"usage": map[string]int{},
+	}
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -349,5 +349,65 @@ func TestTranslate_success_fullKey(t *testing.T) {
 		t.Error("missing key profile.webhooksSubtitle")
 	} else if got != "Webhooks conectados" {
 		t.Errorf("profile.webhooksSubtitle = %q, want %q", got, "Webhooks conectados")
+	}
+}
+
+func TestTranslate_appliesAuthorizationHeader(t *testing.T) {
+	var gotAuth string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotAuth = r.Header.Get("Authorization")
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"choices": []map[string]interface{}{
+				{"message": map[string]interface{}{"role": "assistant", "content": "{}"}, "finish_reason": "stop"},
+			},
+		})
+	}))
+	defer server.Close()
+
+	c := &OllamaClient{BaseURL: server.URL, AuthToken: "secret-token", HTTP: &http.Client{Timeout: 10 * time.Second}}
+	if _, err := c.Translate(context.Background(), []missingEntry{{key: "Home"}}, "es"); err != nil {
+		t.Fatalf("Translate() error: %v", err)
+	}
+	if gotAuth != "Bearer secret-token" {
+		t.Errorf("Authorization header = %q, want %q", gotAuth, "Bearer secret-token")
+	}
+}
+
+func TestIsOllamaAvailable_appliesAuthorizationHeader(t *testing.T) {
+	var gotAuth string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotAuth = r.Header.Get("Authorization")
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	c := &OllamaClient{BaseURL: server.URL, AuthToken: "secret-token", HTTP: &http.Client{Timeout: 5 * time.Second}}
+	if !c.isOllamaAvailable(context.Background()) {
+		t.Fatal("expected Ollama to be available")
+	}
+	if gotAuth != "Bearer secret-token" {
+		t.Errorf("Authorization header = %q, want %q", gotAuth, "Bearer secret-token")
+	}
+}
+
+func TestApplyAuth_customHeaderAndNoToken(t *testing.T) {
+	t.Setenv("OLLAMA_AUTH_HEADER", "X-API-Key")
+
+	c := &OllamaClient{AuthToken: "secret-token"}
+	req, _ := http.NewRequest(http.MethodGet, "http://example.com", nil)
+	c.applyAuth(req)
+	if got := req.Header.Get("Authorization"); got != "" {
+		t.Errorf("unexpected Authorization header = %q, want none", got)
+	}
+	if got := req.Header.Get("X-API-Key"); got != "secret-token" {
+		t.Errorf("X-API-Key = %q, want %q", got, "secret-token")
+	}
+
+	noToken := &OllamaClient{}
+	req2, _ := http.NewRequest(http.MethodGet, "http://example.com", nil)
+	noToken.applyAuth(req2)
+	if got := req2.Header.Get("Authorization"); got != "" {
+		t.Errorf("expected no Authorization header when token unset, got %q", got)
 	}
 }
