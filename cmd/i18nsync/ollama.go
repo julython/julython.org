@@ -69,11 +69,11 @@ type OllamaClient struct {
 func NewOllamaClient() *OllamaClient {
 	url := os.Getenv("OLLAMA_API_URL")
 	if url == "" {
-		url = "http://jarvis.lan:9001/v1"
+		url = "http://localhost:11434"
 	}
 	model := os.Getenv("I18N_MODEL")
 	if model == "" {
-		model = "gemma-4-e2b-it-4bit"
+		model = "llama3.2:3b"
 	}
 	return &OllamaClient{
 		BaseURL:   url,
