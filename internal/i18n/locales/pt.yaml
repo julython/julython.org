@@ -38,12 +38,14 @@ pt:
     Language: Linguagem
     LanguageLeaderboard: Classificação de Linguagens
     Languages: Linguagens
+    LanguagesBreakdown: Divisão de Linguagens
     Leaderboard: Classificação
     Leaders: Líderes
     LoadMore: Carregar mais
     LoadingMore: carregando mais
     Next: próximo
     NoCommits: Ainda não há commits neste projeto.
+    NoData: Ainda não há dados disponíveis.
     NoLanguages: Ainda não há linguagens registradas.
     NoParticipants: Ainda não há participantes neste jogo.
     NoPosts: sem publicações
@@ -80,8 +82,48 @@ pt:
     WhatIsBody: Durante os meses de janeiro e julho, encorajamos desenvolvedores de todos os níveis a trabalhar em seus projetos pessoais um pouco a cada dia. É uma ótima desculpa para contribuir com as comunidades que você segue, ou até mesmo mergulhar em uma nova linguagem pela primeira vez.
     WhatIsTitle: O que é Julython?
     WhatsHappening: O Que Está Acontecendo?
-    LanguagesBreakdown: Divisão de Linguagens
-    NoData: Ainda não há dados disponíveis.
+    about:
+        antipatterns:
+            body: body
+            disclaimer: disclaimer
+            title: title
+        contact:
+            body: body
+            email: email
+        fairplay:
+            body: body
+            rules1: rules1
+            rules2: rules2
+            rules3: rules3
+            rules4: rules4
+            rulesHeading: heading
+            title: title
+        future:
+            body: body
+            majordomoBody: body
+            majordomoBodyFollowUp: body follow up
+            majordomoTitle: title
+            title: title
+        goals:
+            body: body
+            cards:
+                fun:
+                    body: cards.fun.body
+                    title: cards.fun.title
+                kind:
+                    body: cards.kind.body
+                    title: cards.kind.title
+                learn:
+                    body: cards.learn.body
+                    title: cards.learn.title
+            title: title
+        intro:
+            body: body
+            bodyFollowUp: follow up
+            title: title
+    players:
+        NoBoards: no boards
+        NoBoardsHint: no boards hint
     profile:
         accountInfo: informações da conta
         addWebhook: adicionar webhook
