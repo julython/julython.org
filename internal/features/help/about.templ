@@ -51,10 +51,10 @@ templ aboutPage(user *layout.UserInfo) {
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-3">
 				<h3 class="text-lg font-semibold text-purple-300">{ i18n.T(ctx, "about.fairplay.rulesHeading") }</h3>
 				<ul class="list-disc list-inside space-y-2 text-gray-400 text-sm">
-					<li>{ template.HTML(i18n.T(ctx, "about.fairplay.rules1")) }</li>
-					<li>{ i18n.T(ctx, "about.fairplay.rules2") }</li>
-					<li>{ i18n.T(ctx, "about.fairplay.rules3") }</li>
-					<li>{ i18n.T(ctx, "about.fairplay.rules4") }</li>
+					<li>{ template.HTML(i18n.T(ctx, "about.fairplay.rulesDefaultBranch")) }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rulesMergeExcluded") }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rulesRateLimits") }</li>
+					<li>{ i18n.T(ctx, "about.fairplay.rulesAiAssisted") }</li>
 				</ul>
 			</div>
 			@helpHeading(i18n.T(ctx, "about.antipatterns.title"), "antipatterns")
