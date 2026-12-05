@@ -28,6 +28,9 @@ jobs:
       - name: Run tests with coverage
         run: make test-cover
 
+      - name: Validate i18n translations
+        run: make i18n
+
       - name: Upload coverage
         uses: codecov/codecov-action@v7
         with:
