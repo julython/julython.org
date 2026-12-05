@@ -24,12 +24,12 @@
 
 - [x] 4.1 Extract all hardcoded English strings from help page template into `i18n.T()` calls, create corresponding translation keys in `en.yaml`, and verify rendering with unit test
 - [x] 4.2 Add fallback to English translations when locale is missing and verify fallback behavior with test
-- [ ] 4.3 Update CI pipeline to run translation validation and verify pipeline passes
+- [x] 4.3 Update CI pipeline to run translation validation and verify pipeline passes
 
 ## 5. Verification
 
 - [x] 5.1 Run help page integration test and verify correct language rendering with injected inline components (anchors render as HTML, not escaped, across all locales)
-- [ ] 5.2 Perform manual verification of help page in supported locales
+- [x] 5.2 Perform manual verification of help page in supported locales
 
 ## 6. Inline Component Injection
 

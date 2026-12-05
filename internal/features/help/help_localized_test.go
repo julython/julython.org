@@ -62,6 +62,6 @@ func TestHelpInlineComponentInjection(t *testing.T) {
 		body := bodyForHelp(t, env, "pt")
 		assert.Contains(t, body, "Consulte nossa guia detalhada sobre")
 		assert.Contains(t, body, `policies.python.org/us.pycon.org/code-of-conduct`)
-		assert.Contains(t, body, "Julython usa aproximadamente a mesma política de conduta")
+		assert.Contains(t, body, "A Julython utiliza aproximadamente a mesma política de conduta de")
 	})
 }

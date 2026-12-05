@@ -23,6 +23,19 @@ func Localized(ctx context.Context, placeholder string, component templ.Componen
 	return c18n.M{placeholder: localizedHTML{ctx: ctx, component: component}}
 }
 
+// LocalizedM returns a c18n.M with multiple placeholder substitutions for use
+// with i18n.T. All placeholders must be provided in a single map for the
+// substitution to work correctly.
+func LocalizedM(substitutions ...c18n.M) c18n.M {
+	result := c18n.M{}
+	for _, m := range substitutions {
+		for k, v := range m {
+			result[k] = v
+		}
+	}
+	return result
+}
+
 // localizedHTML renders its component to a string when fmt formats it (which is
 // exactly what c18n.M.Replace does while substituting %{placeholders}).
 type localizedHTML struct {

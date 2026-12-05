@@ -127,45 +127,45 @@ pt:
         aiButton: IA
         analysis: análise
         analysisAI: Análise de projetos e revisões IA
-        analysisFull: Julython runs a %{serverScan} (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10. The optional %{aiButton} button on each metric uses your browser's model only after L1 has found at least minimal evidence for that area (a %{nonZeroScore} score).
-        analysisRescanFull: If a metric shows 0/10, improve that part of the project (for example add a README or CI workflow), then use %{rescanAnalysis} on your project page. After the score updates, try the AI review again.
-        blogLink: Consulta nossa guia detalhada sobre %{link} para a explicação completa dos níveis, multiplicadores e como os pontos são calculados.
-        cocBehave: Be kind to others. Do not insult or put down other participants. Behave professionally. Remember that harassment and sexist, racist, or exclusionary jokes are not appropriate for Julython.
-        cocHarassmentFree: Julython is dedicated to providing a harassment-free experience for everyone, regardless of gender, sexual orientation, disability, physical appearance, body size, race, or religion. We do not tolerate harassment of Julython participants in any form.
-        cocThankYou: Thank you for helping make this a welcoming, friendly event for all.
-        cocViolating: Violating these rules may result in your account and all points associated removed.
+        analysisFull: Julython executa um %{serverScan} (L1) em repositórios do GitHub vinculados e pontua cada área —README, testes, CI, estrutura e mais— de 0 a 10. O botão %{aiButton} opcional em cada métrica usa o modelo do seu navegador apenas depois que o L1 encontrou pelo menos evidência mínima para essa área (uma pontuação %{nonZeroScore}).
+        analysisRescanFull: Se uma métrica mostrar 0/10, melhore essa parte do projeto (por exemplo, adicione um README ou fluxo de CI), então use %{rescanAnalysis} na sua página de projeto. Depois que a pontuação atualizar, tente a revisão de IA novamente.
+        blogLink: Consulte nossa guia detalhada sobre %{link} para a explicação completa dos níveis, multiplicadores e como os pontos são calculados.
+        cocBehave: Seja gentil com os outros. Não insulte ou menospreze outros participantes. Comportate de forma profissional. Lembre-se que assédio e piadas sexistas, racistas ou excludentes não são apropriados para a Julython.
+        cocHarassmentFree: A Julython se dedica a proporcionar uma experiência livre de assédio para todos, independentemente de gênero, orientação sexual, deficiência, aparência física, tamanho do corpo, raça ou religião. Não toleramos assédio de participantes da Julython em nenhuma forma.
+        cocThankYou: Obrigado por ajudar a tornar este um evento acolhedor e amigável para todos.
+        cocViolating: A violação destas regras pode resultar na remoção da sua conta e de todos os pontos associados.
         codeOfConduct: Qual é o código de conduta?
         commits: commits
         contactEmail: help@julython.org
-        contactNotePrefix: If you have any questions not answered below, please send an email to %{contactEmail}.
+        contactNotePrefix: Se tiver alguma pergunta que não seja respondida abaixo, por favor envie um e-mail para %{contactEmail}.
         contentType: Tipo de conteúdo
         editProfile: edite o seu perfil
         getStarted: Ajude-me a começar!
-        getStartedEmailNote: First %{editProfile} and add all the email addresses you use to commit with. This is how we'll identify you, we will not display or share this information.
-        gitCheckSetting: 'Check the existing setting:'
-        gitFixLast: 'Fix the email for the last commit:'
+        getStartedEmailNote: Primeiro %{editProfile} e adicione todos os endereços de e-mail que você usa para fazer commits. Esta é a forma como iremos identificá-lo, não exibiremos nem compartilharemos esta informação.
+        gitCheckSetting: 'Verifique a configuração existente:'
+        gitFixLast: 'Corrija o e-mail do último commit:'
         gitHelp: Por que é que os meus commits não aparecem?
-        gitHelpFull: Be sure to edit your profile and add the email you use to commit with.
-        gitSetValue: 'Set a new value:'
+        gitHelpFull: Certifique-se de editar o seu perfil e adicionar o e-mail que você usa para fazer commits.
+        gitSetValue: 'Defina um novo valor:'
         justPushEvent: Apenas o evento push
-        locationFull: First %{editProfile} and add your location.
-        locationValid: The location must be a valid 'city, state, country' location in the world.
+        locationFull: Primeiro %{editProfile} e adicione a sua localização.
+        locationValid: A localização deve ser uma localização válida 'cidade, estado, país' no mundo.
         manualSetup: Quer fazer manualmente?
-        metricAiReadyDesc: Tooling for AI-assisted development.
-        metricCiDesc: Continuous integration setup.
-        metricDepsDesc: Dependency manifests and updates.
-        metricDocsDesc: Docs beyond the README.
-        metricLintingDesc: Linters and style checks.
-        metricReadmeDesc: README presence and basic quality.
-        metricStructureDesc: Repository layout and organization.
-        metricTestsDesc: Test files and configuration.
+        metricAiReadyDesc: Ferramentas para desenvolvimento assistido por IA.
+        metricCiDesc: Configuração de integração contínua.
+        metricDepsDesc: Manifestos e atualizações de dependências.
+        metricDocsDesc: Documentação além do README.
+        metricLintingDesc: Linters e verificações de estilo.
+        metricReadmeDesc: Presença do README e qualidade básica.
+        metricStructureDesc: Layout e organização do repositório.
+        metricTestsDesc: Arquivos de teste e configuração.
         metrics: 8 métricas
         nonZeroScore: pontuação não zero
         payloadURL: URL de carga útil
-        pyConLink: Julython usa aproximadamente a mesma política de conduta de {link}.
+        pyConLink: A Julython utiliza aproximadamente a mesma política de conduta de %{link}.
         rescanAnalysis: Reescanear análise (L1)
         scoring: Como são pontuados os pontos?
-        scoringFull: 'Points come from two sources: your %{commits} and the %{analysis} of your projects. Each commit earns 1 point, and analysis scores your project across %{metrics} (README, tests, CI, structure, linting, dependencies, docs, AI readiness) on a 0–10 scale. Each metric has a level associated with it that multiplies the score for a max of 60 points. Up to 3 projects can be linked per player.'
+        scoringFull: 'Os pontos provêm de duas fontes: os seus %{commits} e a %{analysis} dos seus projetos. Cada commit ganha 1 ponto, e a análise pontua o seu projeto em %{metrics} (README, testes, CI, estrutura, linting, dependencies, docs, AI readiness) numa escala de 0–10. Cada métrica tem um nível associado que multiplica a pontuação para um máximo de 60 pontos. Podem ser vinculados até 3 projetos por jogador.'
         scoringMetrics:
             ai_ready:
                 text: Ferramentas para desenvolvimento assistido por IA.
@@ -195,23 +195,23 @@ pt:
         setLocation: Como defino a minha localização?
         setTeam: Como defino a minha equipa?
         settingsWebhooks: Definições → Webhooks
-        setupClick: Click %{addWebhookButton} — your next push will start scoring points!
-        setupContentType: Set %{contentType} to application/json.
-        setupEvent: Under %{justPushEvent} choose Just the push event.
-        setupPayload: Paste the URL into the %{payloadURL} field.
-        setupStep1: Navigate to your repository on GitHub and open %{settingsWebhooks}.
-        teamApproved: '* New teams must be approved first before they appear on the site.'
-        teamFull: First %{editProfile} and add your team.
-        teamSlugify: The team is a free form field. We slugify the contents so 'Worker Bees' and 'worker bees' both become 'worker-bees'.
+        setupClick: Clique em %{addWebhookButton} — o seu próximo push começará a pontuar!
+        setupContentType: Defina %{contentType} como application/json.
+        setupEvent: Em %{justPushEvent} selecione Apenas o evento push.
+        setupPayload: Cole a URL no campo %{payloadURL}.
+        setupStep1: Navegue até o seu repositório no GitHub e abra %{settingsWebhooks}.
+        teamApproved: '* Novas equipas devem ser aprovadas primeiro antes de aparecerem no site.'
+        teamFull: Primeiro %{editProfile} e adicione a sua equipa.
+        teamSlugify: A equipa é um campo livre. Normalizamos o conteúdo para que 'Worker Bees' e 'worker bees' ambos se tornem 'worker-bees'.
         timing: Quando contarão os meus commits?
-        timingEnd: End
-        timingEvent: Event
-        timingFull: You should use your local time to 'start' at midnight on the first day of the month, and 'end' at midnight on the last day of the month.
-        timingJanEnd: January 31st
-        timingJanStart: January 1st
-        timingJulyEnd: July 31st
-        timingJulyStart: July 1st
-        timingStart: Start
+        timingEnd: Hora de término
+        timingEvent: Evento
+        timingFull: Você deve usar o seu horário local para 'iniciar' à meia-noite do primeiro dia do mês, e 'terminar' à meia-noite do último dia do mês.
+        timingJanEnd: 31 de Janeiro
+        timingJanStart: 1º de Janeiro
+        timingJulyEnd: 31 de Julho
+        timingJulyStart: 1º de Julho
+        timingStart: Hora de início
         timingTable:
             january:
                 end: 31 de Janeiro
@@ -221,7 +221,7 @@ pt:
                 end: 31 de Julho
                 start: 1º de Julho
                 title: Julython
-        webhookIntro: Head to your %{webhookLink} page, find the repository you want to track, and click the %{addWebhookButton} button — we'll take care of the rest!
+        webhookIntro: Vá até a sua página de %{webhookLink}, encontre o repositório que deseja rastrear, e clique no botão %{addWebhookButton} — nós cuidamos do resto!
         webhookLink: Webhooks
     players:
         NoBoards: Sem tabuleiros ainda.
