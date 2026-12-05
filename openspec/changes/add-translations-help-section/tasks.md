@@ -17,22 +17,22 @@
 ## 3. Translation Content Creation
 
 - [x] 3.1 Create `en.yaml` entries for ALL help page text (paragraphs, table headers/cells, list descriptions, inline HTML elements like `<strong>`) and verify file format with `make i18n`
-- [ ] 3.2 Add Spanish (`es.yaml`) translations for ALL help page text and verify validation
-- [ ] 3.3 Add Portuguese (`pt.yaml`) translations for ALL help page text and verify validation
+- [x] 3.2 Add Spanish (`es.yaml`) translations for ALL help page text and verify validation
+- [x] 3.3 Add Portuguese (`pt.yaml`) translations for ALL help page text and verify validation
 
 ## 4. Implementation
 
-- [ ] 4.1 Extract all hardcoded English strings from help page template into `i18n.T()` calls, create corresponding translation keys in `en.yaml`, and verify rendering with unit test
-- [ ] 4.2 Add fallback to English translations when locale is missing and verify fallback behavior with test
+- [x] 4.1 Extract all hardcoded English strings from help page template into `i18n.T()` calls, create corresponding translation keys in `en.yaml`, and verify rendering with unit test
+- [x] 4.2 Add fallback to English translations when locale is missing and verify fallback behavior with test
 - [ ] 4.3 Update CI pipeline to run translation validation and verify pipeline passes
 
 ## 5. Verification
 
-- [ ] 5.1 Run help page integration test and verify correct language rendering with injected inline components (anchors render as HTML, not escaped, across all locales)
+- [x] 5.1 Run help page integration test and verify correct language rendering with injected inline components (anchors render as HTML, not escaped, across all locales)
 - [ ] 5.2 Perform manual verification of help page in supported locales
 
 ## 6. Inline Component Injection
 
-- [ ] 6.1 Implement `shared.Localized()` helper that accepts a context, placeholder name, and templ.Component, returning a c18n.M value for HTML injection, and verify behavior with unit test
-- [ ] 6.2 Write unit tests verifying that injected components render as raw HTML (not escaped), render with active locale context, and handle render errors gracefully
-- [ ] 6.3 Document the `shared.Localized()` API and the responsibility of callers to escape user-controlled text
+- [x] 6.1 Implement `shared.Localized()` helper that accepts a context, placeholder name, and templ.Component, returning a c18n.M value for HTML injection, and verify behavior with unit test
+- [x] 6.2 Write unit tests verifying that injected components render as raw HTML (not escaped), render with active locale context, and handle render errors gracefully
+- [x] 6.3 Document the `shared.Localized()` API and the responsibility of callers to escape user-controlled text
