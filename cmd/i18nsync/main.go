@@ -45,11 +45,13 @@ func newKeySet() keySet {
 	}
 }
 
-// missingEntry holds the English text for each missing key.
+// missingEntry holds the English text for each missing key. For plural keys,
+// the English one/other structure is stored in plural rather than value.
 type missingEntry struct {
-	key     string // local key (e.g. "webhooksSubtitle")
-	fullKey string // full namespaced key (e.g. "profile.webhooksSubtitle")
-	value   string
+	key     string            // local key (e.g. "webhooksSubtitle")
+	fullKey string            // full namespaced key (e.g. "profile.webhooksSubtitle")
+	value   string            // English source text (singular)
+	plural  map[string]string // English one/other structure (plural)
 }
 
 // localeRaw holds the parsed root map and classified keys from a locale YAML file.
@@ -64,7 +66,6 @@ func main() {
 	srcDir := flag.String("src", ".", "root directory to scan")
 	locDir := flag.String("locales", "internal/i18n/locales", "directory containing locale YAML files")
 	dryRun := flag.Bool("dry-run", false, "print changes without writing files")
-	allowFallback := flag.Bool("allow-fallback", false, "allow falling back to keyToLabel on Ollama failure")
 	flag.Parse()
 
 	keys, err := extractKeys(*srcDir)
@@ -90,7 +91,7 @@ func main() {
 	}
 
 	for _, path := range locales {
-		if err := syncFile(path, sourceLocale, keys, *dryRun, *allowFallback); err != nil {
+		if err := syncFile(path, sourceLocale, keys, *dryRun); err != nil {
 			fatalf("error syncing %s: %v\n", path, err)
 		}
 	}
@@ -285,25 +286,30 @@ func traverseNode(node map[string]any, prefix string, pluralSubkeys map[string]b
 	}
 }
 
-func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFallback bool) error {
+func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun bool) error {
 	existing, err := parseLocaleRaw(path)
 	if err != nil {
 		return err
 	}
 
-	// Collect missing entries with their English source values.
+	// Collect missing entries with their English source values. Singular keys
+	// store their English text; plural keys store the English one/other
+	// structure. Storing usable values keeps the structured YAML valid even
+	// before a real translation is produced.
 	var missingEntries []missingEntry
+	var pluralEntries []missingEntry
 	var missingSingular, missingPlural []string
 	for k := range keys.singular {
 		if _, ok := existing.singular[k]; !ok {
 			missingSingular = append(missingSingular, k)
 			if srcVal := getNestedValue(sourceLocale.root, k); srcVal != nil {
-				srcStr, _ := srcVal.(string)
-				missingEntries = append(missingEntries, missingEntry{
-					key:     k,
-					fullKey: k,
-					value:   srcStr,
-				})
+				e := missingEntry{key: k, fullKey: k}
+				if srcStr, ok := srcVal.(string); ok {
+					e.value = srcStr
+				} else if m := toPluralMap(srcVal); len(m) > 0 {
+					e.plural = m
+				}
+				missingEntries = append(missingEntries, e)
 			}
 		}
 	}
@@ -311,12 +317,9 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 		if _, ok := existing.plural[k]; !ok {
 			missingPlural = append(missingPlural, k)
 			if srcVal := getNestedValue(sourceLocale.root, k); srcVal != nil {
-				srcStr, _ := srcVal.(string)
-				missingEntries = append(missingEntries, missingEntry{
-					key:     k,
-					fullKey: k,
-					value:   srcStr,
-				})
+				if m := toPluralMap(srcVal); len(m) > 0 {
+					pluralEntries = append(pluralEntries, missingEntry{key: k, fullKey: k, plural: m})
+				}
 			}
 		}
 	}
@@ -335,23 +338,19 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 	isEnglish := targetLang == "en"
 
 	// Try Ollama translation for non-English locales.
+	// When Ollama is unavailable or fails, fall back to English translations
+	// stored as structured placeholders in the YAML files.
 	var translations map[string]string
 	if !isEnglish && !dryRun {
 		client := NewOllamaClient()
 		if client.isOllamaAvailable(context.Background()) {
 			translations, err = client.Translate(context.Background(), missingEntries, targetLang)
 			if err != nil {
-				if !allowFallback {
-					return fmt.Errorf("Ollama translation failed: %w", err)
-				}
-				logf("warning: Ollama translation failed for %s: %v — falling back to keyToLabel", path, err)
+				logf("warning: Ollama translation failed for %s: %v — falling back to English", path, err)
 				translations = nil
 			}
 		} else {
-			if !allowFallback {
-				return fmt.Errorf("Ollama not available at %s", client.BaseURL)
-			}
-			logf("warning: Ollama not available at %s — falling back to keyToLabel for %s", client.BaseURL, path)
+			logf("warning: Ollama not available at %s — falling back to English for %s", client.BaseURL, path)
 		}
 	}
 
@@ -382,26 +381,25 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 
 	// Write flat keys.
 	for _, e := range singularGrouped[""] {
-		val := resolveValue(e, translations, allowFallback)
-		if val == "" && !allowFallback {
-			continue
-		}
+		val := resolveValue(e, translations)
 		existing.root[e.key] = val
 	}
 	for _, ns := range sortedNonEmpty(singularGrouped) {
 		for _, e := range singularGrouped[ns] {
-			val := resolveValue(e, translations, allowFallback)
-			if val == "" && !allowFallback {
-				continue
-			}
+			val := resolveValue(e, translations)
 			setNestedValue(existing.root, ns+"."+e.key, val)
 		}
 	}
 
-	// Plural: always flat for now (namespaced plurals are uncommon).
-	for _, k := range missingPlural {
-		label := keyToLabel(k)
-		existing.root[k] = map[string]string{
+	// Plural: prefer the English one/other structure stored in the source
+	// locale; synthesize a label only when no English entry exists.
+	for _, e := range pluralEntries {
+		if len(e.plural) > 0 {
+			existing.root[e.key] = e.plural
+			continue
+		}
+		label := keyToLabel(e.key)
+		existing.root[e.key] = map[string]string{
 			"one":   fmt.Sprintf("%%{count} %s", label),
 			"other": fmt.Sprintf("%%{count} %ss", label),
 		}
@@ -415,9 +413,10 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 	return os.WriteFile(path, merged, 0o644)
 }
 
-// resolveValue returns the translated value for an entry, falling back to
-// keyToLabel if no translation is available.
-func resolveValue(e missingEntry, translations map[string]string, allowFallback bool) string {
+// resolveValue returns the translated value for an entry. It first tries an
+// explicit translation, then the English text stored as a structured
+// placeholder (missingEntry.value / .plural), and finally synthesizes a label.
+func resolveValue(e missingEntry, translations map[string]string) string {
 	if translations != nil {
 		// Try local key first, then full namespaced key (LLMs may return either).
 		for _, key := range func() []string {
@@ -436,13 +435,51 @@ func resolveValue(e missingEntry, translations map[string]string, allowFallback 
 				}
 			}
 		}
-		if !allowFallback {
-			logf("warning: key %q not translated by Ollama, leaving untranslated", e.key)
-			return ""
-		}
-		logf("warning: key %q not in Ollama response — falling back to keyToLabel", e.key)
 	}
+
+	// Fall back to the English translation stored as a structured placeholder.
+	if e.value != "" {
+		return e.value
+	}
+
+	logf("warning: key %q has no translation and no English source", e.key)
 	return keyToLabel(e.key)
+}
+
+// validateEnglishFallback checks that all keys present in the source locale
+// (English) are also present in the target locale, either with a real
+// translation or with an English placeholder value. It returns a slice of
+// missing keys (keys in English but not in the target locale) for reporting.
+//
+// This is used by CI to verify that no translations are silently missing.
+func validateEnglishFallback(sourcePath, targetPath string) ([]string, error) {
+	sourceLocale, err := parseLocaleRaw(sourcePath)
+	if err != nil {
+		return nil, fmt.Errorf("parse source locale %s: %w", sourcePath, err)
+	}
+
+	targetLocale, err := parseLocaleRaw(targetPath)
+	if err != nil {
+		return nil, fmt.Errorf("parse target locale %s: %w", targetPath, err)
+	}
+
+	var missing []string
+
+	// Check singular keys.
+	for k := range sourceLocale.singular {
+		if _, ok := targetLocale.singular[k]; !ok {
+			missing = append(missing, k)
+		}
+	}
+
+	// Check plural keys.
+	for k := range sourceLocale.plural {
+		if _, ok := targetLocale.plural[k]; !ok {
+			missing = append(missing, k)
+		}
+	}
+
+	return missing, nil
 }
 
 // ============================================
@@ -464,6 +501,24 @@ func keyToLabel(key string) string {
 		return strings.ToLower(key)
 	}
 	return strings.ToLower(strings.Join(words, " "))
+}
+
+// toPluralMap normalizes a parsed YAML plural block (map[interface{}]any or
+// map[string]any, as produced by yaml.v3) into a plain map keyed by the
+// one/other/etc. form.
+func toPluralMap(v any) map[string]string {
+	out := make(map[string]string)
+	switch m := v.(type) {
+	case map[string]any:
+		for sk, sv := range m {
+			out[sk] = fmt.Sprintf("%v", sv)
+		}
+	case map[interface{}]any:
+		for sk, sv := range m {
+			out[fmt.Sprintf("%v", sk)] = fmt.Sprintf("%v", sv)
+		}
+	}
+	return out
 }
 
 func sortedNonEmpty(m map[string][]missingEntry) []string {

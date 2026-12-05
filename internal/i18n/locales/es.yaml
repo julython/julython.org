@@ -121,9 +121,77 @@ es:
             body: Julython fue fundada en 2012 en una reunión del Grupo de Usuarios de Python de Austin. La idea se basa tentativamente en el ahora extinto National Novel Writing Month (NaNoWriMo), donde se alentaba a los participantes a escribir una novela en 30 días durante noviembre. Nuestro objetivo es lograr que la gente contribuya a bases de código de código abierto y hacerlo divertido y gratificante. Registra tus repositorios con nuestro sistema de webhook y registramos y puntuamos tus commits durante todo el mes.
             bodyFollowUp: Elegimos julio porque notamos que la asistencia a nuestras reuniones disminuía en el verano, ¡parece que a la gente le interesa menos la programación cuando hace buen tiempo!
             title: Acerca de Julython
+    help:
+        addWebhook: Añadir un webhook
+        addWebhookButton: + webhook
+        aiButton: IA
+        analysis: análisis
+        analysisAI: Análisis de proyectos y revisiones IA
+        analysisFull: Julython runs a %{serverScan} (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10. The optional %{aiButton} button on each metric uses your browser's model only after L1 has found at least minimal evidence for that area (a %{nonZeroScore} score).
+        analysisRescanFull: If a metric shows 0/10, improve that part of the project (for example add a README or CI workflow), then use %{rescanAnalysis} on your project page. After the score updates, try the AI review again.
+        blogLink: Consulta nuestra guía detallada sobre %{link} para conocer el desglose completo de niveles, multiplicadores y cómo se calculan los puntos.
+        cocBehave: Be kind to others. Do not insult or put down other participants. Behave professionally. Remember that harassment and sexist, racist, or exclusionary jokes are not appropriate for Julython.
+        cocHarassmentFree: Julython is dedicated to providing a harassment-free experience for everyone, regardless of gender, sexual orientation, disability, physical appearance, body size, race, or religion. We do not tolerate harassment of Julython participants in any form.
+        cocThankYou: Thank you for helping make this a welcoming, friendly event for all.
+        cocViolating: Violating these rules may result in your account and all points associated removed.
+        codeOfConduct: ¿Cuál es el código de conducta?
+        commits: commits
+        contactEmail: help@julython.org
+        contactNotePrefix: If you have any questions not answered below, please send an email to %{contactEmail}.
+        contentType: Tipo de contenido
+        editProfile: edita tu perfil
+        getStarted: ¡Ayúdame a empezar!
+        getStartedEmailNote: First %{editProfile} and add all the email addresses you use to commit with. This is how we'll identify you, we will not display or share this information.
+        gitCheckSetting: 'Check the existing setting:'
+        gitFixLast: 'Fix the email for the last commit:'
+        gitHelp: ¿Por qué no aparecen mis commits?
+        gitHelpFull: Be sure to edit your profile and add the email you use to commit with.
+        gitSetValue: 'Set a new value:'
+        justPushEvent: Solo el evento push
+        locationFull: First %{editProfile} and add your location.
+        locationValid: The location must be a valid 'city, state, country' location in the world.
+        manualSetup: ¿Quieres hacerlo manualmente?
+        metricAiReadyDesc: Tooling for AI-assisted development.
+        metricCiDesc: Continuous integration setup.
+        metricDepsDesc: Dependency manifests and updates.
+        metricDocsDesc: Docs beyond the README.
+        metricLintingDesc: Linters and style checks.
+        metricReadmeDesc: README presence and basic quality.
+        metricStructureDesc: Repository layout and organization.
+        metricTestsDesc: Test files and configuration.
+        metrics: 8 métricas
+        nonZeroScore: puntuación no cero
+        payloadURL: URL de carga útil
+        pyConLink: Julython aplica aproximadamente la misma política de conducta como {link}.
+        rescanAnalysis: Reescanear análisis (L1)
+        scoring: ¿Cómo se puntuán los puntos?
+        scoringFull: 'Points come from two sources: your %{commits} and the %{analysis} of your projects. Each commit earns 1 point, and analysis scores your project across %{metrics} (README, tests, CI, structure, linting, dependencies, docs, AI readiness) on a 0–10 scale. Each metric has a level associated with it that multiplies the score for a max of 60 points. Up to 3 projects can be linked per player.'
+        serverScan: análisis del servidor
+        setLocation: ¿Cómo establezco mi ubicación?
+        setTeam: ¿Cómo establezco mi equipo?
+        settingsWebhooks: Configuración → Webhooks
+        setupClick: Click %{addWebhookButton} — your next push will start scoring points!
+        setupContentType: Set %{contentType} to application/json.
+        setupEvent: Under %{justPushEvent} choose Just the push event.
+        setupPayload: Paste the URL into the %{payloadURL} field.
+        setupStep1: Navigate to your repository on GitHub and open %{settingsWebhooks}.
+        teamApproved: '* New teams must be approved first before they appear on the site.'
+        teamFull: First %{editProfile} and add your team.
+        teamSlugify: The team is a free form field. We slugify the contents so 'Worker Bees' and 'worker bees' both become 'worker-bees'.
+        timing: ¿Cuándo contarán mis commits?
+        timingEnd: End
+        timingEvent: Event
+        timingFull: You should use your local time to 'start' at midnight on the first day of the month, and 'end' at midnight on the last day of the month.
+        timingJanEnd: January 31st
+        timingJanStart: January 1st
+        timingJulyEnd: July 31st
+        timingJulyStart: July 1st
+        timingStart: Start
+        webhookIntro: Head to your %{webhookLink} page, find the repository you want to track, and click the %{addWebhookButton} button — we'll take care of the rest!
+        webhookLink: Webhooks
     players:
-        NoBoards: no boards
-        NoBoardsHint: no boards hint
+        NoBoards: No hay tableros aún.
+        NoBoardsHint: Enlaza tus repositorios para empezar visitando tu
     profile:
         accountInfo: info de cuenta
         addWebhook: Agregar webhook
