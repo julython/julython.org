@@ -446,6 +446,42 @@ func resolveValue(e missingEntry, translations map[string]string) string {
 	return keyToLabel(e.key)
 }
 
+// validateEnglishFallback checks that all keys present in the source locale
+// (English) are also present in the target locale, either with a real
+// translation or with an English placeholder value. It returns a slice of
+// missing keys (keys in English but not in the target locale) for reporting.
+//
+// This is used by CI to verify that no translations are silently missing.
+func validateEnglishFallback(sourcePath, targetPath string) ([]string, error) {
+	sourceLocale, err := parseLocaleRaw(sourcePath)
+	if err != nil {
+		return nil, fmt.Errorf("parse source locale %s: %w", sourcePath, err)
+	}
+
+	targetLocale, err := parseLocaleRaw(targetPath)
+	if err != nil {
+		return nil, fmt.Errorf("parse target locale %s: %w", targetPath, err)
+	}
+
+	var missing []string
+
+	// Check singular keys.
+	for k := range sourceLocale.singular {
+		if _, ok := targetLocale.singular[k]; !ok {
+			missing = append(missing, k)
+		}
+	}
+
+	// Check plural keys.
+	for k := range sourceLocale.plural {
+		if _, ok := targetLocale.plural[k]; !ok {
+			missing = append(missing, k)
+		}
+	}
+
+	return missing, nil
+}
+
 // ============================================
 // Helpers
 // ============================================

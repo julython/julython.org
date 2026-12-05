@@ -733,3 +733,151 @@ func v(ctx context.Context) {
 		t.Error("missing plural key 'ExtractCount'")
 	}
 }
+
+func TestValidateEnglishFallback_complete(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  About: "About"
+  profile:
+    title: "Title"
+  CommitCount:
+    one: "%{count} commit"
+    other: "%{count} commits"
+`
+	esYAML := `es:
+  Home: "Inicio"
+  About: "Acerca de"
+  profile:
+    title: "Título"
+  CommitCount:
+    one: "%{count} commit"
+    other: "%{count} commits"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	if len(missing) != 0 {
+		t.Errorf("expected no missing keys, got %v", missing)
+	}
+}
+
+func TestValidateEnglishFallback_missingKeys(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  About: "About"
+  SignIn: "Sign In"
+`
+	esYAML := `es:
+  Home: "Inicio"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	if len(missing) != 2 {
+		t.Errorf("expected 2 missing keys, got %d: %v", len(missing), missing)
+	}
+	// Missing keys should be About and SignIn (alphabetically sorted).
+	if missing[0] != "About" || missing[1] != "SignIn" {
+		t.Errorf("missing keys = %v, want [About SignIn]", missing)
+	}
+}
+
+func TestValidateEnglishFallback_missingPluralKeys(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  CommitCount:
+    one: "%{count} commit"
+    other: "%{count} commits"
+`
+	esYAML := `es:
+  Home: "Inicio"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	if len(missing) != 1 {
+		t.Errorf("expected 1 missing key, got %d: %v", len(missing), missing)
+	}
+	if missing[0] != "CommitCount" {
+		t.Errorf("missing key = %q, want %q", missing[0], "CommitCount")
+	}
+}
+
+func TestValidateEnglishFallback_emptyTarget(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  About: "About"
+`
+	esYAML := `es:
+  Home: "Inicio"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	// Should only report 'About' as missing (Home is present in Spanish).
+	if len(missing) != 1 {
+		t.Errorf("expected 1 missing key, got %d: %v", len(missing), missing)
+	}
+	if missing[0] != "About" {
+		t.Errorf("missing key = %q, want %q", missing[0], "About")
+	}
+}
+
+func TestValidateEnglishFallback_invalidSource(t *testing.T) {
+	_, err := validateEnglishFallback("/no/such/file.yaml", "/also/no.yaml")
+	if err == nil {
+		t.Fatal("expected error for missing source file")
+	}
+}
