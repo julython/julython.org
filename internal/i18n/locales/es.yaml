@@ -177,3 +177,31 @@ es:
         SelectTileForAI: Elige una ficha para el análisis con IA
         ThisWeek: esta semana
         UniqueDirs: carpetas distintas
+    help:
+        getStarted: ¡Ayúdame a empezar!
+        editProfile: edita tu perfil
+        contactEmail: help@julython.org
+        addWebhook: Añadir un webhook
+        webhookLink: Webhooks
+        manualSetup: ¿Quieres hacerlo manualmente?
+        settingsWebhooks: Configuración → Webhooks
+        addWebhookButton: + webhook
+        payloadURL: URL de carga útil
+        contentType: Tipo de contenido
+        justPushEvent: Solo el evento push
+        scoring: ¿Cómo se puntuán los puntos?
+        commits: commits
+        analysis: análisis
+        metrics: 8 métricas
+        blogLink: blog
+        analysisAI: Análisis de proyectos y revisiones IA
+        serverScan: análisis del servidor
+        aiButton: IA
+        nonZeroScore: puntuación no cero
+        rescanAnalysis: Reescanear análisis (L1)
+        timing: ¿Cuándo contarán mis commits?
+        gitHelp: ¿Por qué no aparecen mis commits?
+        setLocation: ¿Cómo establezco mi ubicación?
+        setTeam: ¿Cómo establezco mi equipo?
+        codeOfConduct: ¿Cuál es el código de conducta?
+        pyConLink: PyCon

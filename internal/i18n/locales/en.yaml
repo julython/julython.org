@@ -139,6 +139,34 @@ en:
         SelectTileForAI: Select a tile for AI analysis
         ThisWeek: this week
         UniqueDirs: unique dirs
+    help:
+        getStarted: Help me get started!
+        editProfile: edit your profile
+        contactEmail: help@julython.org
+        addWebhook: Add a Webhook
+        webhookLink: Webhooks
+        manualSetup: Wanna do it manually?
+        settingsWebhooks: Settings → Webhooks
+        addWebhookButton: + webhook
+        payloadURL: Payload URL
+        contentType: Content type
+        justPushEvent: Just the push event
+        scoring: How are points scored?
+        commits: commits
+        analysis: analysis
+        metrics: 8 metrics
+        blogLink: blog
+        analysisAI: Project analysis & AI reviews
+        serverScan: server-side scan
+        aiButton: AI
+        nonZeroScore: non-zero
+        rescanAnalysis: Rescan analysis (L1)
+        timing: When will my points count?
+        gitHelp: Why don't my commits show up?
+        setLocation: How do I set my location?
+        setTeam: How do I set my team?
+        codeOfConduct: What is the code of conduct?
+        pyConLink: PyCon
     about:
         intro:
             title: About Julython
