@@ -45,11 +45,13 @@ func newKeySet() keySet {
 	}
 }
 
-// missingEntry holds the English text for each missing key.
+// missingEntry holds the English text for each missing key. For plural keys,
+// the English one/other structure is stored in plural rather than value.
 type missingEntry struct {
-	key     string // local key (e.g. "webhooksSubtitle")
-	fullKey string // full namespaced key (e.g. "profile.webhooksSubtitle")
-	value   string
+	key     string            // local key (e.g. "webhooksSubtitle")
+	fullKey string            // full namespaced key (e.g. "profile.webhooksSubtitle")
+	value   string            // English source text (singular)
+	plural  map[string]string // English one/other structure (plural)
 }
 
 // localeRaw holds the parsed root map and classified keys from a locale YAML file.
@@ -291,19 +293,24 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 		return err
 	}
 
-	// Collect missing entries with their English source values.
+	// Collect missing entries with their English source values. Singular keys
+	// store their English text; plural keys store the English one/other
+	// structure. Storing usable values keeps the structured YAML valid even
+	// before a real translation is produced.
 	var missingEntries []missingEntry
+	var pluralEntries []missingEntry
 	var missingSingular, missingPlural []string
 	for k := range keys.singular {
 		if _, ok := existing.singular[k]; !ok {
 			missingSingular = append(missingSingular, k)
 			if srcVal := getNestedValue(sourceLocale.root, k); srcVal != nil {
-				srcStr, _ := srcVal.(string)
-				missingEntries = append(missingEntries, missingEntry{
-					key:     k,
-					fullKey: k,
-					value:   srcStr,
-				})
+				e := missingEntry{key: k, fullKey: k}
+				if srcStr, ok := srcVal.(string); ok {
+					e.value = srcStr
+				} else if m := toPluralMap(srcVal); len(m) > 0 {
+					e.plural = m
+				}
+				missingEntries = append(missingEntries, e)
 			}
 		}
 	}
@@ -311,12 +318,9 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 		if _, ok := existing.plural[k]; !ok {
 			missingPlural = append(missingPlural, k)
 			if srcVal := getNestedValue(sourceLocale.root, k); srcVal != nil {
-				srcStr, _ := srcVal.(string)
-				missingEntries = append(missingEntries, missingEntry{
-					key:     k,
-					fullKey: k,
-					value:   srcStr,
-				})
+				if m := toPluralMap(srcVal); len(m) > 0 {
+					pluralEntries = append(pluralEntries, missingEntry{key: k, fullKey: k, plural: m})
+				}
 			}
 		}
 	}
@@ -398,10 +402,15 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 		}
 	}
 
-	// Plural: always flat for now (namespaced plurals are uncommon).
-	for _, k := range missingPlural {
-		label := keyToLabel(k)
-		existing.root[k] = map[string]string{
+	// Plural: prefer the English one/other structure stored in the source
+	// locale; synthesize a label only when no English entry exists.
+	for _, e := range pluralEntries {
+		if len(e.plural) > 0 {
+			existing.root[e.key] = e.plural
+			continue
+		}
+		label := keyToLabel(e.key)
+		existing.root[e.key] = map[string]string{
 			"one":   fmt.Sprintf("%%{count} %s", label),
 			"other": fmt.Sprintf("%%{count} %ss", label),
 		}
@@ -415,8 +424,9 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 	return os.WriteFile(path, merged, 0o644)
 }
 
-// resolveValue returns the translated value for an entry, falling back to
-// keyToLabel if no translation is available.
+// resolveValue returns the translated value for an entry. It first tries an
+// explicit translation, then the English text stored as a structured
+// placeholder (missingEntry.value / .plural), and finally synthesizes a label.
 func resolveValue(e missingEntry, translations map[string]string, allowFallback bool) string {
 	if translations != nil {
 		// Try local key first, then full namespaced key (LLMs may return either).
@@ -436,12 +446,14 @@ func resolveValue(e missingEntry, translations map[string]string, allowFallback 
 				}
 			}
 		}
-		if !allowFallback {
-			logf("warning: key %q not translated by Ollama, leaving untranslated", e.key)
-			return ""
-		}
-		logf("warning: key %q not in Ollama response — falling back to keyToLabel", e.key)
 	}
+
+	// Fall back to the English translation stored as a structured placeholder.
+	if e.value != "" {
+		return e.value
+	}
+
+	logf("warning: key %q has no translation and no English source", e.key)
 	return keyToLabel(e.key)
 }
 
@@ -464,6 +476,24 @@ func keyToLabel(key string) string {
 		return strings.ToLower(key)
 	}
 	return strings.ToLower(strings.Join(words, " "))
+}
+
+// toPluralMap normalizes a parsed YAML plural block (map[interface{}]any or
+// map[string]any, as produced by yaml.v3) into a plain map keyed by the
+// one/other/etc. form.
+func toPluralMap(v any) map[string]string {
+	out := make(map[string]string)
+	switch m := v.(type) {
+	case map[string]any:
+		for sk, sv := range m {
+			out[sk] = fmt.Sprintf("%v", sv)
+		}
+	case map[interface{}]any:
+		for sk, sv := range m {
+			out[fmt.Sprintf("%v", sk)] = fmt.Sprintf("%v", sv)
+		}
+	}
+	return out
 }
 
 func sortedNonEmpty(m map[string][]missingEntry) []string {
