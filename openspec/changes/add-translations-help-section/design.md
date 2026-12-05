@@ -17,6 +17,7 @@ The help section currently serves static pages (help, about, privacy) and suppor
 - Use an existing i18n namespace `help:` for help page translations, following the pattern used for `about:`.
 - Store translations in `internal/i18n/locales/<locale>.yaml` under the `help:` keys.
 - Render help page templates using the current layout but with localized strings.
+- Use a `shared.Localized()` helper to enable injecting templ.Components into translation strings, enabling inline links and other HTML elements within translated sentences.
 
 ## Risks / Trade-offs
 - **Risk:** Incomplete translations causing missing content.
