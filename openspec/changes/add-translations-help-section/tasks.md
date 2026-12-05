@@ -16,13 +16,13 @@
 
 ## 3. Translation Content Creation
 
-- [ ] 3.1 Create `en.yaml` entries for help page translations and verify file format with `make i18n`
-- [ ] 3.2 Add Spanish (`es.yaml`) translations for help page and verify validation
-- [ ] 3.3 Add Portuguese (`pt.yaml`) translations for help page and verify validation
+- [ ] 3.1 Create `en.yaml` entries for ALL help page text (paragraphs, table headers/cells, list descriptions, inline HTML elements like `<strong>`) and verify file format with `make i18n`
+- [ ] 3.2 Add Spanish (`es.yaml`) translations for ALL help page text and verify validation
+- [ ] 3.3 Add Portuguese (`pt.yaml`) translations for ALL help page text and verify validation
 
 ## 4. Implementation
 
-- [ ] 4.1 Modify help page rendering to use `shared.Localized()` for injecting inline `<a>` components into translation strings, and verify behavior with unit test
+- [ ] 4.1 Extract all hardcoded English strings from help page template into `i18n.T()` calls, create corresponding translation keys in `en.yaml`, and verify rendering with unit test
 - [ ] 4.2 Add fallback to English translations when locale is missing and verify fallback behavior with test
 - [ ] 4.3 Update CI pipeline to run translation validation and verify pipeline passes
 
