@@ -16,7 +16,7 @@
 
 ## 3. Translation Content Creation
 
-- [ ] 3.1 Create `en.yaml` entries for ALL help page text (paragraphs, table headers/cells, list descriptions, inline HTML elements like `<strong>`) and verify file format with `make i18n`
+- [x] 3.1 Create `en.yaml` entries for ALL help page text (paragraphs, table headers/cells, list descriptions, inline HTML elements like `<strong>`) and verify file format with `make i18n`
 - [ ] 3.2 Add Spanish (`es.yaml`) translations for ALL help page text and verify validation
 - [ ] 3.3 Add Portuguese (`pt.yaml`) translations for ALL help page text and verify validation
 
