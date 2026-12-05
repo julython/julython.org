@@ -56,13 +56,13 @@ func TestResolveValue_withTranslation(t *testing.T) {
 
 	// Direct match
 	e := missingEntry{key: "Home"}
-	if got := resolveValue(e, translations, false); got != "Inicio" {
+	if got := resolveValue(e, translations); got != "Inicio" {
 		t.Errorf("resolveValue = %q, want %q", got, "Inicio")
 	}
 
 	// Case-insensitive match (LLMs lowercase keys)
 	e = missingEntry{key: "signin"}
-	if got := resolveValue(e, translations, false); got != "Iniciar sesion" {
+	if got := resolveValue(e, translations); got != "Iniciar sesion" {
 		t.Errorf("resolveValue (case-insensitive) = %q, want %q", got, "Iniciar sesion")
 	}
 }
@@ -70,10 +70,10 @@ func TestResolveValue_withTranslation(t *testing.T) {
 func TestResolveValue_fallback(t *testing.T) {
 	translations := map[string]string{"Home": "Inicio"}
 
-	// Key not in translations with allowFallback=true
+	// Key not in translations falls back to keyToLabel
 	e := missingEntry{key: "NewKey"}
-	if got := resolveValue(e, translations, true); got != "new key" {
-		t.Errorf("with allowFallback=true = %q, want %q", got, "new key")
+	if got := resolveValue(e, translations); got != "new key" {
+		t.Errorf("fallback = %q, want %q", got, "new key")
 	}
 }
 
@@ -82,14 +82,14 @@ func TestResolveValue_fullKey(t *testing.T) {
 	translations := map[string]string{"profile.webhooksSubtitle": "Webhooks conectados"}
 
 	e := missingEntry{key: "webhooksSubtitle", fullKey: "profile.webhooksSubtitle"}
-	if got := resolveValue(e, translations, false); got != "Webhooks conectados" {
+	if got := resolveValue(e, translations); got != "Webhooks conectados" {
 		t.Errorf("resolveValue(fullKey) = %q, want %q", got, "Webhooks conectados")
 	}
 
 	// When fullKey is empty, local key should still work.
 	e2 := missingEntry{key: "Home", fullKey: ""}
 	translations2 := map[string]string{"Home": "Inicio"}
-	if got := resolveValue(e2, translations2, false); got != "Inicio" {
+	if got := resolveValue(e2, translations2); got != "Inicio" {
 		t.Errorf("resolveValue(empty fullKey) = %q, want %q", got, "Inicio")
 	}
 }
@@ -217,7 +217,7 @@ func TestSyncFile_dryRun(t *testing.T) {
 	}
 
 	// Dry run should not modify the file.
-	if err := syncFile(esPath, source, keys, true, false); err != nil {
+	if err := syncFile(esPath, source, keys, true); err != nil {
 		t.Fatalf("syncFile dry-run: %v", err)
 	}
 
@@ -270,7 +270,7 @@ func TestSyncFile_writesNewKeys(t *testing.T) {
 		},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -326,7 +326,7 @@ func TestSyncFile_upToDate(t *testing.T) {
 		plural:   map[string]struct{}{},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -380,7 +380,7 @@ func TestSyncFile_namespaceGrouping(t *testing.T) {
 		plural: map[string]struct{}{},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -439,7 +439,7 @@ func TestSyncFile_pluralWithMultiLineSource(t *testing.T) {
 		},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -606,7 +606,7 @@ func TestSyncFile_nestedKeys(t *testing.T) {
 		plural: map[string]struct{}{},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 

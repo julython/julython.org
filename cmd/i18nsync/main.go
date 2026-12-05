@@ -66,7 +66,6 @@ func main() {
 	srcDir := flag.String("src", ".", "root directory to scan")
 	locDir := flag.String("locales", "internal/i18n/locales", "directory containing locale YAML files")
 	dryRun := flag.Bool("dry-run", false, "print changes without writing files")
-	allowFallback := flag.Bool("allow-fallback", false, "allow falling back to keyToLabel on Ollama failure")
 	flag.Parse()
 
 	keys, err := extractKeys(*srcDir)
@@ -92,7 +91,7 @@ func main() {
 	}
 
 	for _, path := range locales {
-		if err := syncFile(path, sourceLocale, keys, *dryRun, *allowFallback); err != nil {
+		if err := syncFile(path, sourceLocale, keys, *dryRun); err != nil {
 			fatalf("error syncing %s: %v\n", path, err)
 		}
 	}
@@ -287,7 +286,7 @@ func traverseNode(node map[string]any, prefix string, pluralSubkeys map[string]b
 	}
 }
 
-func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFallback bool) error {
+func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun bool) error {
 	existing, err := parseLocaleRaw(path)
 	if err != nil {
 		return err
@@ -339,23 +338,19 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 	isEnglish := targetLang == "en"
 
 	// Try Ollama translation for non-English locales.
+	// When Ollama is unavailable or fails, fall back to English translations
+	// stored as structured placeholders in the YAML files.
 	var translations map[string]string
 	if !isEnglish && !dryRun {
 		client := NewOllamaClient()
 		if client.isOllamaAvailable(context.Background()) {
 			translations, err = client.Translate(context.Background(), missingEntries, targetLang)
 			if err != nil {
-				if !allowFallback {
-					return fmt.Errorf("Ollama translation failed: %w", err)
-				}
-				logf("warning: Ollama translation failed for %s: %v — falling back to keyToLabel", path, err)
+				logf("warning: Ollama translation failed for %s: %v — falling back to English", path, err)
 				translations = nil
 			}
 		} else {
-			if !allowFallback {
-				return fmt.Errorf("Ollama not available at %s", client.BaseURL)
-			}
-			logf("warning: Ollama not available at %s — falling back to keyToLabel for %s", client.BaseURL, path)
+			logf("warning: Ollama not available at %s — falling back to English for %s", client.BaseURL, path)
 		}
 	}
 
@@ -386,18 +381,12 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 
 	// Write flat keys.
 	for _, e := range singularGrouped[""] {
-		val := resolveValue(e, translations, allowFallback)
-		if val == "" && !allowFallback {
-			continue
-		}
+		val := resolveValue(e, translations)
 		existing.root[e.key] = val
 	}
 	for _, ns := range sortedNonEmpty(singularGrouped) {
 		for _, e := range singularGrouped[ns] {
-			val := resolveValue(e, translations, allowFallback)
-			if val == "" && !allowFallback {
-				continue
-			}
+			val := resolveValue(e, translations)
 			setNestedValue(existing.root, ns+"."+e.key, val)
 		}
 	}
@@ -427,7 +416,7 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun, allowFa
 // resolveValue returns the translated value for an entry. It first tries an
 // explicit translation, then the English text stored as a structured
 // placeholder (missingEntry.value / .plural), and finally synthesizes a label.
-func resolveValue(e missingEntry, translations map[string]string, allowFallback bool) string {
+func resolveValue(e missingEntry, translations map[string]string) string {
 	if translations != nil {
 		// Try local key first, then full namespaced key (LLMs may return either).
 		for _, key := range func() []string {
