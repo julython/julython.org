@@ -155,7 +155,7 @@ en:
         commits: commits
         analysis: analysis
         metrics: 8 metrics
-        blogLink: blog
+        blogLink: See our detailed guide on the %{link} for a full breakdown of levels, multipliers, and how points are calculated.
         analysisAI: Project analysis & AI reviews
         serverScan: server-side scan
         aiButton: AI
@@ -166,7 +166,58 @@ en:
         setLocation: How do I set my location?
         setTeam: How do I set my team?
         codeOfConduct: What is the code of conduct?
-        pyConLink: PyCon
+        pyConLink: Julython uses roughly the same code of conduct policy as {link}.
+        getStartedEmailNote: 'and add all the email addresses you use to commit with. This is how we''ll identify you, we will not display or share this information.'
+        contactNotePrefix: 'If you have any questions not answered below, please send an email to'
+        webhookIntro: 'Head to your'
+        webhookPageLink: 'page, find the repository you want to track, and click the'
+        webhookButtonRest: 'button — we''ll take care of the rest!'
+        setupStep1Prefix: 'Navigate to your repository on GitHub and open'
+        setupPayloadField: 'field.'
+        setupTo: 'to'
+        setupChoose: 'choose'
+        setupClickRest: '— your next push will start scoring points!'
+        scoringIntro: 'Points come from two sources: your'
+        scoringAnd: 'and the'
+        scoringProjects: 'of your projects.'
+        scoringScale: 'on a 0–10 scale.'
+        scoringLevel: 'Each metric has a level associated with it that multiplies the score for a max of 60 points.'
+        scoringLinkedProjects: 'Up to 3 projects can be linked per player.'
+        analysisIntro: 'Julython runs a'
+        analysisL1: '(L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10.'
+        analysisAiPrefix: 'button on each metric uses your browser''s model only after L1 has found at least minimal evidence for that area (a'
+        analysisAiSuffix: 'score).'
+        analysisRescanPrefix: 'If a metric shows'
+        analysisRescanMid: ', improve that part of the project (for example add a README or CI workflow), then use'
+        analysisRescanSuffix: 'on your project page. After the score updates, try the AI review again.'
+        timingEvent: Event
+        timingStart: Start
+        timingEnd: End
+        timingJulyStart: 'July 1st'
+        timingJulyEnd: 'July 31st'
+        timingJanStart: 'January 1st'
+        timingJanEnd: 'January 31st'
+        gitHelpIntro: 'Be sure to edit your profile and add the email you use to commit with.'
+        gitCheckSetting: 'Check the existing setting:'
+        gitSetValue: 'Set a new value:'
+        gitFixLast: 'Fix the email for the last commit:'
+        locationAdd: 'and add your location.'
+        locationValid: "The location must be a valid 'city, state, country' location in the world."
+        teamAdd: 'and add your team.'
+        teamSlugify: "The team is a free form field. We slugify the contents so 'Worker Bees' and 'worker bees' both become 'worker-bees'."
+        teamApproved: '* New teams must be approved first before they appear on the site.'
+        cocHarassmentFree: 'Julython is dedicated to providing a harassment-free experience for everyone, regardless of gender, sexual orientation, disability, physical appearance, body size, race, or religion. We do not tolerate harassment of Julython participants in any form.'
+        cocBehave: 'Be kind to others. Do not insult or put down other participants. Behave professionally. Remember that harassment and sexist, racist, or exclusionary jokes are not appropriate for Julython.'
+        cocViolating: 'Violating these rules may result in your account and all points associated removed.'
+        cocThankYou: 'Thank you for helping make this a welcoming, friendly event for all.'
+        metricReadmeDesc: 'README presence and basic quality.'
+        metricTestsDesc: 'Test files and configuration.'
+        metricCiDesc: 'Continuous integration setup.'
+        metricStructureDesc: 'Repository layout and organization.'
+        metricLintingDesc: 'Linters and style checks.'
+        metricDepsDesc: 'Dependency manifests and updates.'
+        metricDocsDesc: 'Docs beyond the README.'
+        metricAiReadyDesc: 'Tooling for AI-assisted development.'
     about:
         intro:
             title: About Julython
