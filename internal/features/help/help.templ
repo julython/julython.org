@@ -71,14 +71,14 @@ templ helpPage(user *layout.UserInfo) {
 				{ i18n.T(ctx, "help.analysisRescanFull") }
 			</p>
 			<ul class="list-none space-y-3 text-gray-400 text-sm leading-relaxed">
-				<li id="analysis-metric-readme" class="scroll-mt-24"><strong class="text-gray-300">README</strong> { i18n.T(ctx, "help.metricReadmeDesc") }</li>
-				<li id="analysis-metric-tests" class="scroll-mt-24"><strong class="text-gray-300">Tests</strong> { i18n.T(ctx, "help.metricTestsDesc") }</li>
-				<li id="analysis-metric-ci" class="scroll-mt-24"><strong class="text-gray-300">CI</strong> { i18n.T(ctx, "help.metricCiDesc") }</li>
-				<li id="analysis-metric-structure" class="scroll-mt-24"><strong class="text-gray-300">Structure</strong> { i18n.T(ctx, "help.metricStructureDesc") }</li>
-				<li id="analysis-metric-linting" class="scroll-mt-24"><strong class="text-gray-300">Linting</strong> { i18n.T(ctx, "help.metricLintingDesc") }</li>
-				<li id="analysis-metric-deps" class="scroll-mt-24"><strong class="text-gray-300">Dependencies</strong> { i18n.T(ctx, "help.metricDepsDesc") }</li>
-				<li id="analysis-metric-docs" class="scroll-mt-24"><strong class="text-gray-300">Documentation</strong> { i18n.T(ctx, "help.metricDocsDesc") }</li>
-				<li id="analysis-metric-ai_ready" class="scroll-mt-24"><strong class="text-gray-300">AI-ready</strong> { i18n.T(ctx, "help.metricAiReadyDesc") }</li>
+				<li id="analysis-metric-readme" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.readme.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.readme.text") }</li>
+				<li id="analysis-metric-tests" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.tests.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.tests.text") }</li>
+				<li id="analysis-metric-ci" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.ci.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.ci.text") }</li>
+				<li id="analysis-metric-structure" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.structure.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.structure.text") }</li>
+				<li id="analysis-metric-linting" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.linting.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.linting.text") }</li>
+				<li id="analysis-metric-deps" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.dependencies.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.dependencies.text") }</li>
+				<li id="analysis-metric-docs" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.docs.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.docs.text") }</li>
+				<li id="analysis-metric-ai_ready" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.ai_ready.title") }</strong> { i18n.T(ctx, "help.scoringMetrics.ai_ready.text") }</li>
 			</ul>
 			@helpHeading(i18n.T(ctx, "help.timing"), "timing")
 			<p class="text-lg text-gray-300 leading-relaxed">
@@ -88,21 +88,21 @@ templ helpPage(user *layout.UserInfo) {
 				<table class="w-full text-sm text-left">
 					<thead class="bg-purple-900/50 text-purple-300 uppercase text-xs tracking-wider">
 						<tr>
-							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingEvent") }</th>
+							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingTable.event") }</th>
 							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingStart") }</th>
 							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingEnd") }</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-purple-900/40">
 						<tr class="bg-gray-800/60 hover:bg-gray-800 transition-colors">
-							<th class="px-4 py-3 font-medium text-gray-200">Julython</th>
-							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingJulyStart") }</td>
-							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingJulyEnd") }</td>
+							<th class="px-4 py-3 font-medium text-gray-200">{ i18n.T(ctx, "help.timingTable.julython.title") }</th>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.julython.start") }</td>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.julython.end") }</td>
 						</tr>
 						<tr class="bg-gray-800/60 hover:bg-gray-800 transition-colors">
-							<th class="px-4 py-3 font-medium text-gray-200">J(an)ulython</th>
-							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingJanStart") }</td>
-							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingJanEnd") }</td>
+							<th class="px-4 py-3 font-medium text-gray-200">{ i18n.T(ctx, "help.timingTable.january.title") }</th>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.january.start") }</td>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.january.end") }</td>
 						</tr>
 					</tbody>
 				</table>
