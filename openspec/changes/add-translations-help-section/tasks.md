@@ -7,7 +7,7 @@
 - [x] 1.3 Add validation to ensure missing translations default to English and verify correctness
 - [x] 1.4 Write unit tests for the i18n command redesign and verify test coverage
 - [x] 1.5 Update CI pipeline to run i18n validation and structured yaml checks
-- [ ] 1.6 Locate any 'legacy default' translation entries and replace them with English translations and verify the replacement
+- [x] 1.6 Locate any 'legacy default' translation entries and replace them with English translations and verify the replacement
 
 ## 2. Internationalization Setup
 

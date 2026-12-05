@@ -122,8 +122,8 @@ es:
             bodyFollowUp: Elegimos julio porque notamos que la asistencia a nuestras reuniones disminuía en el verano, ¡parece que a la gente le interesa menos la programación cuando hace buen tiempo!
             title: Acerca de Julython
     players:
-        NoBoards: no boards
-        NoBoardsHint: no boards hint
+        NoBoards: No hay tableros aún.
+        NoBoardsHint: Enlaza tus repositorios para empezar visitando tu
     profile:
         accountInfo: info de cuenta
         addWebhook: Agregar webhook
