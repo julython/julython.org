@@ -881,3 +881,124 @@ func TestValidateEnglishFallback_invalidSource(t *testing.T) {
 		t.Fatal("expected error for missing source file")
 	}
 }
+
+func TestCoerceYAML_mapInterface(t *testing.T) {
+	// Test with map[interface{}]any (as produced by yaml.v3).
+	input := map[interface{}]any{
+		"Home": "Inicio",
+		"About": map[interface{}]any{
+			"title": "About",
+			"body":  "Body text",
+		},
+	}
+	got := coerceYAML(input).(map[string]any)
+	if got["Home"] != "Inicio" {
+		t.Errorf("Home = %q, want %q", got["Home"], "Inicio")
+	}
+	about, ok := got["About"].(map[string]any)
+	if !ok {
+		t.Fatal("About should be map[string]any")
+	}
+	if about["title"] != "About" {
+		t.Errorf("About.title = %q, want %q", about["title"], "About")
+	}
+	if about["body"] != "Body text" {
+		t.Errorf("About.body = %q, want %q", about["body"], "Body text")
+	}
+}
+
+func TestCoerceYAML_slice(t *testing.T) {
+	// Test with []any (as produced by yaml.v3 for arrays).
+	input := []any{"a", "b", map[interface{}]any{"key": "value"}}
+	got := coerceYAML(input).([]any)
+	if len(got) != 3 {
+		t.Fatalf("got %d items, want 3", len(got))
+	}
+	if got[0] != "a" || got[1] != "b" {
+		t.Errorf("slice items = %v, want [a b]", got[:2])
+	}
+}
+
+func TestCoerceYAML_string(t *testing.T) {
+	got := coerceYAML("plain string")
+	if got != "plain string" {
+		t.Errorf("got %q, want %q", got, "plain string")
+	}
+}
+
+func TestToPluralMap_stringMap(t *testing.T) {
+	input := map[string]any{
+		"one":   "%{count} commit",
+		"other": "%{count} commits",
+	}
+	got := toPluralMap(input)
+	if len(got) != 2 {
+		t.Fatalf("got %d items, want 2", len(got))
+	}
+	if got["one"] != "%{count} commit" {
+		t.Errorf("one = %q, want %q", got["one"], "%{count} commit")
+	}
+	if got["other"] != "%{count} commits" {
+		t.Errorf("other = %q, want %q", got["other"], "%{count} commits")
+	}
+}
+
+func TestToPluralMap_interfaceMap(t *testing.T) {
+	// Test with map[interface{}]any (as produced by yaml.v3).
+	input := map[interface{}]any{
+		"one":   "%{count} topic",
+		"other": "%{count} topics",
+	}
+	got := toPluralMap(input)
+	if len(got) != 2 {
+		t.Fatalf("got %d items, want 2", len(got))
+	}
+	if got["one"] != "%{count} topic" {
+		t.Errorf("one = %q, want %q", got["one"], "%{count} topic")
+	}
+	if got["other"] != "%{count} topics" {
+		t.Errorf("other = %q, want %q", got["other"], "%{count} topics")
+	}
+}
+
+func TestToPluralMap_empty(t *testing.T) {
+	got := toPluralMap(nil)
+	if len(got) != 0 {
+		t.Errorf("got %d items, want 0", len(got))
+	}
+}
+
+func TestGetNestedValue_notFound(t *testing.T) {
+	root := map[string]any{
+		"Home": "Home",
+		"profile": map[string]any{
+			"title": "Title",
+		},
+	}
+	if v := getNestedValue(root, "MissingKey"); v != nil {
+		t.Errorf("getNestedValue(root, 'MissingKey') = %v, want nil", v)
+	}
+}
+
+func TestGetNestedValue_breaksOnNonMap(t *testing.T) {
+	root := map[string]any{
+		"Home": "Home",
+	}
+	// Trying to traverse through a string value should return nil.
+	if v := getNestedValue(root, "Home.title"); v != nil {
+		t.Errorf("getNestedValue(root, 'Home.title') = %v, want nil", v)
+	}
+}
+
+func TestGetNestedValue_deepPath(t *testing.T) {
+	root := map[string]any{
+		"a": map[string]any{
+			"b": map[string]any{
+				"c": "deep value",
+			},
+		},
+	}
+	if v := getNestedValue(root, "a.b.c"); v != "deep value" {
+		t.Errorf("getNestedValue(root, 'a.b.c') = %q, want %q", v, "deep value")
+	}
+}
