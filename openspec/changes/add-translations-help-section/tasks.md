@@ -12,7 +12,7 @@
 ## 2. Internationalization Setup
 
 - [x] 2.1 Add `help` namespace to i18n locale files and verify schema with `make i18n`
-- [ ] 2.2 Update help page template to use localized strings and verify rendering with local test
+- [x] 2.2 Update help page template to use localized strings and verify rendering with local test
 
 ## 3. Translation Content Creation
 

@@ -29,58 +29,58 @@ templ HelpPage(ld layout.LayoutData) {
 templ helpPage(user *layout.UserInfo) {
 	<section class="max-w-3xl mx-auto px-4 py-12">
 		<article class="space-y-8">
-			@helpHeading("Help me get started!", "get-started")
+			@helpHeading(i18n.T(ctx, "help.getStarted"), "get-started")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">edit your profile</a> and add all
+					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.editProfile") }</a> and add all
 					the email addresses you use to commit with. This is how we'll
 					identify you, we will not display or share this information.
 				</p>
 			}
 			<p class="text-gray-400">
 				If you have any questions not answered below, please send an email
-				to <a href="mailto:help@julython.org" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">help@julython.org</a>.
+				to <a href="mailto:help@julython.org" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.contactEmail") }</a>.
 			</p>
-			@helpHeading("How to Add a Webhook", "webhooks")
+			@helpHeading(i18n.T(ctx, "help.addWebhook"), "webhooks")
 			<p class="text-lg text-gray-300 leading-relaxed">
 				Head to your <a href="/profile/webhooks" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "profile.webhooks") }</a> page,
 				find the repository you want to track, and click the
-				<span class="inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono">+ webhook</span>
+				<span class="inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono">{ i18n.T(ctx, "help.addWebhookButton") }</span>
 				button — we'll take care of the rest!
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-4">
 				<div>
-					<p class="text-sm text-purple-300 font-semibold mb-1">Wanna do it manually?</p>
+					<p class="text-sm text-purple-300 font-semibold mb-1">{ i18n.T(ctx, "help.manualSetup") }</p>
 				</div>
 				<ol class="list-decimal list-inside space-y-2 text-gray-400 text-sm">
-					<li>Navigate to your repository on GitHub and open <span class="text-gray-200">Settings → Webhooks → Add webhook</span>.</li>
+					<li>Navigate to your repository on GitHub and open <span class="text-gray-200">{ i18n.T(ctx, "help.settingsWebhooks") }</span>.</li>
 					<li>
-						Paste the URL into the <span class="text-gray-200">Payload URL</span> field.
+						Paste the URL into the <span class="text-gray-200">{ i18n.T(ctx, "help.payloadURL") }</span> field.
 						<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">https://julython.org/api/v1/github</pre>
 					</li>
-					<li>Set <span class="text-gray-200">Content type</span> to <span class="font-mono text-green-400">application/json</span>.</li>
-					<li>Under <span class="text-gray-200">Which events?</span> choose <span class="text-gray-200">Just the push event</span>.</li>
-					<li>Click <span class="text-gray-200">Add webhook</span> — your next push will start scoring points!</li>
+					<li>Set <span class="text-gray-200">{ i18n.T(ctx, "help.contentType") }</span> to <span class="font-mono text-green-400">application/json</span>.</li>
+					<li>Under <span class="text-gray-200">{ i18n.T(ctx, "help.justPushEvent") }</span> choose <span class="text-gray-200">Just the push event</span>.</li>
+					<li>Click <span class="text-gray-200">{ i18n.T(ctx, "help.addWebhookButton") }</span> — your next push will start scoring points!</li>
 				</ol>
 			</div>
-			@helpHeading("How are points scored?", "scoring")
+			@helpHeading(i18n.T(ctx, "help.scoring"), "scoring")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Points come from two sources: your <strong>commits</strong> and the <strong>analysis</strong> of your projects.
-				Each commit earns 1 point, and analysis scores your project across 8 metrics
+				Points come from two sources: your <strong>{ i18n.T(ctx, "help.commits") }</strong> and the <strong>{ i18n.T(ctx, "help.analysis") }</strong> of your projects.
+				Each commit earns 1 point, and analysis scores your project across { i18n.T(ctx, "help.metrics") }
 				(README, tests, CI, structure, linting, dependencies, docs, AI readiness) on a 0–10 scale.
 				Each metric has a level associated with it that multiplies the score for a max of 60 points.
 				Up to 3 projects can be linked per player.
-				See our detailed guide on the <a href="/blog/scoring-2026" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">blog</a>
+				See our detailed guide on the <a href="/blog/scoring-2026" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.blogLink") }</a>
 				{ "for" } a full breakdown of levels, multipliers, and how points are calculated.
 			</p>
-			@helpHeading("Project analysis & AI reviews", "analysis-metrics")
+			@helpHeading(i18n.T(ctx, "help.analysisAI"), "analysis-metrics")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Julython runs a server-side scan (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10.
-				The optional <strong class="text-gray-200">AI</strong> button on each metric uses your browser’s model only after L1 has found at least minimal evidence for that area (a <strong class="text-gray-200">non-zero</strong> score).
+				Julython runs a { i18n.T(ctx, "help.serverScan") } (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10.
+				The optional <strong class="text-gray-200">{ i18n.T(ctx, "help.aiButton") }</strong> button on each metric uses your browser's model only after L1 has found at least minimal evidence for that area (a <strong class="text-gray-200">{ i18n.T(ctx, "help.nonZeroScore") }</strong> score).
 			</p>
 			<p class="text-gray-400 text-sm leading-relaxed">
 				If a metric shows <strong class="text-gray-300">0/10</strong>, improve that part of the project (for example add a README or CI workflow), then use
-				<strong class="text-gray-300">Rescan analysis (L1)</strong> on your project page. After the score updates, try the AI review again.
+				<strong class="text-gray-300">{ i18n.T(ctx, "help.rescanAnalysis") }</strong> on your project page. After the score updates, try the AI review again.
 			</p>
 			<ul class="list-none space-y-3 text-gray-400 text-sm leading-relaxed">
 				<li id="analysis-metric-readme" class="scroll-mt-24"><strong class="text-gray-300">README</strong> — README presence and basic quality.</li>
@@ -92,7 +92,7 @@ templ helpPage(user *layout.UserInfo) {
 				<li id="analysis-metric-docs" class="scroll-mt-24"><strong class="text-gray-300">Documentation</strong> — Docs beyond the README.</li>
 				<li id="analysis-metric-ai_ready" class="scroll-mt-24"><strong class="text-gray-300">AI-ready</strong> — Tooling for AI-assisted development.</li>
 			</ul>
-			@helpHeading("When will my points count?", "timing")
+			@helpHeading(i18n.T(ctx, "help.timing"), "timing")
 			<p class="text-lg text-gray-300 leading-relaxed">
 				You should use your local time to 'start' at midnight on the first
 				day of the month, and 'end' at midnight on the last day of the
@@ -121,12 +121,12 @@ templ helpPage(user *layout.UserInfo) {
 					</tbody>
 				</table>
 			</div>
-			@helpHeading("Why don't my commits show up?", "git-help")
+			@helpHeading(i18n.T(ctx, "help.gitHelp"), "git-help")
 			<p class="text-lg text-gray-300 leading-relaxed">
 				Be sure to edit your profile and add the email you use to commit with.
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900">
-				<h3 class="text-lg font-semibold text-purple-300 mb-3">Git Help</h3>
+				<h3 class="text-lg font-semibold text-purple-300 mb-3">Git { i18n.T(ctx, "help.gitHelp") }</h3>
 				<p class="text-gray-400 mb-1">Check the existing setting:</p>
 				<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 mb-3 overflow-x-auto">git config --global user.email</pre>
 				<p class="text-gray-400 mb-1">Set a new value:</p>
@@ -134,19 +134,19 @@ templ helpPage(user *layout.UserInfo) {
 				<p class="text-gray-400 mb-1">Fix the email for the last commit:</p>
 				<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">git commit --amend --author="Me &lt;me@example.com&gt;"</pre>
 			</div>
-			@helpHeading("How do I set my location?", "location")
+			@helpHeading(i18n.T(ctx, "help.setLocation"), "location")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">edit your profile</a> and add your location.
+					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.editProfile") }</a> and add your location.
 				</p>
 			}
 			<p class="text-gray-400">
 				The location must be a valid 'city, state, country' location in the world.
 			</p>
-			@helpHeading("How do I set my team?", "teams")
+			@helpHeading(i18n.T(ctx, "help.setTeam"), "teams")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">edit your profile</a> and add your team.
+					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.editProfile") }</a> and add your team.
 				</p>
 			}
 			<p class="text-gray-400">
@@ -156,11 +156,11 @@ templ helpPage(user *layout.UserInfo) {
 			<p class="text-sm text-gray-500 italic">
 				* New teams must be approved first before they appear on the site.
 			</p>
-			@helpHeading("What is the code of conduct?", "conduct")
+			@helpHeading(i18n.T(ctx, "help.codeOfConduct"), "conduct")
 			<p class="text-lg text-gray-300 leading-relaxed">
 				Julython uses roughly the same code of conduct policy as{ " " }
 				<a href="https://policies.python.org/us.pycon.org/code-of-conduct/" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">
-					PyCon
+					{ i18n.T(ctx, "help.pyConLink") }
 				</a>.
 			</p>
 			<div class="space-y-4 text-gray-400 leading-relaxed">
