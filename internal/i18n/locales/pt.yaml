@@ -4,7 +4,8 @@ pt:
     BackHome: Voltar ao início
     BeTheFirst: Seja o primeiro a participar!
     Blog: Blog
-    BlogSubtitle: subtítulo do blog
+    BlogSubtitle: Onde enviamos código e matamos de fome a besta.
+    BlogTitle: Julython Blog
     Coder: Programador
     CoderCount:
         one: '%{count} programador participando'
@@ -43,6 +44,7 @@ pt:
     Leaders: Líderes
     LoadMore: Carregar mais
     LoadingMore: carregando mais
+    MoreFromBlog: Mais do Blog de Julython
     Next: próximo
     NoCommits: Ainda não há commits neste projeto.
     NoData: Ainda não há dados disponíveis.

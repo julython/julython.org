@@ -4,7 +4,8 @@ en:
     BackHome: Back to home
     BeTheFirst: Be the first to join!
     Blog: Blog
-    BlogSubtitle: blog subtitle
+    BlogSubtitle: Where we ship code and starve the beast.
+    BlogTitle: Julython Blog
     Coder: Coder
     CoderCount:
         one: '%{count} coder participating'
@@ -43,6 +44,7 @@ en:
     Leaders: Leaders
     LoadMore: Load more
     LoadingMore: loading more
+    MoreFromBlog: More from the Julython Blog
     Next: next
     NoCommits: No commits yet for this project.
     NoData: No data available yet.

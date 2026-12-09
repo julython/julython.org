@@ -48,11 +48,23 @@ func Detail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Cross-link: offer the other posts at the bottom of the page.
+	all, err := All()
+	if err != nil {
+		logger.Info().Err(err).Msg("Error finding blogs")
+	}
+	others := make([]Post, 0, len(all))
+	for _, p := range all {
+		if p.Slug != post.Slug {
+			others = append(others, p)
+		}
+	}
+
 	layout := layout.LayoutData{
 		Title:       post.Title,
 		CurrentPath: fmt.Sprintf("/blog/%s", slug),
 		User:        layout.UserInfoFromContext(r),
 	}
 
-	BlogPostPage(layout, post).Render(ctx, w)
+	BlogPostPage(layout, post, others).Render(ctx, w)
 }
