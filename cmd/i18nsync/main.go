@@ -8,6 +8,7 @@
 //
 //	go run ./cmd/i18nsync
 //	go run ./cmd/i18nsync -src . -locales locales/ -dry-run
+//	go run ./cmd/i18nsync -check    # CI validation: fail on keys missing from a locale
 //	go run ./cmd/i18nsync -allow-fallback   # allow keyToLabel fallback on Ollama failure
 //
 //go:generate go run ./cmd/i18nsync
@@ -66,13 +67,8 @@ func main() {
 	srcDir := flag.String("src", ".", "root directory to scan")
 	locDir := flag.String("locales", "internal/i18n/locales", "directory containing locale YAML files")
 	dryRun := flag.Bool("dry-run", false, "print changes without writing files")
+	check := flag.Bool("check", false, "verify every locale defines all English keys; exit non-zero on missing keys")
 	flag.Parse()
-
-	keys, err := extractKeys(*srcDir)
-	if err != nil {
-		fatalf("scan error: %v\n", err)
-	}
-	fmt.Printf("found %d singular and %d plural keys\n", len(keys.singular), len(keys.plural))
 
 	locales, _ := filepath.Glob(filepath.Join(*locDir, "*.yaml"))
 	if len(locales) == 0 {
@@ -84,6 +80,17 @@ func main() {
 
 	// Determine the source locale path (en.yaml).
 	sourcePath := filepath.Join(*locDir, "en.yaml")
+
+	if *check {
+		os.Exit(checkLocales(sourcePath, locales))
+	}
+
+	keys, err := extractKeys(*srcDir)
+	if err != nil {
+		fatalf("scan error: %v\n", err)
+	}
+	fmt.Printf("found %d singular and %d plural keys\n", len(keys.singular), len(keys.plural))
+
 	sourceLocale, err := parseLocaleRaw(sourcePath)
 	if err != nil {
 		logf("warning: could not load source locale %s: %v", sourcePath, err)
@@ -298,33 +305,45 @@ func syncFile(path string, sourceLocale *localeRaw, keys keySet, dryRun bool) er
 	// before a real translation is produced.
 	var missingEntries []missingEntry
 	var pluralEntries []missingEntry
-	var missingSingular, missingPlural []string
+	var missingSingular, missingPlural, skipped []string
 	for k := range keys.singular {
 		if _, ok := existing.singular[k]; !ok {
-			missingSingular = append(missingSingular, k)
-			if srcVal := getNestedValue(sourceLocale.root, k); srcVal != nil {
-				e := missingEntry{key: k, fullKey: k}
-				if srcStr, ok := srcVal.(string); ok {
-					e.value = srcStr
-				} else if m := toPluralMap(srcVal); len(m) > 0 {
-					e.plural = m
-				}
-				missingEntries = append(missingEntries, e)
+			srcVal := getNestedValue(sourceLocale.root, k)
+			if srcVal == nil {
+				skipped = append(skipped, k)
+				continue
 			}
+			missingSingular = append(missingSingular, k)
+			e := missingEntry{key: k, fullKey: k}
+			if srcStr, ok := srcVal.(string); ok {
+				e.value = srcStr
+			} else if m := toPluralMap(srcVal); len(m) > 0 {
+				e.plural = m
+			}
+			missingEntries = append(missingEntries, e)
 		}
 	}
 	for k := range keys.plural {
 		if _, ok := existing.plural[k]; !ok {
-			missingPlural = append(missingPlural, k)
+			var m map[string]string
 			if srcVal := getNestedValue(sourceLocale.root, k); srcVal != nil {
-				if m := toPluralMap(srcVal); len(m) > 0 {
-					pluralEntries = append(pluralEntries, missingEntry{key: k, fullKey: k, plural: m})
-				}
+				m = toPluralMap(srcVal)
 			}
+			if len(m) == 0 {
+				skipped = append(skipped, k)
+				continue
+			}
+			missingPlural = append(missingPlural, k)
+			pluralEntries = append(pluralEntries, missingEntry{key: k, fullKey: k, plural: m})
 		}
 	}
 	sort.Strings(missingSingular)
 	sort.Strings(missingPlural)
+	sort.Strings(skipped)
+
+	for _, k := range skipped {
+		logf("warning: %s: key %q has no English source value; skipped, nothing written", filepath.Base(path), k)
+	}
 
 	total := len(missingSingular) + len(missingPlural)
 	if total == 0 {
@@ -444,6 +463,37 @@ func resolveValue(e missingEntry, translations map[string]string) string {
 
 	logf("warning: key %q has no translation and no English source", e.key)
 	return keyToLabel(e.key)
+}
+
+// checkLocales verifies that every non-English locale defines all keys present
+// in the English source locale, printing any missing keys per locale file.
+// It returns a process exit code: 1 when any locale is missing keys, 0
+// otherwise. This is the mode CI runs to fail on missing translations.
+func checkLocales(sourcePath string, locales []string) int {
+	failed := false
+	for _, path := range locales {
+		if filepath.Base(path) == filepath.Base(sourcePath) {
+			continue
+		}
+		missing, err := validateEnglishFallback(sourcePath, path)
+		if err != nil {
+			fatalf("error validating %s: %v\n", path, err)
+		}
+		if len(missing) > 0 {
+			failed = true
+			sort.Strings(missing)
+			fmt.Printf("%s: %d keys missing compared to English:\n", path, len(missing))
+			for _, k := range missing {
+				fmt.Printf("     - %s\n", k)
+			}
+		}
+	}
+	if failed {
+		fmt.Fprintln(os.Stderr, "i18n check failed: some locales are missing keys present in English")
+		return 1
+	}
+	fmt.Println("i18n check passed: all locales define every English key")
+	return 0
 }
 
 // validateEnglishFallback checks that all keys present in the source locale

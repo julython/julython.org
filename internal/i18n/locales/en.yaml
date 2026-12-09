@@ -200,10 +200,10 @@ en:
         teamSlugify: The team is a free form field. We slugify the contents so 'Worker Bees' and 'worker bees' both become 'worker-bees'.
         timing: When will my points count?
         timingFull: You should use your local time to 'start' at midnight on the first day of the month, and 'end' at midnight on the last day of the month.
-        timingTable.event: Event
         timingStart: Start time
         timingEnd: End time
         timingTable:
+            event: Event
             january:
                 end: January 31st
                 start: January 1st
@@ -213,7 +213,6 @@ en:
                 start: July 1st
                 title: Julython
         webhookIntro: Head to your %{webhookLink} page, find the repository you want to track, and click the %{addWebhookButton} button — we'll take care of the rest!
-        webhookLink: Webhooks
     players:
         NoBoards: No boards yet.
         NoBoardsHint: Link your repositories to get started by visiting your

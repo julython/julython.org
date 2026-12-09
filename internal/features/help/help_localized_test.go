@@ -64,4 +64,26 @@ func TestHelpInlineComponentInjection(t *testing.T) {
 		assert.Contains(t, body, `policies.python.org/us.pycon.org/code-of-conduct`)
 		assert.Contains(t, body, "A Julython utiliza aproximadamente a mesma política de conduta de")
 	})
+
+	t.Run("multi-placeholder injection renders unescaped in english", func(t *testing.T) {
+		body := bodyForHelp(t, env, "")
+
+		// webhookIntro injects two components (link + button) into one sentence;
+		// both must surface as real HTML, not escaped tag text.
+		assert.Contains(t, body, `href="/profile/webhooks"`)
+		assert.NotContains(t, body, `&lt;a href="/profile/webhooks"`)
+		assert.Contains(t, body, "find the repository you want to track")
+
+		// No key on the page may render as a missing-translation marker.
+		assert.NotContains(t, body, "!(MISSING:")
+		assert.Contains(t, body, ">Event</th>")
+	})
+
+	t.Run("spanish renders multi-placeholder injection unescaped", func(t *testing.T) {
+		body := bodyForHelp(t, env, "es")
+		assert.Contains(t, body, `href="/profile/webhooks"`)
+		assert.NotContains(t, body, `&lt;a href="/profile/webhooks"`)
+		assert.Contains(t, body, ">Evento</th>")
+		assert.NotContains(t, body, "!(MISSING:")
+	})
 }

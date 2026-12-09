@@ -103,25 +103,25 @@ templ manualSetupText() {
 }
 
 templ setupStep1Text() {
-	<li>{ i18n.T(ctx, "help.setupStep1", shared.Localized(ctx, "settingsWebhooks", settingsWebhooksLink())) }.</li>
+	<li>@Unsafe(i18n.T(ctx, "help.setupStep1", shared.Localized(ctx, "settingsWebhooks", settingsWebhooksLink())))</li>
 }
 
 templ setupPayloadText() {
-	<li>{ i18n.T(ctx, "help.setupPayload", shared.Localized(ctx, "payloadURL", payloadURLText())) }
+	<li>@Unsafe(i18n.T(ctx, "help.setupPayload", shared.Localized(ctx, "payloadURL", payloadURLText())))
 		<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">https://julython.org/api/v1/github</pre>
 	</li>
 }
 
 templ setupContentTypeText() {
-	<li>{ i18n.T(ctx, "help.setupContentType", shared.Localized(ctx, "contentType", contentTypeText())) }</li>
+	<li>@Unsafe(i18n.T(ctx, "help.setupContentType", shared.Localized(ctx, "contentType", contentTypeText())))</li>
 }
 
 templ setupEventText() {
-	<li>{ i18n.T(ctx, "help.setupEvent", shared.Localized(ctx, "justPushEvent", justPushEventText())) }</li>
+	<li>@Unsafe(i18n.T(ctx, "help.setupEvent", shared.Localized(ctx, "justPushEvent", justPushEventText())))</li>
 }
 
 templ setupClickText() {
-	<li>{ i18n.T(ctx, "help.setupClick", shared.Localized(ctx, "addWebhookButton", addWebhookButton())) }</li>
+	<li>@Unsafe(i18n.T(ctx, "help.setupClick", shared.Localized(ctx, "addWebhookButton", addWebhookButton())))</li>
 }
 
 templ blogPostLink() {
@@ -138,15 +138,15 @@ templ helpPage(user *layout.UserInfo) {
 			@helpHeading(i18n.T(ctx, "help.getStarted"), "get-started")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					{ i18n.T(ctx, "help.getStartedEmailNote", shared.Localized(ctx, "editProfile", editProfileLink())) }
+					@Unsafe(i18n.T(ctx, "help.getStartedEmailNote", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
-				{ i18n.T(ctx, "help.contactNotePrefix", shared.Localized(ctx, "contactEmail", contactEmailLink())) }
+				@Unsafe(i18n.T(ctx, "help.contactNotePrefix", shared.Localized(ctx, "contactEmail", contactEmailLink())))
 			</p>
 			@helpHeading(i18n.T(ctx, "help.addWebhook"), "webhooks")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				{ i18n.T(ctx, "help.webhookIntro", shared.LocalizedM(shared.Localized(ctx, "webhookLink", webhookLink()), shared.Localized(ctx, "addWebhookButton", addWebhookButton()))) }
+				@Unsafe(i18n.T(ctx, "help.webhookIntro", shared.LocalizedM(shared.Localized(ctx, "webhookLink", webhookLink()), shared.Localized(ctx, "addWebhookButton", addWebhookButton()))))
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-4">
 				@manualSetupText()
@@ -160,15 +160,15 @@ templ helpPage(user *layout.UserInfo) {
 			</div>
 			@helpHeading(i18n.T(ctx, "help.scoring"), "scoring")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				{ i18n.T(ctx, "help.scoringFull", shared.LocalizedM(shared.Localized(ctx, "commits", commitsStrong()), shared.Localized(ctx, "analysis", analysisStrong()), shared.Localized(ctx, "metrics", metricsText()))) }
+				@Unsafe(i18n.T(ctx, "help.scoringFull", shared.LocalizedM(shared.Localized(ctx, "commits", commitsStrong()), shared.Localized(ctx, "analysis", analysisStrong()), shared.Localized(ctx, "metrics", metricsText()))))
 				@Unsafe(i18n.T(ctx, "help.blogLink", shared.Localized(ctx, "link", blogPostLink())))
 			</p>
 			@helpHeading(i18n.T(ctx, "help.analysisAI"), "analysis-metrics")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				{ i18n.T(ctx, "help.analysisFull", shared.LocalizedM(shared.Localized(ctx, "serverScan", serverScanText()), shared.Localized(ctx, "aiButton", aiButtonText()), shared.Localized(ctx, "nonZeroScore", nonZeroScoreText()))) }
+				@Unsafe(i18n.T(ctx, "help.analysisFull", shared.LocalizedM(shared.Localized(ctx, "serverScan", serverScanText()), shared.Localized(ctx, "aiButton", aiButtonText()), shared.Localized(ctx, "nonZeroScore", nonZeroScoreText()))))
 			</p>
 			<p class="text-gray-400 text-sm leading-relaxed">
-				{ i18n.T(ctx, "help.analysisRescanFull", shared.Localized(ctx, "rescanAnalysis", rescanAnalysisText())) }
+				@Unsafe(i18n.T(ctx, "help.analysisRescanFull", shared.Localized(ctx, "rescanAnalysis", rescanAnalysisText())))
 			</p>
 			<ul class="list-none space-y-3 text-gray-400 text-sm leading-relaxed">
 				<li id="analysis-metric-readme" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.readme.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.readme.text") }</li>
@@ -223,7 +223,7 @@ templ helpPage(user *layout.UserInfo) {
 			@helpHeading(i18n.T(ctx, "help.setLocation"), "location")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					{ i18n.T(ctx, "help.locationFull", shared.Localized(ctx, "editProfile", editProfileLink())) }
+					@Unsafe(i18n.T(ctx, "help.locationFull", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
@@ -232,7 +232,7 @@ templ helpPage(user *layout.UserInfo) {
 			@helpHeading(i18n.T(ctx, "help.setTeam"), "teams")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					{ i18n.T(ctx, "help.teamFull", shared.Localized(ctx, "editProfile", editProfileLink())) }
+					@Unsafe(i18n.T(ctx, "help.teamFull", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">

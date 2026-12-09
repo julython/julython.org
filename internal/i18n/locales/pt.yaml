@@ -109,12 +109,15 @@ pt:
             cards:
                 fun:
                     body: A regra mais importante. Aproveite a jornada.
+                    emoji: "\U0001F389"
                     title: Divirta-se!
                 kind:
                     body: Não seja rude ou mal com os outros no jogo.
+                    emoji: "\U0001F91D"
                     title: Seja Gentil
                 learn:
                     body: Tente uma nova linguagem, framework ou projeto.
+                    emoji: "\U0001F9E0"
                     title: Aprenda Algo Novo
             title: Metas
         intro:
@@ -205,14 +208,10 @@ pt:
         teamSlugify: A equipa é um campo livre. Normalizamos o conteúdo para que 'Worker Bees' e 'worker bees' ambos se tornem 'worker-bees'.
         timing: Quando contarão os meus commits?
         timingEnd: Hora de término
-        timingEvent: Evento
         timingFull: Você deve usar o seu horário local para 'iniciar' à meia-noite do primeiro dia do mês, e 'terminar' à meia-noite do último dia do mês.
-        timingJanEnd: 31 de Janeiro
-        timingJanStart: 1º de Janeiro
-        timingJulyEnd: 31 de Julho
-        timingJulyStart: 1º de Julho
         timingStart: Hora de início
         timingTable:
+            event: Evento
             january:
                 end: 31 de Janeiro
                 start: 1º de Janeiro
@@ -222,7 +221,6 @@ pt:
                 start: 1º de Julho
                 title: Julython
         webhookIntro: Vá até a sua página de %{webhookLink}, encontre o repositório que deseja rastrear, e clique no botão %{addWebhookButton} — nós cuidamos do resto!
-        webhookLink: Webhooks
     players:
         NoBoards: Sem tabuleiros ainda.
         NoBoardsHint: Conecta os teus repositórios para começar visitando o teu

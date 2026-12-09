@@ -109,12 +109,15 @@ es:
             cards:
                 fun:
                     body: La regla más importante. Disfruta del viaje.
+                    emoji: "\U0001F389"
                     title: ¡Diviértete!
                 kind:
                     body: No seas grosero ni cruel con los demás en el juego.
+                    emoji: "\U0001F91D"
                     title: Sé Amable
                 learn:
                     body: Prueba un nuevo lenguaje, framework o proyecto.
+                    emoji: "\U0001F9E0"
                     title: Aprende Algo Nuevo
             title: Objetivos
         intro:
@@ -205,14 +208,10 @@ es:
         teamSlugify: El equipo es un campo libre. Simplificamos el contenido para que 'Worker Bees' y 'worker bees' ambos se conviertan en 'worker-bees'.
         timing: ¿Cuándo contarán mis commits?
         timingEnd: Hora de finalización
-        timingEvent: Evento
         timingFull: Deberías usar tu hora local para 'comenzar' a medianoche del primer día del mes, y 'terminar' a medianoche del último día del mes.
-        timingJanEnd: 31 de enero
-        timingJanStart: 1 de enero
-        timingJulyEnd: 31 de julio
-        timingJulyStart: 1 de julio
         timingStart: Hora de inicio
         timingTable:
+            event: Evento
             january:
                 end: 31 de enero
                 start: 1 de enero
@@ -222,7 +221,6 @@ es:
                 start: 1 de julio
                 title: Julython
         webhookIntro: Ve a tu página de %{webhookLink}, encuentra el repositorio que quieres rastrear, y haz click en el botón %{addWebhookButton} — ¡nosotros nos encargamos del resto!
-        webhookLink: Webhooks
     players:
         NoBoards: No hay tableros aún.
         NoBoardsHint: Enlaza tus repositorios para empezar visitando tu
@@ -236,6 +234,7 @@ es:
         namePlaceholder: su nombre
         noRepos: repos
         noReposHint: agregar un webhook para empezar
+        overview: Visión general
         removing: removiendo
         saveChanges: cambios
         saveSuccess: éxito
