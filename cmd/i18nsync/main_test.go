@@ -501,6 +501,37 @@ func handler(ctx context.Context) {
 	}
 }
 
+func TestScanFile_textComponents(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "test.templ")
+	code := `package help
+
+templ page() {
+	@text.Strong("help.commits")
+	@text.Span("help.metrics", "text-gray-300")
+	@text.Link("/profile/settings", "help.editProfile", linkClass)
+}
+`
+	if err := os.WriteFile(path, []byte(code), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	ks := newKeySet()
+	if err := scanFile(path, ks); err != nil {
+		t.Fatalf("scanFile: %v", err)
+	}
+
+	want := []string{"help.commits", "help.metrics", "help.editProfile"}
+	for _, k := range want {
+		if _, ok := ks.singular[k]; !ok {
+			t.Errorf("missing singular key %q; keys = %v", k, ks.singular)
+		}
+	}
+	if len(ks.singular) != len(want) {
+		t.Errorf("singular keys = %d, want %d: %v", len(ks.singular), len(want), ks.singular)
+	}
+}
+
 func TestScanFile_skipsTemplGenerated(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "file_templ.go")

@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/invopop/ctxi18n/i18n"
+
+	"july/internal/components/text"
 )
 
 // Dash renders a single dash in the analysis progress indicator.
@@ -65,7 +67,7 @@ templ Grid(tiles []AnalysisTile) {
 templ ScoringBar(earned, maxPts int) {
 	<div>
 		<div class="flex items-center justify-between text-xs sm:text-sm mb-1">
-			<span class="text-gray-500">{ i18n.T(ctx, "Points") }</span>
+			@text.Span("Points", "text-gray-500")
 			<span class="text-gray-300 tabular-nums font-medium">
 				{ fmt.Sprintf("%d", earned) } / { fmt.Sprintf("%d", maxPts) } pts
 			</span>

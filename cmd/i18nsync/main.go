@@ -32,6 +32,11 @@ import (
 var (
 	tKeyRe = regexp.MustCompile(`i18n\.T\(\s*ctx\s*,\s*"([^"]+)"`)
 	nKeyRe = regexp.MustCompile(`i18n\.N\(\s*ctx\s*,\s*"([^"]+)"`)
+	// Keys passed to the shared text components: Strong and Span take the
+	// translation key as the first argument; Link takes href first, key second.
+	textKeyRe = regexp.MustCompile(`\btext\.(?:Strong|Span)\(\s*"([^"]+)"`)
+	// text.Link call shape: href literal first, translation key second.
+	textLinkKeyRe = regexp.MustCompile(`\btext\.Link\(\s*"[^"]*"\s*,\s*"([^"]+)"`)
 )
 
 type keySet struct {
@@ -147,6 +152,12 @@ func scanFile(path string, ks keySet) error {
 		}
 		for _, m := range nKeyRe.FindAllStringSubmatch(line, -1) {
 			ks.plural[m[1]] = struct{}{}
+		}
+		for _, m := range textKeyRe.FindAllStringSubmatch(line, -1) {
+			ks.singular[m[1]] = struct{}{}
+		}
+		for _, m := range textLinkKeyRe.FindAllStringSubmatch(line, -1) {
+			ks.singular[m[1]] = struct{}{}
 		}
 	}
 	return scanner.Err()
@@ -481,7 +492,6 @@ func checkLocales(sourcePath string, locales []string) int {
 		}
 		if len(missing) > 0 {
 			failed = true
-			sort.Strings(missing)
 			fmt.Printf("%s: %d keys missing compared to English:\n", path, len(missing))
 			for _, k := range missing {
 				fmt.Printf("     - %s\n", k)
@@ -498,8 +508,9 @@ func checkLocales(sourcePath string, locales []string) int {
 
 // validateEnglishFallback checks that all keys present in the source locale
 // (English) are also present in the target locale, either with a real
-// translation or with an English placeholder value. It returns a slice of
-// missing keys (keys in English but not in the target locale) for reporting.
+// translation or with an English placeholder value. It returns the missing
+// keys (keys in English but not in the target locale) sorted alphabetically,
+// for deterministic reporting.
 //
 // This is used by CI to verify that no translations are silently missing.
 func validateEnglishFallback(sourcePath, targetPath string) ([]string, error) {
@@ -529,6 +540,7 @@ func validateEnglishFallback(sourcePath, targetPath string) ([]string, error) {
 		}
 	}
 
+	sort.Strings(missing)
 	return missing, nil
 }
 

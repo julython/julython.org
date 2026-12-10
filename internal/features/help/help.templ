@@ -1,21 +1,14 @@
 package help
 
 import (
-	"context"
-	"io"
-
 	"github.com/invopop/ctxi18n/i18n"
 	"july/internal/components/layout"
+	"july/internal/components/text"
 	"july/internal/shared"
 )
 
-// Unsafe renders raw HTML string as a templ.Component.
-func Unsafe(html string) templ.Component {
-	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		_, err := io.WriteString(w, html)
-		return err
-	})
-}
+// linkClass is the shared inline-link style used across the help page.
+const linkClass = "text-purple-400 hover:text-purple-300 underline underline-offset-2"
 
 // SignInGate renders children if the user is signed in, otherwise a sign-in link.
 templ SignInGate(user *layout.UserInfo) {
@@ -28,8 +21,8 @@ templ SignInGate(user *layout.UserInfo) {
 	}
 }
 
-templ helpHeading(text string, id string) {
-	<h2 id={ id } class="text-3xl font-bold text-purple-400 border-b border-purple-800 pb-3">{ text }</h2>
+templ helpHeading(label string, id string) {
+	<h2 id={ id } class="text-3xl font-bold text-purple-400 border-b border-purple-800 pb-3">{ label }</h2>
 }
 
 templ HelpPage(ld layout.LayoutData) {
@@ -39,63 +32,15 @@ templ HelpPage(ld layout.LayoutData) {
 }
 
 templ editProfileLink() {
-	<a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.editProfile") }</a>
+	@text.Link("/profile/settings", "help.editProfile", linkClass)
 }
 
 templ webhookLink() {
-	<a href="/profile/webhooks" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "profile.webhooks") }</a>
-}
-
-templ addWebhookButton() {
-	<span class="inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono">{ i18n.T(ctx, "help.addWebhookButton") }</span>
-}
-
-templ settingsWebhooksLink() {
-	<span class="text-gray-200">{ i18n.T(ctx, "help.settingsWebhooks") }</span>
-}
-
-templ payloadURLText() {
-	<span class="text-gray-200">{ i18n.T(ctx, "help.payloadURL") }</span>
-}
-
-templ contentTypeText() {
-	<span class="text-gray-200">{ i18n.T(ctx, "help.contentType") }</span>
-}
-
-templ justPushEventText() {
-	<span class="text-gray-200">{ i18n.T(ctx, "help.justPushEvent") }</span>
-}
-
-templ commitsStrong() {
-	<strong>{ i18n.T(ctx, "help.commits") }</strong>
-}
-
-templ analysisStrong() {
-	<strong>{ i18n.T(ctx, "help.analysis") }</strong>
-}
-
-templ metricsText() {
-	<span class="text-gray-300">{ i18n.T(ctx, "help.metrics") }</span>
-}
-
-templ serverScanText() {
-	<strong class="text-gray-200">{ i18n.T(ctx, "help.serverScan") }</strong>
-}
-
-templ aiButtonText() {
-	<strong class="text-gray-200">{ i18n.T(ctx, "help.aiButton") }</strong>
-}
-
-templ nonZeroScoreText() {
-	<strong class="text-gray-200">{ i18n.T(ctx, "help.nonZeroScore") }</strong>
-}
-
-templ rescanAnalysisText() {
-	<strong class="text-gray-300">{ i18n.T(ctx, "help.rescanAnalysis") }</strong>
+	@text.Link("/profile/webhooks", "profile.webhooks", linkClass)
 }
 
 templ contactEmailLink() {
-	<a href="mailto:help@julython.org" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "help.contactEmail") }</a>
+	@text.Link("mailto:help@julython.org", "help.contactEmail", linkClass)
 }
 
 templ manualSetupText() {
@@ -103,33 +48,42 @@ templ manualSetupText() {
 }
 
 templ setupStep1Text() {
-	<li>@Unsafe(i18n.T(ctx, "help.setupStep1", shared.Localized(ctx, "settingsWebhooks", settingsWebhooksLink())))</li>
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupStep1", shared.Localized(ctx, "settingsWebhooks", text.Span("help.settingsWebhooks", "text-gray-200"))))
+	</li>
 }
 
 templ setupPayloadText() {
-	<li>@Unsafe(i18n.T(ctx, "help.setupPayload", shared.Localized(ctx, "payloadURL", payloadURLText())))
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupPayload", shared.Localized(ctx, "payloadURL", text.Span("help.payloadURL", "text-gray-200"))))
 		<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">https://julython.org/api/v1/github</pre>
 	</li>
 }
 
 templ setupContentTypeText() {
-	<li>@Unsafe(i18n.T(ctx, "help.setupContentType", shared.Localized(ctx, "contentType", contentTypeText())))</li>
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupContentType", shared.Localized(ctx, "contentType", text.Span("help.contentType", "text-gray-200"))))
+	</li>
 }
 
 templ setupEventText() {
-	<li>@Unsafe(i18n.T(ctx, "help.setupEvent", shared.Localized(ctx, "justPushEvent", justPushEventText())))</li>
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupEvent", shared.Localized(ctx, "justPushEvent", text.Span("help.justPushEvent", "text-gray-200"))))
+	</li>
 }
 
 templ setupClickText() {
-	<li>@Unsafe(i18n.T(ctx, "help.setupClick", shared.Localized(ctx, "addWebhookButton", addWebhookButton())))</li>
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupClick", shared.Localized(ctx, "addWebhookButton", text.Span("help.addWebhookButton", "inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono"))))
+	</li>
 }
 
 templ blogPostLink() {
-	<a href="/blog/scoring-2026" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">blog</a>
+	<a href="/blog/scoring-2026" class={ linkClass }>blog</a>
 }
 
 templ pyConPage() {
-	<a href="https://policies.python.org/us.pycon.org/code-of-conduct/" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">PyCon</a>
+	<a href="https://policies.python.org/us.pycon.org/code-of-conduct/" class={ linkClass }>PyCon</a>
 }
 
 templ helpPage(user *layout.UserInfo) {
@@ -138,15 +92,15 @@ templ helpPage(user *layout.UserInfo) {
 			@helpHeading(i18n.T(ctx, "help.getStarted"), "get-started")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					@Unsafe(i18n.T(ctx, "help.getStartedEmailNote", shared.Localized(ctx, "editProfile", editProfileLink())))
+					@templ.Raw(i18n.T(ctx, "help.getStartedEmailNote", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
-				@Unsafe(i18n.T(ctx, "help.contactNotePrefix", shared.Localized(ctx, "contactEmail", contactEmailLink())))
+				@templ.Raw(i18n.T(ctx, "help.contactNotePrefix", shared.Localized(ctx, "contactEmail", contactEmailLink())))
 			</p>
 			@helpHeading(i18n.T(ctx, "help.addWebhook"), "webhooks")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@Unsafe(i18n.T(ctx, "help.webhookIntro", shared.LocalizedM(shared.Localized(ctx, "webhookLink", webhookLink()), shared.Localized(ctx, "addWebhookButton", addWebhookButton()))))
+				@templ.Raw(i18n.T(ctx, "help.webhookIntro", shared.LocalizedM(shared.Localized(ctx, "webhookLink", webhookLink()), shared.Localized(ctx, "addWebhookButton", text.Span("help.addWebhookButton", "inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono")))))
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-4">
 				@manualSetupText()
@@ -160,25 +114,49 @@ templ helpPage(user *layout.UserInfo) {
 			</div>
 			@helpHeading(i18n.T(ctx, "help.scoring"), "scoring")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@Unsafe(i18n.T(ctx, "help.scoringFull", shared.LocalizedM(shared.Localized(ctx, "commits", commitsStrong()), shared.Localized(ctx, "analysis", analysisStrong()), shared.Localized(ctx, "metrics", metricsText()))))
-				@Unsafe(i18n.T(ctx, "help.blogLink", shared.Localized(ctx, "link", blogPostLink())))
+				@templ.Raw(i18n.T(ctx, "help.scoringFull", shared.LocalizedM(shared.Localized(ctx, "commits", text.Strong("help.commits")), shared.Localized(ctx, "analysis", text.Strong("help.analysis")), shared.Localized(ctx, "metrics", text.Span("help.metrics", "text-gray-300")))))
+				@templ.Raw(i18n.T(ctx, "help.blogLink", shared.Localized(ctx, "link", blogPostLink())))
 			</p>
 			@helpHeading(i18n.T(ctx, "help.analysisAI"), "analysis-metrics")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@Unsafe(i18n.T(ctx, "help.analysisFull", shared.LocalizedM(shared.Localized(ctx, "serverScan", serverScanText()), shared.Localized(ctx, "aiButton", aiButtonText()), shared.Localized(ctx, "nonZeroScore", nonZeroScoreText()))))
+				@templ.Raw(i18n.T(ctx, "help.analysisFull", shared.LocalizedM(shared.Localized(ctx, "serverScan", text.Strong("help.serverScan", "text-gray-200")), shared.Localized(ctx, "aiButton", text.Strong("help.aiButton", "text-gray-200")), shared.Localized(ctx, "nonZeroScore", text.Strong("help.nonZeroScore", "text-gray-200")))))
 			</p>
 			<p class="text-gray-400 text-sm leading-relaxed">
-				@Unsafe(i18n.T(ctx, "help.analysisRescanFull", shared.Localized(ctx, "rescanAnalysis", rescanAnalysisText())))
+				@templ.Raw(i18n.T(ctx, "help.analysisRescanFull", shared.Localized(ctx, "rescanAnalysis", text.Strong("help.rescanAnalysis", "text-gray-300"))))
 			</p>
 			<ul class="list-none space-y-3 text-gray-400 text-sm leading-relaxed">
-				<li id="analysis-metric-readme" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.readme.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.readme.text") }</li>
-				<li id="analysis-metric-tests" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.tests.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.tests.text") }</li>
-				<li id="analysis-metric-ci" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.ci.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.ci.text") }</li>
-				<li id="analysis-metric-structure" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.structure.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.structure.text") }</li>
-				<li id="analysis-metric-linting" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.linting.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.linting.text") }</li>
-				<li id="analysis-metric-deps" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.dependencies.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.dependencies.text") }</li>
-				<li id="analysis-metric-docs" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.docs.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.docs.text") }</li>
-				<li id="analysis-metric-ai_ready" class="scroll-mt-24"><strong class="text-gray-300">{ i18n.T(ctx, "help.scoringMetrics.ai_ready.title") }</strong> — { i18n.T(ctx, "help.scoringMetrics.ai_ready.text") }</li>
+				<li id="analysis-metric-readme" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.readme.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.readme.text") }
+				</li>
+				<li id="analysis-metric-tests" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.tests.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.tests.text") }
+				</li>
+				<li id="analysis-metric-ci" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.ci.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.ci.text") }
+				</li>
+				<li id="analysis-metric-structure" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.structure.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.structure.text") }
+				</li>
+				<li id="analysis-metric-linting" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.linting.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.linting.text") }
+				</li>
+				<li id="analysis-metric-deps" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.dependencies.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.dependencies.text") }
+				</li>
+				<li id="analysis-metric-docs" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.docs.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.docs.text") }
+				</li>
+				<li id="analysis-metric-ai_ready" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.ai_ready.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.ai_ready.text") }
+				</li>
 			</ul>
 			@helpHeading(i18n.T(ctx, "help.timing"), "timing")
 			<p class="text-lg text-gray-300 leading-relaxed">
@@ -223,7 +201,7 @@ templ helpPage(user *layout.UserInfo) {
 			@helpHeading(i18n.T(ctx, "help.setLocation"), "location")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					@Unsafe(i18n.T(ctx, "help.locationFull", shared.Localized(ctx, "editProfile", editProfileLink())))
+					@templ.Raw(i18n.T(ctx, "help.locationFull", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
@@ -232,7 +210,7 @@ templ helpPage(user *layout.UserInfo) {
 			@helpHeading(i18n.T(ctx, "help.setTeam"), "teams")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					@Unsafe(i18n.T(ctx, "help.teamFull", shared.Localized(ctx, "editProfile", editProfileLink())))
+					@templ.Raw(i18n.T(ctx, "help.teamFull", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
@@ -243,7 +221,7 @@ templ helpPage(user *layout.UserInfo) {
 			</p>
 			@helpHeading(i18n.T(ctx, "help.codeOfConduct"), "conduct")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@Unsafe(i18n.T(ctx, "help.pyConLink", shared.Localized(ctx, "link", pyConPage())))
+				@templ.Raw(i18n.T(ctx, "help.pyConLink", shared.Localized(ctx, "link", pyConPage())))
 			</p>
 			<div class="space-y-4 text-gray-400 leading-relaxed">
 				<p>{ i18n.T(ctx, "help.cocHarassmentFree") }</p>

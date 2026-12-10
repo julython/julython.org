@@ -9,6 +9,7 @@ import (
 	"july/internal/components/avatar"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
+	"july/internal/components/text"
 )
 
 templ PlayersPage(ld layout.LayoutData, data PlayersData) {
@@ -111,14 +112,14 @@ templ BoardCard(b boardInfo, isOwner bool) {
 					<span class="text-gray-200">{ b.Points }</span>
 				</div>
 				<div class="flex justify-between">
-					<span>{ i18n.T(ctx, "Verified") }</span>
+					@text.Span("Verified")
 					<span class="text-gray-200">{ b.VerifiedPoints }</span>
 				</div>
 			</div>
 			<!-- Last analyzed info -->
 			if b.LastAnalyzedAgo != "" {
 				<div class="text-xs sm:text-sm text-gray-500 border-t border-white/10 pt-2.5">
-					<span class="text-gray-500">{ i18n.T(ctx, "projects.LastAnalyzed") }</span>
+					@text.Span("projects.LastAnalyzed", "text-gray-500")
 					<span class="text-gray-300 ml-1">{ b.LastAnalyzedAgo }</span>
 					<span class="text-gray-600 ml-1">
 						({ fmt.Sprintf("%d", b.AnalysisRunCount) } { i18n.T(ctx, "projects.AnalysesTotal") })
@@ -129,14 +130,14 @@ templ BoardCard(b boardInfo, isOwner bool) {
 			if b.HasGame {
 				<div class="text-xs sm:text-sm text-gray-400 border-t border-white/10 pt-2.5 space-y-1">
 					<div class="flex justify-between">
-						<span class="text-gray-500">{ i18n.T(ctx, "projects.CommitsThisMonth") }</span>
+						@text.Span("projects.CommitsThisMonth", "text-gray-500")
 						<span class="text-gray-200 tabular-nums">
 							{ fmt.Sprintf("%d", b.CommitsThisMonth) }
 							<span class="text-gray-600">(+{ fmt.Sprintf("%d", b.CommitsThisWeek) } { i18n.T(ctx, "projects.ThisWeek") })</span>
 						</span>
 					</div>
 					<div class="flex justify-between">
-						<span class="text-gray-500">{ i18n.T(ctx, "projects.FilesTouched") }</span>
+						@text.Span("projects.FilesTouched", "text-gray-500")
 						<span class="text-gray-200 tabular-nums">{ fmt.Sprintf("%d", b.FileTouchCount) }</span>
 					</div>
 					if b.UniqueDirs > 0 {
@@ -146,7 +147,7 @@ templ BoardCard(b boardInfo, isOwner bool) {
 					}
 					if b.Board != nil {
 						<div class="flex justify-between">
-							<span class="text-gray-500">{ i18n.T(ctx, "projects.GameCommits") }</span>
+							@text.Span("projects.GameCommits", "text-gray-500")
 							<span class="text-gray-200 tabular-nums">{ fmt.Sprintf("%d", b.Board.CommitCount) }</span>
 						</div>
 					}

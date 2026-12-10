@@ -1,22 +1,11 @@
 package blog
 
 import (
-	"context"
 	"fmt"
 	"github.com/invopop/ctxi18n/i18n"
-	"io"
 	"july/internal/components/layout"
 	"july/internal/shared"
 )
-
-// Unsafe renders a raw HTML string — used for goldmark output.
-// Templ escapes all strings by default so this is the only safe escape hatch.
-func Unsafe(html string) templ.Component {
-	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		_, err := io.WriteString(w, html)
-		return err
-	})
-}
 
 // ============================================
 // Blog list
@@ -66,7 +55,7 @@ templ BlogPostPage(ld layout.LayoutData, post Post) {
 			</header>
 			<!-- Prose content from goldmark -->
 			<div class="prose">
-				@Unsafe(post.Body)
+				@templ.Raw(post.Body)
 			</div>
 		</article>
 		<!-- Mermaid loaded only when the post contains diagrams -->

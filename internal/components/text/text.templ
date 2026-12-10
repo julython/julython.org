@@ -1,0 +1,43 @@
+// Package text provides small shared components for rendering inline
+// translated content with optional CSS classes. Keys are resolved at render
+// time via i18n.T; the i18nsync tool extracts keys passed to these
+// components so they stay in sync with the locale YAML files.
+package text
+
+import (
+	"strings"
+
+	"github.com/invopop/ctxi18n/i18n"
+)
+
+// Strong renders the translation of key inside a <strong> element, with one
+// or more optional CSS classes for the element.
+templ Strong(key string, class ...string) {
+	if css := strings.Join(class, " "); css != "" {
+		<strong class={ css }>{ i18n.T(ctx, key) }</strong>
+	} else {
+		<strong>{ i18n.T(ctx, key) }</strong>
+	}
+}
+
+// Span renders the translation of key inside a <span> element, with one or
+// more optional CSS classes for the element.
+templ Span(key string, class ...string) {
+	if css := strings.Join(class, " "); css != "" {
+		<span class={ css }>{ i18n.T(ctx, key) }</span>
+	} else {
+		<span>{ i18n.T(ctx, key) }</span>
+	}
+}
+
+// Link renders the translation of key inside an <a> element pointing at
+// href, with one or more optional CSS classes for the element. Callers are
+// responsible for passing trusted hrefs; wrap user-derived URLs in
+// templ.SafeURL.
+templ Link(href, key string, class ...string) {
+	if css := strings.Join(class, " "); css != "" {
+		<a href={ href } class={ css }>{ i18n.T(ctx, key) }</a>
+	} else {
+		<a href={ href }>{ i18n.T(ctx, key) }</a>
+	}
+}
