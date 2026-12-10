@@ -3,21 +3,26 @@ package help
 import (
 	"github.com/invopop/ctxi18n/i18n"
 	"july/internal/components/layout"
+	"july/internal/components/text"
+	"july/internal/shared"
 )
+
+// linkClass is the shared inline-link style used across the help page.
+const linkClass = "text-purple-400 hover:text-purple-300 underline underline-offset-2"
 
 // SignInGate renders children if the user is signed in, otherwise a sign-in link.
 templ SignInGate(user *layout.UserInfo) {
 	if user != nil {
 		{ children... }
 	} else {
-		<a href="/auth/login/github" class="inline-block px-3 py-1 text-sm bg-purple-700 hover:bg-purple-600 text-white rounded transition-colors">
+		<a href="/auth/login/github" class="inline-block px-3 py-1 text-sm bg-purple-700 hover:text-purple-600 text-white rounded transition-colors">
 			{ i18n.T(ctx, "SignIn") }
 		</a>
 	}
 }
 
-templ helpHeading(text string, id string) {
-	<h2 id={ id } class="text-3xl font-bold text-purple-400 border-b border-purple-800 pb-3">{ text }</h2>
+templ helpHeading(label string, id string) {
+	<h2 id={ id } class="text-3xl font-bold text-purple-400 border-b border-purple-800 pb-3">{ label }</h2>
 }
 
 templ HelpPage(ld layout.LayoutData) {
@@ -26,162 +31,214 @@ templ HelpPage(ld layout.LayoutData) {
 	}
 }
 
+templ editProfileLink() {
+	@text.Link("/profile/settings", "help.editProfile", linkClass)
+}
+
+templ webhookLink() {
+	@text.Link("/profile/webhooks", "profile.webhooks", linkClass)
+}
+
+templ contactEmailLink() {
+	@text.Link("mailto:help@julython.org", "help.contactEmail", linkClass)
+}
+
+templ manualSetupText() {
+	<p class="text-sm text-purple-300 font-semibold mb-1">{ i18n.T(ctx, "help.manualSetup") }</p>
+}
+
+templ setupStep1Text() {
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupStep1", shared.Localized(ctx, "settingsWebhooks", text.Span("help.settingsWebhooks", "text-gray-200"))))
+	</li>
+}
+
+templ setupPayloadText() {
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupPayload", shared.Localized(ctx, "payloadURL", text.Span("help.payloadURL", "text-gray-200"))))
+		<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">https://julython.org/api/v1/github</pre>
+	</li>
+}
+
+templ setupContentTypeText() {
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupContentType", shared.Localized(ctx, "contentType", text.Span("help.contentType", "text-gray-200"))))
+	</li>
+}
+
+templ setupEventText() {
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupEvent", shared.Localized(ctx, "justPushEvent", text.Span("help.justPushEvent", "text-gray-200"))))
+	</li>
+}
+
+templ setupClickText() {
+	<li>
+		@templ.Raw(i18n.T(ctx, "help.setupClick", shared.Localized(ctx, "addWebhookButton", text.Span("help.addWebhookButton", "inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono"))))
+	</li>
+}
+
+templ blogPostLink() {
+	<a href="/blog/scoring-2026" class={ linkClass }>blog</a>
+}
+
+templ pyConPage() {
+	<a href="https://policies.python.org/us.pycon.org/code-of-conduct/" class={ linkClass }>PyCon</a>
+}
+
 templ helpPage(user *layout.UserInfo) {
 	<section class="max-w-3xl mx-auto px-4 py-12">
 		<article class="space-y-8">
-			@helpHeading("Help me get started!", "get-started")
+			@helpHeading(i18n.T(ctx, "help.getStarted"), "get-started")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">edit your profile</a> and add all
-					the email addresses you use to commit with. This is how we'll
-					identify you, we will not display or share this information.
+					@templ.Raw(i18n.T(ctx, "help.getStartedEmailNote", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
-				If you have any questions not answered below, please send an email
-				to <a href="mailto:help@julython.org" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">help@julython.org</a>.
+				@templ.Raw(i18n.T(ctx, "help.contactNotePrefix", shared.Localized(ctx, "contactEmail", contactEmailLink())))
 			</p>
-			@helpHeading("How to Add a Webhook", "webhooks")
+			@helpHeading(i18n.T(ctx, "help.addWebhook"), "webhooks")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Head to your <a href="/profile/webhooks" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">{ i18n.T(ctx, "profile.webhooks") }</a> page,
-				find the repository you want to track, and click the
-				<span class="inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono">+ webhook</span>
-				button — we'll take care of the rest!
+				@templ.Raw(i18n.T(ctx, "help.webhookIntro", shared.LocalizedMap(ctx, map[string]templ.Component{
+					"webhookLink":      webhookLink(),
+					"addWebhookButton": text.Span("help.addWebhookButton", "inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono"),
+				})))
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-4">
-				<div>
-					<p class="text-sm text-purple-300 font-semibold mb-1">Wanna do it manually?</p>
-				</div>
+				@manualSetupText()
 				<ol class="list-decimal list-inside space-y-2 text-gray-400 text-sm">
-					<li>Navigate to your repository on GitHub and open <span class="text-gray-200">Settings → Webhooks → Add webhook</span>.</li>
-					<li>
-						Paste the URL into the <span class="text-gray-200">Payload URL</span> field.
-						<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">https://julython.org/api/v1/github</pre>
-					</li>
-					<li>Set <span class="text-gray-200">Content type</span> to <span class="font-mono text-green-400">application/json</span>.</li>
-					<li>Under <span class="text-gray-200">Which events?</span> choose <span class="text-gray-200">Just the push event</span>.</li>
-					<li>Click <span class="text-gray-200">Add webhook</span> — your next push will start scoring points!</li>
+					@setupStep1Text()
+					@setupPayloadText()
+					@setupContentTypeText()
+					@setupEventText()
+					@setupClickText()
 				</ol>
 			</div>
-			@helpHeading("How are points scored?", "scoring")
+			@helpHeading(i18n.T(ctx, "help.scoring"), "scoring")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Points come from two sources: your <strong>commits</strong> and the <strong>analysis</strong> of your projects.
-				Each commit earns 1 point, and analysis scores your project across 8 metrics
-				(README, tests, CI, structure, linting, dependencies, docs, AI readiness) on a 0–10 scale.
-				Each metric has a level associated with it that multiplies the score for a max of 60 points.
-				Up to 3 projects can be linked per player.
-				See our detailed guide on the <a href="/blog/scoring-2026" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">blog</a>
-				{ "for" } a full breakdown of levels, multipliers, and how points are calculated.
+				@templ.Raw(i18n.T(ctx, "help.scoringFull", shared.LocalizedMap(ctx, map[string]templ.Component{
+					"commits":  text.Strong("help.commits"),
+					"analysis": text.Strong("help.analysis"),
+					"metrics":  text.Span("help.metrics", "text-gray-300"),
+				})))
+				@templ.Raw(i18n.T(ctx, "help.blogLink", shared.Localized(ctx, "link", blogPostLink())))
 			</p>
-			@helpHeading("Project analysis & AI reviews", "analysis-metrics")
+			@helpHeading(i18n.T(ctx, "help.analysisAI"), "analysis-metrics")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Julython runs a server-side scan (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10.
-				The optional <strong class="text-gray-200">AI</strong> button on each metric uses your browser’s model only after L1 has found at least minimal evidence for that area (a <strong class="text-gray-200">non-zero</strong> score).
+				@templ.Raw(i18n.T(ctx, "help.analysisFull", shared.LocalizedMap(ctx, map[string]templ.Component{
+					"serverScan":   text.Strong("help.serverScan", "text-gray-200"),
+					"aiButton":     text.Strong("help.aiButton", "text-gray-200"),
+					"nonZeroScore": text.Strong("help.nonZeroScore", "text-gray-200"),
+				})))
 			</p>
 			<p class="text-gray-400 text-sm leading-relaxed">
-				If a metric shows <strong class="text-gray-300">0/10</strong>, improve that part of the project (for example add a README or CI workflow), then use
-				<strong class="text-gray-300">Rescan analysis (L1)</strong> on your project page. After the score updates, try the AI review again.
+				@templ.Raw(i18n.T(ctx, "help.analysisRescanFull", shared.Localized(ctx, "rescanAnalysis", text.Strong("help.rescanAnalysis", "text-gray-300"))))
 			</p>
 			<ul class="list-none space-y-3 text-gray-400 text-sm leading-relaxed">
-				<li id="analysis-metric-readme" class="scroll-mt-24"><strong class="text-gray-300">README</strong> — README presence and basic quality.</li>
-				<li id="analysis-metric-tests" class="scroll-mt-24"><strong class="text-gray-300">Tests</strong> — Test files and configuration.</li>
-				<li id="analysis-metric-ci" class="scroll-mt-24"><strong class="text-gray-300">CI</strong> — Continuous integration setup.</li>
-				<li id="analysis-metric-structure" class="scroll-mt-24"><strong class="text-gray-300">Structure</strong> — Repository layout and organization.</li>
-				<li id="analysis-metric-linting" class="scroll-mt-24"><strong class="text-gray-300">Linting</strong> — Linters and style checks.</li>
-				<li id="analysis-metric-deps" class="scroll-mt-24"><strong class="text-gray-300">Dependencies</strong> — Dependency manifests and updates.</li>
-				<li id="analysis-metric-docs" class="scroll-mt-24"><strong class="text-gray-300">Documentation</strong> — Docs beyond the README.</li>
-				<li id="analysis-metric-ai_ready" class="scroll-mt-24"><strong class="text-gray-300">AI-ready</strong> — Tooling for AI-assisted development.</li>
+				<li id="analysis-metric-readme" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.readme.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.readme.text") }
+				</li>
+				<li id="analysis-metric-tests" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.tests.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.tests.text") }
+				</li>
+				<li id="analysis-metric-ci" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.ci.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.ci.text") }
+				</li>
+				<li id="analysis-metric-structure" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.structure.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.structure.text") }
+				</li>
+				<li id="analysis-metric-linting" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.linting.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.linting.text") }
+				</li>
+				<li id="analysis-metric-deps" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.dependencies.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.dependencies.text") }
+				</li>
+				<li id="analysis-metric-docs" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.docs.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.docs.text") }
+				</li>
+				<li id="analysis-metric-ai_ready" class="scroll-mt-24">
+					@text.Strong("help.scoringMetrics.ai_ready.title", "text-gray-300")
+					— { i18n.T(ctx, "help.scoringMetrics.ai_ready.text") }
+				</li>
 			</ul>
-			@helpHeading("When will my points count?", "timing")
+			@helpHeading(i18n.T(ctx, "help.timing"), "timing")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				You should use your local time to 'start' at midnight on the first
-				day of the month, and 'end' at midnight on the last day of the
-				month.
+				{ i18n.T(ctx, "help.timingFull") }
 			</p>
 			<div class="overflow-x-auto rounded-xl border border-purple-900">
 				<table class="w-full text-sm text-left">
 					<thead class="bg-purple-900/50 text-purple-300 uppercase text-xs tracking-wider">
 						<tr>
-							<th class="px-4 py-3">Event</th>
-							<th class="px-4 py-3">Start</th>
-							<th class="px-4 py-3">End</th>
+							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingTable.event") }</th>
+							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingStart") }</th>
+							<th class="px-4 py-3">{ i18n.T(ctx, "help.timingEnd") }</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-purple-900/40">
 						<tr class="bg-gray-800/60 hover:bg-gray-800 transition-colors">
-							<th class="px-4 py-3 font-medium text-gray-200">Julython</th>
-							<td class="px-4 py-3 text-gray-400">July 1st</td>
-							<td class="px-4 py-3 text-gray-400">July 31st</td>
+							<th class="px-4 py-3 font-medium text-gray-200">{ i18n.T(ctx, "help.timingTable.julython.title") }</th>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.julython.start") }</td>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.julython.end") }</td>
 						</tr>
 						<tr class="bg-gray-800/60 hover:bg-gray-800 transition-colors">
-							<th class="px-4 py-3 font-medium text-gray-200">J(an)ulython</th>
-							<td class="px-4 py-3 text-gray-400">January 1st</td>
-							<td class="px-4 py-3 text-gray-400">January 31st</td>
+							<th class="px-4 py-3 font-medium text-gray-200">{ i18n.T(ctx, "help.timingTable.january.title") }</th>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.january.start") }</td>
+							<td class="px-4 py-3 text-gray-400">{ i18n.T(ctx, "help.timingTable.january.end") }</td>
 						</tr>
 					</tbody>
 				</table>
 			</div>
-			@helpHeading("Why don't my commits show up?", "git-help")
+			@helpHeading(i18n.T(ctx, "help.gitHelp"), "git-help")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Be sure to edit your profile and add the email you use to commit with.
+				{ i18n.T(ctx, "help.gitHelpFull") }
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900">
-				<h3 class="text-lg font-semibold text-purple-300 mb-3">Git Help</h3>
-				<p class="text-gray-400 mb-1">Check the existing setting:</p>
+				<h3 class="text-lg font-semibold text-purple-300 mb-3">Git { i18n.T(ctx, "help.gitHelp") }</h3>
+				<p class="text-gray-400 mb-1">{ i18n.T(ctx, "help.gitCheckSetting") }</p>
 				<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 mb-3 overflow-x-auto">git config --global user.email</pre>
-				<p class="text-gray-400 mb-1">Set a new value:</p>
+				<p class="text-gray-400 mb-1">{ i18n.T(ctx, "help.gitSetValue") }</p>
 				<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 mb-3 overflow-x-auto">git config --global user.email "me@example.com"</pre>
-				<p class="text-gray-400 mb-1">Fix the email for the last commit:</p>
+				<p class="text-gray-400 mb-1">{ i18n.T(ctx, "help.gitFixLast") }</p>
 				<pre class="bg-gray-900 text-green-400 text-sm rounded-lg px-4 py-2 overflow-x-auto">git commit --amend --author="Me &lt;me@example.com&gt;"</pre>
 			</div>
-			@helpHeading("How do I set my location?", "location")
+			@helpHeading(i18n.T(ctx, "help.setLocation"), "location")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">edit your profile</a> and add your location.
+					@templ.Raw(i18n.T(ctx, "help.locationFull", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
-				The location must be a valid 'city, state, country' location in the world.
+				{ i18n.T(ctx, "help.locationValid") }
 			</p>
-			@helpHeading("How do I set my team?", "teams")
+			@helpHeading(i18n.T(ctx, "help.setTeam"), "teams")
 			@SignInGate(user) {
 				<p class="text-lg text-gray-300 leading-relaxed">
-					First <a href="/profile/settings" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">edit your profile</a> and add your team.
+					@templ.Raw(i18n.T(ctx, "help.teamFull", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
 			<p class="text-gray-400">
-				The team is a free form field. We slugify the contents so 'Worker
-				Bees' and 'worker bees' both become 'worker-bees'.
+				{ i18n.T(ctx, "help.teamSlugify") }
 			</p>
 			<p class="text-sm text-gray-500 italic">
-				* New teams must be approved first before they appear on the site.
+				{ i18n.T(ctx, "help.teamApproved") }
 			</p>
-			@helpHeading("What is the code of conduct?", "conduct")
+			@helpHeading(i18n.T(ctx, "help.codeOfConduct"), "conduct")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				Julython uses roughly the same code of conduct policy as{ " " }
-				<a href="https://policies.python.org/us.pycon.org/code-of-conduct/" class="text-purple-400 hover:text-purple-300 underline underline-offset-2">
-					PyCon
-				</a>.
+				@templ.Raw(i18n.T(ctx, "help.pyConLink", shared.Localized(ctx, "link", pyConPage())))
 			</p>
 			<div class="space-y-4 text-gray-400 leading-relaxed">
-				<p>
-					Julython is dedicated to providing a harassment-free experience for everyone,
-					regardless of gender, sexual orientation, disability, physical appearance,
-					body size, race, or religion. We do not tolerate harassment of Julython
-					participants in any form.
-				</p>
-				<p>
-					Be kind to others. Do not insult or put down other participants.
-					Behave professionally. Remember that harassment and sexist,
-					racist, or exclusionary jokes are not appropriate for Julython.
-				</p>
-				<p>
-					Violating these rules may result in your account and all points
-					associated removed.
-				</p>
-				<p class="text-gray-300 font-medium">
-					Thank you for helping make this a welcoming, friendly event for all.
-				</p>
+				<p>{ i18n.T(ctx, "help.cocHarassmentFree") }</p>
+				<p>{ i18n.T(ctx, "help.cocBehave") }</p>
+				<p>{ i18n.T(ctx, "help.cocViolating") }</p>
+				<p class="text-gray-300 font-medium">{ i18n.T(ctx, "help.cocThankYou") }</p>
 			</div>
 		</article>
 	</section>

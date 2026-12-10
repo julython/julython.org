@@ -10,6 +10,7 @@ import (
 	"july/internal/components/analysis"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
+	"july/internal/components/text"
 	"july/internal/shared"
 )
 
@@ -120,7 +121,7 @@ templ ProjectListItems(data ProjectListData) {
 				hx-swap="outerHTML"
 				class="py-8 flex justify-center"
 			>
-				<span class="text-gray-600 text-sm animate-pulse">{ i18n.T(ctx, "LoadingMore") }</span>
+				@text.Span("LoadingMore", "text-gray-600 text-sm animate-pulse")
 			</div>
 		}
 	}
@@ -191,13 +192,13 @@ templ ProjectDetailPage(ld layout.LayoutData, data ProjectDetailData) {
 							<p class="text-sm text-gray-600 mt-1">{ data.Project.Slug }</p>
 							<div class="md:hidden mt-2 text-xs sm:text-sm text-gray-400 leading-snug">
 								if data.AnalysisBoard.LastAnalyzedAgo != "" {
-									<span class="text-gray-500">{ i18n.T(ctx, "projects.LastAnalyzed") }</span>
+									@text.Span("projects.LastAnalyzed", "text-gray-500")
 									<span class="text-gray-300 ml-1">{ data.AnalysisBoard.LastAnalyzedAgo }</span>
 									<span class="text-gray-600 ml-1">
 										({ fmt.Sprintf("%d", data.AnalysisBoard.AnalysisRunCount) } { i18n.T(ctx, "projects.AnalysesTotal") })
 									</span>
 								} else {
-									<span class="text-gray-500">{ i18n.T(ctx, "projects.NeverAnalyzed") }</span>
+									@text.Span("projects.NeverAnalyzed", "text-gray-500")
 								}
 							</div>
 						</div>
@@ -330,7 +331,7 @@ templ projectStatsBar(data ProjectDetailData) {
 		<div class="max-w-5xl mx-auto px-2 py-1.5 sm:px-3">
 			<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs sm:text-sm">
 				<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-					<span class="text-gray-500">{ i18n.T(ctx, "Points") }</span>
+					@text.Span("Points", "text-gray-500")
 					<span class="text-gray-200 tabular-nums font-medium">
 						{ fmt.Sprintf("%d", data.AnalysisBoard.EarnedPts) } / { fmt.Sprintf("%d", data.AnalysisBoard.MaxPts) }
 					</span>
@@ -344,12 +345,12 @@ templ projectStatsBar(data ProjectDetailData) {
 						</span>
 					</span>
 				} else {
-					<span class="hidden md:inline text-gray-600">{ i18n.T(ctx, "projects.NeverAnalyzed") }</span>
+					@text.Span("projects.NeverAnalyzed", "hidden md:inline text-gray-600")
 				}
 			</div>
 			<div class="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-xs sm:text-sm text-gray-400">
 				if !data.GameActivity.HasGame {
-					<span>{ i18n.T(ctx, "projects.NoGameData") }</span>
+					@text.Span("projects.NoGameData")
 				} else {
 					if data.GameActivity.Board != nil {
 						<span>
@@ -403,7 +404,7 @@ templ projectAnalysisBoard(board ProjectAnalysisBoard) {
 							({ fmt.Sprintf("%d", board.AnalysisRunCount) } { i18n.T(ctx, "projects.AnalysesTotal") })
 						</span>
 					} else {
-						<span class="text-gray-500">{ i18n.T(ctx, "projects.NeverAnalyzed") }</span>
+						@text.Span("projects.NeverAnalyzed", "text-gray-500")
 					}
 				</p>
 			</div>
@@ -431,7 +432,7 @@ templ projectAnalysisBoard(board ProjectAnalysisBoard) {
 						</span>
 						<span class="htmx-busy items-center justify-center gap-1.5 w-full">
 							@icons.SpinnerIcon()
-							<span>{ i18n.T(ctx, "projects.RescanL1Running") }</span>
+							@text.Span("projects.RescanL1Running")
 						</span>
 					</button>
 				</div>

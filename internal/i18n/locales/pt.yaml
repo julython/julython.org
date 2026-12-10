@@ -109,21 +109,121 @@ pt:
             cards:
                 fun:
                     body: A regra mais importante. Aproveite a jornada.
+                    emoji: "\U0001F389"
                     title: Divirta-se!
                 kind:
                     body: Não seja rude ou mal com os outros no jogo.
+                    emoji: "\U0001F91D"
                     title: Seja Gentil
                 learn:
                     body: Tente uma nova linguagem, framework ou projeto.
+                    emoji: "\U0001F9E0"
                     title: Aprenda Algo Novo
             title: Metas
         intro:
             body: A Julython foi fundada em 2012 em uma reunião do Grupo de Usuários Python de Austin. A ideia é vagamente baseada no agora extinto National Novel Writing Month (NaNoWriMo), onde os participantes eram incentivados a escrever um romance em 30 dias durante novembro. Nosso objetivo é fazer as pessoas contribuírem para bases de código open source e tornar isso divertido e recompensador. Registre seus repositórios com nosso sistema de webhook e nós registraremos e pontuiremos seus commits ao longo do mês.
             bodyFollowUp: Escolhemos July porque notamos que a participação em nossos encontros caiu no verão — parece que as pessoas têm menos interesse em codar quando está bom lá fora!
             title: Sobre a Julython
+    help:
+        addWebhook: Adicionar um webhook
+        addWebhookButton: + webhook
+        aiButton: IA
+        analysis: análise
+        analysisAI: Análise de projetos e revisões IA
+        analysisFull: Julython executa um %{serverScan} (L1) em repositórios do GitHub vinculados e pontua cada área —README, testes, CI, estrutura e mais— de 0 a 10. O botão %{aiButton} opcional em cada métrica usa o modelo do seu navegador apenas depois que o L1 encontrou pelo menos evidência mínima para essa área (uma pontuação %{nonZeroScore}).
+        analysisRescanFull: Se uma métrica mostrar 0/10, melhore essa parte do projeto (por exemplo, adicione um README ou fluxo de CI), então use %{rescanAnalysis} na sua página de projeto. Depois que a pontuação atualizar, tente a revisão de IA novamente.
+        blogLink: Consulte nossa guia detalhada sobre %{link} para a explicação completa dos níveis, multiplicadores e como os pontos são calculados.
+        cocBehave: Seja gentil com os outros. Não insulte ou menospreze outros participantes. Comportate de forma profissional. Lembre-se que assédio e piadas sexistas, racistas ou excludentes não são apropriados para a Julython.
+        cocHarassmentFree: A Julython se dedica a proporcionar uma experiência livre de assédio para todos, independentemente de gênero, orientação sexual, deficiência, aparência física, tamanho do corpo, raça ou religião. Não toleramos assédio de participantes da Julython em nenhuma forma.
+        cocThankYou: Obrigado por ajudar a tornar este um evento acolhedor e amigável para todos.
+        cocViolating: A violação destas regras pode resultar na remoção da sua conta e de todos os pontos associados.
+        codeOfConduct: Qual é o código de conduta?
+        commits: commits
+        contactEmail: help@julython.org
+        contactNotePrefix: Se tiver alguma pergunta que não seja respondida abaixo, por favor envie um e-mail para %{contactEmail}.
+        contentType: Tipo de conteúdo
+        editProfile: edite o seu perfil
+        getStarted: Ajude-me a começar!
+        getStartedEmailNote: Primeiro %{editProfile} e adicione todos os endereços de e-mail que você usa para fazer commits. Esta é a forma como iremos identificá-lo, não exibiremos nem compartilharemos esta informação.
+        gitCheckSetting: 'Verifique a configuração existente:'
+        gitFixLast: 'Corrija o e-mail do último commit:'
+        gitHelp: Por que é que os meus commits não aparecem?
+        gitHelpFull: Certifique-se de editar o seu perfil e adicionar o e-mail que você usa para fazer commits.
+        gitSetValue: 'Defina um novo valor:'
+        justPushEvent: Apenas o evento push
+        locationFull: Primeiro %{editProfile} e adicione a sua localização.
+        locationValid: A localização deve ser uma localização válida 'cidade, estado, país' no mundo.
+        manualSetup: Quer fazer manualmente?
+        metricAiReadyDesc: Ferramentas para desenvolvimento assistido por IA.
+        metricCiDesc: Configuração de integração contínua.
+        metricDepsDesc: Manifestos e atualizações de dependências.
+        metricDocsDesc: Documentação além do README.
+        metricLintingDesc: Linters e verificações de estilo.
+        metricReadmeDesc: Presença do README e qualidade básica.
+        metricStructureDesc: Layout e organização do repositório.
+        metricTestsDesc: Arquivos de teste e configuração.
+        metrics: 8 métricas
+        nonZeroScore: pontuação não zero
+        payloadURL: URL de carga útil
+        pyConLink: A Julython utiliza aproximadamente a mesma política de conduta de %{link}.
+        rescanAnalysis: Reescanear análise (L1)
+        scoring: Como são pontuados os pontos?
+        scoringFull: 'Os pontos provêm de duas fontes: os seus %{commits} e a %{analysis} dos seus projetos. Cada commit ganha 1 ponto, e a análise pontua o seu projeto em %{metrics} (README, testes, CI, estrutura, linting, dependencies, docs, AI readiness) numa escala de 0–10. Cada métrica tem um nível associado que multiplica a pontuação para um máximo de 60 pontos. Podem ser vinculados até 3 projetos por jogador.'
+        scoringMetrics:
+            ai_ready:
+                text: Ferramentas para desenvolvimento assistido por IA.
+                title: Pronto para IA
+            ci:
+                text: Configuração de integração contínua.
+                title: CI
+            dependencies:
+                text: Manifestos e atualizações de dependências.
+                title: Dependências
+            docs:
+                text: Documentação além do README.
+                title: Documentação
+            linting:
+                text: Linters e verificações de estilo.
+                title: Linting
+            readme:
+                text: Presença do README e qualidade básica.
+                title: README
+            structure:
+                text: Layout e organização do repositório.
+                title: Estrutura
+            tests:
+                text: Arquivos de teste e configuração.
+                title: Testes
+        serverScan: análise do servidor
+        setLocation: Como defino a minha localização?
+        setTeam: Como defino a minha equipa?
+        settingsWebhooks: Definições → Webhooks
+        setupClick: Clique em %{addWebhookButton} — o seu próximo push começará a pontuar!
+        setupContentType: Defina %{contentType} como application/json.
+        setupEvent: Em %{justPushEvent} selecione Apenas o evento push.
+        setupPayload: Cole a URL no campo %{payloadURL}.
+        setupStep1: Navegue até o seu repositório no GitHub e abra %{settingsWebhooks}.
+        teamApproved: '* Novas equipas devem ser aprovadas primeiro antes de aparecerem no site.'
+        teamFull: Primeiro %{editProfile} e adicione a sua equipa.
+        teamSlugify: A equipa é um campo livre. Normalizamos o conteúdo para que 'Worker Bees' e 'worker bees' ambos se tornem 'worker-bees'.
+        timing: Quando contarão os meus commits?
+        timingEnd: Hora de término
+        timingFull: Você deve usar o seu horário local para 'iniciar' à meia-noite do primeiro dia do mês, e 'terminar' à meia-noite do último dia do mês.
+        timingStart: Hora de início
+        timingTable:
+            event: Evento
+            january:
+                end: 31 de Janeiro
+                start: 1º de Janeiro
+                title: J(an)ulython
+            julython:
+                end: 31 de Julho
+                start: 1º de Julho
+                title: Julython
+        webhookIntro: Vá até a sua página de %{webhookLink}, encontre o repositório que deseja rastrear, e clique no botão %{addWebhookButton} — nós cuidamos do resto!
     players:
-        NoBoards: no boards
-        NoBoardsHint: no boards hint
+        NoBoards: Sem tabuleiros ainda.
+        NoBoardsHint: Conecta os teus repositórios para começar visitando o teu
     profile:
         accountInfo: informações da conta
         addWebhook: adicionar webhook

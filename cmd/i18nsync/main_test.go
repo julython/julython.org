@@ -56,13 +56,13 @@ func TestResolveValue_withTranslation(t *testing.T) {
 
 	// Direct match
 	e := missingEntry{key: "Home"}
-	if got := resolveValue(e, translations, false); got != "Inicio" {
+	if got := resolveValue(e, translations); got != "Inicio" {
 		t.Errorf("resolveValue = %q, want %q", got, "Inicio")
 	}
 
 	// Case-insensitive match (LLMs lowercase keys)
 	e = missingEntry{key: "signin"}
-	if got := resolveValue(e, translations, false); got != "Iniciar sesion" {
+	if got := resolveValue(e, translations); got != "Iniciar sesion" {
 		t.Errorf("resolveValue (case-insensitive) = %q, want %q", got, "Iniciar sesion")
 	}
 }
@@ -70,10 +70,10 @@ func TestResolveValue_withTranslation(t *testing.T) {
 func TestResolveValue_fallback(t *testing.T) {
 	translations := map[string]string{"Home": "Inicio"}
 
-	// Key not in translations with allowFallback=true
+	// Key not in translations falls back to keyToLabel
 	e := missingEntry{key: "NewKey"}
-	if got := resolveValue(e, translations, true); got != "new key" {
-		t.Errorf("with allowFallback=true = %q, want %q", got, "new key")
+	if got := resolveValue(e, translations); got != "new key" {
+		t.Errorf("fallback = %q, want %q", got, "new key")
 	}
 }
 
@@ -82,14 +82,14 @@ func TestResolveValue_fullKey(t *testing.T) {
 	translations := map[string]string{"profile.webhooksSubtitle": "Webhooks conectados"}
 
 	e := missingEntry{key: "webhooksSubtitle", fullKey: "profile.webhooksSubtitle"}
-	if got := resolveValue(e, translations, false); got != "Webhooks conectados" {
+	if got := resolveValue(e, translations); got != "Webhooks conectados" {
 		t.Errorf("resolveValue(fullKey) = %q, want %q", got, "Webhooks conectados")
 	}
 
 	// When fullKey is empty, local key should still work.
 	e2 := missingEntry{key: "Home", fullKey: ""}
 	translations2 := map[string]string{"Home": "Inicio"}
-	if got := resolveValue(e2, translations2, false); got != "Inicio" {
+	if got := resolveValue(e2, translations2); got != "Inicio" {
 		t.Errorf("resolveValue(empty fullKey) = %q, want %q", got, "Inicio")
 	}
 }
@@ -217,7 +217,7 @@ func TestSyncFile_dryRun(t *testing.T) {
 	}
 
 	// Dry run should not modify the file.
-	if err := syncFile(esPath, source, keys, true, false); err != nil {
+	if err := syncFile(esPath, source, keys, true); err != nil {
 		t.Fatalf("syncFile dry-run: %v", err)
 	}
 
@@ -270,7 +270,7 @@ func TestSyncFile_writesNewKeys(t *testing.T) {
 		},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -326,7 +326,7 @@ func TestSyncFile_upToDate(t *testing.T) {
 		plural:   map[string]struct{}{},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -380,7 +380,7 @@ func TestSyncFile_namespaceGrouping(t *testing.T) {
 		plural: map[string]struct{}{},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -439,7 +439,7 @@ func TestSyncFile_pluralWithMultiLineSource(t *testing.T) {
 		},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -498,6 +498,37 @@ func handler(ctx context.Context) {
 	}
 	if _, ok := ks.plural["ExtractCount"]; !ok {
 		t.Error("missing plural key 'ExtractCount'")
+	}
+}
+
+func TestScanFile_textComponents(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "test.templ")
+	code := `package help
+
+templ page() {
+	@text.Strong("help.commits")
+	@text.Span("help.metrics", "text-gray-300")
+	@text.Link("/profile/settings", "help.editProfile", linkClass)
+}
+`
+	if err := os.WriteFile(path, []byte(code), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	ks := newKeySet()
+	if err := scanFile(path, ks); err != nil {
+		t.Fatalf("scanFile: %v", err)
+	}
+
+	want := []string{"help.commits", "help.metrics", "help.editProfile"}
+	for _, k := range want {
+		if _, ok := ks.singular[k]; !ok {
+			t.Errorf("missing singular key %q; keys = %v", k, ks.singular)
+		}
+	}
+	if len(ks.singular) != len(want) {
+		t.Errorf("singular keys = %d, want %d: %v", len(ks.singular), len(want), ks.singular)
 	}
 }
 
@@ -606,7 +637,7 @@ func TestSyncFile_nestedKeys(t *testing.T) {
 		plural: map[string]struct{}{},
 	}
 
-	if err := syncFile(esPath, source, keys, false, true); err != nil {
+	if err := syncFile(esPath, source, keys, false); err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
 
@@ -731,5 +762,274 @@ func v(ctx context.Context) {
 	}
 	if _, ok := ks.plural["ExtractCount"]; !ok {
 		t.Error("missing plural key 'ExtractCount'")
+	}
+}
+
+func TestValidateEnglishFallback_complete(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  About: "About"
+  profile:
+    title: "Title"
+  CommitCount:
+    one: "%{count} commit"
+    other: "%{count} commits"
+`
+	esYAML := `es:
+  Home: "Inicio"
+  About: "Acerca de"
+  profile:
+    title: "Título"
+  CommitCount:
+    one: "%{count} commit"
+    other: "%{count} commits"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	if len(missing) != 0 {
+		t.Errorf("expected no missing keys, got %v", missing)
+	}
+}
+
+func TestValidateEnglishFallback_missingKeys(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  About: "About"
+  SignIn: "Sign In"
+`
+	esYAML := `es:
+  Home: "Inicio"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	if len(missing) != 2 {
+		t.Errorf("expected 2 missing keys, got %d: %v", len(missing), missing)
+	}
+	// Missing keys should be About and SignIn (alphabetically sorted).
+	if missing[0] != "About" || missing[1] != "SignIn" {
+		t.Errorf("missing keys = %v, want [About SignIn]", missing)
+	}
+}
+
+func TestValidateEnglishFallback_missingPluralKeys(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  CommitCount:
+    one: "%{count} commit"
+    other: "%{count} commits"
+`
+	esYAML := `es:
+  Home: "Inicio"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	if len(missing) != 1 {
+		t.Errorf("expected 1 missing key, got %d: %v", len(missing), missing)
+	}
+	if missing[0] != "CommitCount" {
+		t.Errorf("missing key = %q, want %q", missing[0], "CommitCount")
+	}
+}
+
+func TestValidateEnglishFallback_emptyTarget(t *testing.T) {
+	enYAML := `en:
+  Home: "Home"
+  About: "About"
+`
+	esYAML := `es:
+  Home: "Inicio"
+`
+	enDir := t.TempDir()
+	esDir := t.TempDir()
+	enPath := filepath.Join(enDir, "en.yaml")
+	esPath := filepath.Join(esDir, "es.yaml")
+
+	if err := os.WriteFile(enPath, []byte(enYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(esPath, []byte(esYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	missing, err := validateEnglishFallback(enPath, esPath)
+	if err != nil {
+		t.Fatalf("validateEnglishFallback: %v", err)
+	}
+	// Should only report 'About' as missing (Home is present in Spanish).
+	if len(missing) != 1 {
+		t.Errorf("expected 1 missing key, got %d: %v", len(missing), missing)
+	}
+	if missing[0] != "About" {
+		t.Errorf("missing key = %q, want %q", missing[0], "About")
+	}
+}
+
+func TestValidateEnglishFallback_invalidSource(t *testing.T) {
+	_, err := validateEnglishFallback("/no/such/file.yaml", "/also/no.yaml")
+	if err == nil {
+		t.Fatal("expected error for missing source file")
+	}
+}
+
+func TestCoerceYAML_mapInterface(t *testing.T) {
+	// Test with map[interface{}]any (as produced by yaml.v3).
+	input := map[interface{}]any{
+		"Home": "Inicio",
+		"About": map[interface{}]any{
+			"title": "About",
+			"body":  "Body text",
+		},
+	}
+	got := coerceYAML(input).(map[string]any)
+	if got["Home"] != "Inicio" {
+		t.Errorf("Home = %q, want %q", got["Home"], "Inicio")
+	}
+	about, ok := got["About"].(map[string]any)
+	if !ok {
+		t.Fatal("About should be map[string]any")
+	}
+	if about["title"] != "About" {
+		t.Errorf("About.title = %q, want %q", about["title"], "About")
+	}
+	if about["body"] != "Body text" {
+		t.Errorf("About.body = %q, want %q", about["body"], "Body text")
+	}
+}
+
+func TestCoerceYAML_slice(t *testing.T) {
+	// Test with []any (as produced by yaml.v3 for arrays).
+	input := []any{"a", "b", map[interface{}]any{"key": "value"}}
+	got := coerceYAML(input).([]any)
+	if len(got) != 3 {
+		t.Fatalf("got %d items, want 3", len(got))
+	}
+	if got[0] != "a" || got[1] != "b" {
+		t.Errorf("slice items = %v, want [a b]", got[:2])
+	}
+}
+
+func TestCoerceYAML_string(t *testing.T) {
+	got := coerceYAML("plain string")
+	if got != "plain string" {
+		t.Errorf("got %q, want %q", got, "plain string")
+	}
+}
+
+func TestToPluralMap_stringMap(t *testing.T) {
+	input := map[string]any{
+		"one":   "%{count} commit",
+		"other": "%{count} commits",
+	}
+	got := toPluralMap(input)
+	if len(got) != 2 {
+		t.Fatalf("got %d items, want 2", len(got))
+	}
+	if got["one"] != "%{count} commit" {
+		t.Errorf("one = %q, want %q", got["one"], "%{count} commit")
+	}
+	if got["other"] != "%{count} commits" {
+		t.Errorf("other = %q, want %q", got["other"], "%{count} commits")
+	}
+}
+
+func TestToPluralMap_interfaceMap(t *testing.T) {
+	// Test with map[interface{}]any (as produced by yaml.v3).
+	input := map[interface{}]any{
+		"one":   "%{count} topic",
+		"other": "%{count} topics",
+	}
+	got := toPluralMap(input)
+	if len(got) != 2 {
+		t.Fatalf("got %d items, want 2", len(got))
+	}
+	if got["one"] != "%{count} topic" {
+		t.Errorf("one = %q, want %q", got["one"], "%{count} topic")
+	}
+	if got["other"] != "%{count} topics" {
+		t.Errorf("other = %q, want %q", got["other"], "%{count} topics")
+	}
+}
+
+func TestToPluralMap_empty(t *testing.T) {
+	got := toPluralMap(nil)
+	if len(got) != 0 {
+		t.Errorf("got %d items, want 0", len(got))
+	}
+}
+
+func TestGetNestedValue_notFound(t *testing.T) {
+	root := map[string]any{
+		"Home": "Home",
+		"profile": map[string]any{
+			"title": "Title",
+		},
+	}
+	if v := getNestedValue(root, "MissingKey"); v != nil {
+		t.Errorf("getNestedValue(root, 'MissingKey') = %v, want nil", v)
+	}
+}
+
+func TestGetNestedValue_breaksOnNonMap(t *testing.T) {
+	root := map[string]any{
+		"Home": "Home",
+	}
+	// Trying to traverse through a string value should return nil.
+	if v := getNestedValue(root, "Home.title"); v != nil {
+		t.Errorf("getNestedValue(root, 'Home.title') = %v, want nil", v)
+	}
+}
+
+func TestGetNestedValue_deepPath(t *testing.T) {
+	root := map[string]any{
+		"a": map[string]any{
+			"b": map[string]any{
+				"c": "deep value",
+			},
+		},
+	}
+	if v := getNestedValue(root, "a.b.c"); v != "deep value" {
+		t.Errorf("getNestedValue(root, 'a.b.c') = %q, want %q", v, "deep value")
 	}
 }

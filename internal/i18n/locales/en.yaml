@@ -38,12 +38,14 @@ en:
     Language: Language
     LanguageLeaderboard: Language Leaderboard
     Languages: Languages
+    LanguagesBreakdown: Languages Breakdown
     Leaderboard: Leaderboard
     Leaders: Leaders
     LoadMore: Load more
     LoadingMore: loading more
     Next: next
     NoCommits: No commits yet for this project.
+    NoData: No data available yet.
     NoLanguages: No languages recorded yet.
     NoParticipants: No participants yet for this game.
     NoPosts: no posts
@@ -80,8 +82,140 @@ en:
     WhatIsBody: During the months of January and July, we're encouraging developers of all skill levels to try and work on your pet project(s) just a little each day. It's a great excuse to contribute to the communities you follow, or even dive into a language for the first time.
     WhatIsTitle: What is Julython?
     WhatsHappening: What's Happening?
-    LanguagesBreakdown: Languages Breakdown
-    NoData: No data available yet.
+    about:
+        antipatterns:
+            body: Attacking others through project names or flooding open source maintainers with low-quality contributions will not be tolerated. There are no prizes — if that's how you want to spend your nights and weekends, please do so somewhere else.
+            disclaimer: '* Violating these norms may result in your account and all associated points being removed.'
+            title: Anti-patterns
+        contact:
+            body: 'Questions? Reach us at '
+            email: help@julython.org
+        fairplay:
+            body: It's pretty easy to game this system, so we've introduced a few rules to limit bad actors and spam. With the rise of LLMs and agentic coding it's even easier to run up a score artificially — so we've added some guardrails.
+            rulesAiAssisted: 'AI-assisted commits are welcome — as long as they serve goals #1 and #2 above.'
+            rulesDefaultBranch: Only commits merged into the default branch are scored.
+            rulesHeading: What counts
+            rulesMergeExcluded: Merge commits are excluded.
+            rulesRateLimits: Rate limits apply to prevent commit flooding.
+            title: Fair Play and AI
+        future:
+            body: We want to push you to try new things and make software development fun and accessible. Our website and tools are designed to nudge you to keep your score ticking up a little every day.
+            majordomoBody: We're working on a local assistant called majordomo. It watches your repositories using the same webhooks you set up for Julython, but runs locally — so it can track branches and PRs and help ensure you're writing tests and following good patterns as you develop.
+            majordomoBodyFollowUp: 'To protect your privacy and keep costs minimal, majordomo is designed to work with local models only. The full details are still being worked out, but the direction is clear: a private, low-cost coding companion that helps you grow as a developer.'
+            majordomoTitle: Introducing majordomo
+            title: The Future
+        goals:
+            body: Many of the original participants were Python programmers and the majority of repositories are still Python-based today — but there's no language requirement. Score points by contributing to repositories; the more you link and commit to, the higher your score.
+            cards:
+                fun:
+                    body: The most important rule. Enjoy the journey.
+                    emoji: "\U0001F389"
+                    title: Have Fun!
+                kind:
+                    body: Don't be rude or mean to others in the game.
+                    emoji: "\U0001F91D"
+                    title: Be Kind
+                learn:
+                    body: Try a new language, framework, or project.
+                    emoji: "\U0001F9E0"
+                    title: Learn Something New
+            title: Goals
+        intro:
+            body: Julython was founded in 2012 at an Austin Python Users Group meeting. The idea is loosely based on the now defunct National Novel Writing Month (NaNoWriMo), where participants were encouraged to write a novel in 30 days during November. Our goal is to get people to contribute to open source code bases and make it fun and rewarding. Register your repositories with our webhook system and we'll record and score your commits throughout the month.
+            bodyFollowUp: We chose July because we noticed attendance at our meetups dropped off in the summer — it seems people are less interested in coding when it's nice outside!
+            title: About Julython
+    help:
+        addWebhook: Add a Webhook
+        addWebhookButton: + webhook
+        aiButton: AI
+        analysis: analysis
+        analysisAI: Project analysis and AI reviews
+        analysisFull: Julython runs a %{serverScan} (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10. The optional %{aiButton} button on each metric uses your browser's model only after L1 has found at least minimal evidence for that area (a %{nonZeroScore} score).
+        analysisRescanFull: If a metric shows 0/10, improve that part of the project (for example add a README or CI workflow), then use %{rescanAnalysis} on your project page. After the score updates, try the AI review again.
+        blogLink: See our detailed guide on the %{link} for a full breakdown of levels, multipliers, and how points are calculated.
+        cocBehave: Be kind to others. Do not insult or put down other participants. Behave professionally. Remember that harassment and sexist, racist, or exclusionary jokes are not appropriate for Julython.
+        cocHarassmentFree: Julython is dedicated to providing a harassment-free experience for everyone, regardless of gender, sexual orientation, disability, physical appearance, body size, race, or religion. We do not tolerate harassment of Julython participants in any form.
+        cocThankYou: Thank you for helping make this a welcoming, friendly event for all.
+        cocViolating: Violating these rules may result in your account and all points associated removed.
+        codeOfConduct: What is the code of conduct?
+        commits: commits
+        contactEmail: help@julython.org
+        contactNotePrefix: If you have any questions not answered below, please send an email to %{contactEmail}.
+        contentType: Content type
+        editProfile: edit your profile
+        getStarted: Help me get started!
+        getStartedEmailNote: First %{editProfile} and add all the email addresses you use to commit with. This is how we'll identify you, we will not display or share this information.
+        gitCheckSetting: 'Check the existing setting:'
+        gitFixLast: 'Fix the email for the last commit:'
+        gitHelp: Why don't my commits show up?
+        gitHelpFull: Be sure to edit your profile and add the email you use to commit with.
+        gitSetValue: 'Set a new value:'
+        justPushEvent: Just the push event
+        locationFull: First %{editProfile} and add your location.
+        locationValid: The location must be a valid 'city, state, country' location in the world.
+        manualSetup: Wanna do it manually?
+        metrics: 8 metrics
+        nonZeroScore: non-zero
+        payloadURL: Payload URL
+        pyConLink: Julython uses roughly the same code of conduct policy as %{link}.
+        rescanAnalysis: Rescan analysis (L1)
+        scoring: How are points scored?
+        scoringFull: 'Points come from two sources: your %{commits} and the %{analysis} of your projects. Each commit earns 1 point, and analysis scores your project across %{metrics} (README, tests, CI, structure, linting, dependencies, docs, AI readiness) on a 0–10 scale. Each metric has a level associated with it that multiplies the score for a max of 60 points. Up to 3 projects can be linked per player.'
+        scoringMetrics:
+            ai_ready:
+                text: Tooling for AI-assisted development.
+                title: AI-ready
+            ci:
+                text: Continuous integration setup.
+                title: CI
+            dependencies:
+                text: Dependency manifests and updates.
+                title: Dependencies
+            docs:
+                text: Docs beyond the README.
+                title: Documentation
+            linting:
+                text: Linters and style checks.
+                title: Linting
+            readme:
+                text: README presence and basic quality.
+                title: README
+            structure:
+                text: Repository layout and organization.
+                title: Structure
+            tests:
+                text: Test files and configuration.
+                title: Tests
+        serverScan: server-side scan
+        setLocation: How do I set my location?
+        setTeam: How do I set my team?
+        settingsWebhooks: Settings → Webhooks
+        setupClick: Click %{addWebhookButton} — your next push will start scoring points!
+        setupContentType: Set %{contentType} to application/json.
+        setupEvent: Under %{justPushEvent} choose Just the push event.
+        setupPayload: Paste the URL into the %{payloadURL} field.
+        setupStep1: Navigate to your repository on GitHub and open %{settingsWebhooks}.
+        teamApproved: '* New teams must be approved first before they appear on the site.'
+        teamFull: First %{editProfile} and add your team.
+        teamSlugify: The team is a free form field. We slugify the contents so 'Worker Bees' and 'worker bees' both become 'worker-bees'.
+        timing: When will my points count?
+        timingFull: You should use your local time to 'start' at midnight on the first day of the month, and 'end' at midnight on the last day of the month.
+        timingStart: Start time
+        timingEnd: End time
+        timingTable:
+            event: Event
+            january:
+                end: January 31st
+                start: January 1st
+                title: J(an)ulython
+            julython:
+                end: July 31st
+                start: July 1st
+                title: Julython
+        webhookIntro: Head to your %{webhookLink} page, find the repository you want to track, and click the %{addWebhookButton} button — we'll take care of the rest!
+    players:
+        NoBoards: No boards yet.
+        NoBoardsHint: Link your repositories to get started by visiting your
     profile:
         accountInfo: account info
         addWebhook: add webhook
@@ -101,9 +235,6 @@ en:
         username: username
         webhooks: Webhooks
         webhooksSubtitle: Connected webhooks
-    players:
-        NoBoards: No boards yet.
-        NoBoardsHint: Link your repositories to get started by visiting your
     projects:
         AllServices: all services
         AnalysesTotal: analyses total
@@ -139,75 +270,3 @@ en:
         SelectTileForAI: Select a tile for AI analysis
         ThisWeek: this week
         UniqueDirs: unique dirs
-    about:
-        intro:
-            title: About Julython
-            body: >-
-                Julython was founded in 2012 at an Austin Python Users Group meeting. The idea is
-                loosely based on the now defunct National Novel Writing Month (NaNoWriMo),
-                where participants were encouraged to write a novel in 30 days during November. Our
-                goal is to get people to contribute to open source code bases and make it fun and
-                rewarding. Register your repositories with our webhook system and we'll record and
-                score your commits throughout the month.
-            bodyFollowUp: >-
-                We chose July because we noticed attendance at our meetups dropped off in the summer —
-                it seems people are less interested in coding when it's nice outside!
-        goals:
-            title: Goals
-            body: >-
-                Many of the original participants were Python programmers and the majority of
-                repositories are still Python-based today — but there's no language requirement.
-                Score points by contributing to repositories; the more you link and commit to,
-                the higher your score.
-            cards:
-                fun:
-                    emoji: "🎉"
-                    title: "Have Fun!"
-                    body: "The most important rule. Enjoy the journey."
-                learn:
-                    emoji: "🧠"
-                    title: "Learn Something New"
-                    body: "Try a new language, framework, or project."
-                kind:
-                    emoji: "🤝"
-                    title: "Be Kind"
-                    body: "Don't be rude or mean to others in the game."
-        fairplay:
-            title: "Fair Play and AI"
-            body: >-
-                It's pretty easy to game this system, so we've introduced a few rules to limit bad
-                actors and spam. With the rise of LLMs and agentic coding it's even easier to run
-                up a score artificially — so we've added some guardrails.
-            rulesHeading: "What counts"
-            rulesDefaultBranch: >-
-                Only commits merged into the default branch are scored.
-            rulesMergeExcluded: "Merge commits are excluded."
-            rulesRateLimits: "Rate limits apply to prevent commit flooding."
-            rulesAiAssisted: "AI-assisted commits are welcome — as long as they serve goals #1 and #2 above."
-        antipatterns:
-            title: "Anti-patterns"
-            body: >-
-                Attacking others through project names or flooding open source maintainers with
-                low-quality contributions will not be tolerated. There are no prizes — if that's
-                how you want to spend your nights and weekends, please do so somewhere else.
-            disclaimer: "* Violating these norms may result in your account and all associated points being removed."
-        future:
-            title: "The Future"
-            body: >-
-                We want to push you to try new things and make software development fun and
-                accessible. Our website and tools are designed to nudge you to keep your score
-                ticking up a little every day.
-            majordomoTitle: "Introducing majordomo"
-            majordomoBody: >-
-                We're working on a local assistant called majordomo.
-                It watches your repositories using the same webhooks you set up for Julython, but
-                runs locally — so it can track branches and PRs and help ensure you're writing
-                tests and following good patterns as you develop.
-            majordomoBodyFollowUp: >-
-                To protect your privacy and keep costs minimal, majordomo is
-                designed to work with local models only. The full details are still being worked out,
-                but the direction is clear: a private, low-cost coding companion that helps you
-                grow as a developer.
-        contact:
-            body: "Questions? Reach us at "
-            email: "help@julython.org"

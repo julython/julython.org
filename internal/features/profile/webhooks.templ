@@ -5,6 +5,7 @@ import (
 	"github.com/invopop/ctxi18n/i18n"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
+	"july/internal/components/text"
 	"july/internal/services"
 )
 
@@ -106,11 +107,11 @@ templ WebhookRepoRow(r services.RepoWithWebhook, webhookBase string) {
 					>
 						<span class="htmx-idle flex items-center gap-1.5">
 							@icons.CheckIcon()
-							<span>{ i18n.T(ctx, "profile.added") }</span>
+							@text.Span("profile.added")
 						</span>
 						<span class="htmx-busy items-center gap-1.5">
 							@icons.SpinnerIcon()
-							<span>{ i18n.T(ctx, "profile.removing") }</span>
+							@text.Span("profile.removing")
 						</span>
 					</button>
 				} else {
@@ -124,11 +125,11 @@ templ WebhookRepoRow(r services.RepoWithWebhook, webhookBase string) {
 					>
 						<span class="htmx-idle flex items-center gap-1.5">
 							@icons.PlusIcon()
-							<span>{ i18n.T(ctx, "profile.addWebhook") }</span>
+							@text.Span("profile.addWebhook")
 						</span>
 						<span class="htmx-busy items-center gap-1.5">
 							@icons.SpinnerIcon()
-							<span>{ i18n.T(ctx, "profile.adding") }</span>
+							@text.Span("profile.adding")
 						</span>
 					</button>
 				}

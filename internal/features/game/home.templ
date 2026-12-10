@@ -1,15 +1,14 @@
 package game
 
 import (
-	"context"
 	"fmt"
-	"io"
 
 	"github.com/invopop/ctxi18n/i18n"
 	"july/internal/components/avatar"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
 	"july/internal/components/piechart"
+	"july/internal/components/text"
 )
 
 templ HomePage(ld layout.LayoutData, data HomeData) {
@@ -64,7 +63,7 @@ templ InfoCard(emoji, title, body string) {
 			<h3 class="text-lg font-semibold text-july-400">{ title }</h3>
 		</div>
 		<p class="text-gray-400 leading-relaxed">
-			@Unsafe(body)
+			@templ.Raw(body)
 		</p>
 	</div>
 }
@@ -76,14 +75,6 @@ func inlineLink(href, text string) string {
 		href,
 		templ.EscapeString(text),
 	)
-}
-
-// Unsafe renders raw HTML string as a templ.Component.
-func Unsafe(html string) templ.Component {
-	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		_, err := io.WriteString(w, html)
-		return err
-	})
 }
 
 templ StatsSection(data HomeData) {
@@ -98,7 +89,7 @@ templ StatsSection(data HomeData) {
 			</div>
 			<div>
 				<h2 class="text-xl font-bold mb-6 flex items-center gap-2">
-					<span class="text-july-400">{ i18n.T(ctx, "WhatsHappening") }</span>
+					@text.Span("WhatsHappening", "text-july-400")
 				</h2>
 				<div class="border-t border-white/10">
 					@RecentActivity(data.RecentCommits)
