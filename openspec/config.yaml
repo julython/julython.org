@@ -7,6 +7,6 @@ rules:
     - Keep proposals under 500 words.
     - Explicitly state what is out of scope.
   design:
-    - Record the placement decision: which internal/features capability or internal/services / internal/shared package owns the change.
+    - "Record the placement decision: which internal/features capability or internal/services / internal/shared package owns the change."
   tasks:
     - Keep each task independently verifiable and include a verification step.
