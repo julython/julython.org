@@ -129,7 +129,7 @@ en:
         addWebhookButton: + webhook
         aiButton: AI
         analysis: analysis
-        analysisAI: Project analysis & AI reviews
+        analysisAI: Project analysis and AI reviews
         analysisFull: Julython runs a %{serverScan} (L1) on linked GitHub repositories and scores each area—README, tests, CI, structure, and more—from 0 to 10. The optional %{aiButton} button on each metric uses your browser's model only after L1 has found at least minimal evidence for that area (a %{nonZeroScore} score).
         analysisRescanFull: If a metric shows 0/10, improve that part of the project (for example add a README or CI workflow), then use %{rescanAnalysis} on your project page. After the score updates, try the AI review again.
         blogLink: See our detailed guide on the %{link} for a full breakdown of levels, multipliers, and how points are calculated.
