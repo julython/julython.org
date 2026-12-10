@@ -1,7 +1,7 @@
 # Spec Delta
 
 ## Purpose
-Define the rules and requirements for the `shared.Localized()` helper that enables injecting templ.Components into translation strings, and establish guidelines for safe embedded HTML within translated text.
+Define the rules and requirements for the `shared.Localized()` and `shared.LocalizedMap()` helpers that enable injecting templ.Components into translation strings, and establish guidelines for safe embedded HTML within translated text.
 
 ## ADDED Requirements
 
@@ -16,6 +16,15 @@ The system SHALL provide a `shared.Localized()` helper that accepts a context, p
 #### Scenario: Render errors produce empty output
 - **WHEN** the component's Render method returns an error
 - **THEN** the substituted value is an empty string (no crash, no partial output)
+
+### Requirement: Multi-placeholder mapping helper
+The system SHALL provide a `shared.LocalizedMap()` helper that accepts a context and a mapping of placeholder names to templ.Components, returning a `c18n.M` value that substitutes each matching `%{placeholder}` in a translation string.
+#### Scenario: Mapping helper substitutes named placeholders
+- **WHEN** `shared.LocalizedMap` is called with a map of placeholder names to components
+- **THEN** each `%{name}` placeholder in the translation string is replaced with the corresponding component's rendered HTML
+#### Scenario: Mapped components render with active locale context
+- **WHEN** a mapped component calls `i18n.T()` internally
+- **THEN** it uses the locale from the context passed to `LocalizedMap`
 
 ### Requirement: Embedded HTML in translated text
 The system SHALL allow embedded HTML elements (anchors, strong, em, etc.) within translated strings via component injection, while ensuring callers are responsible for escaping any user-controlled text.

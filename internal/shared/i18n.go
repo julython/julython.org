@@ -23,17 +23,27 @@ func Localized(ctx context.Context, placeholder string, component templ.Componen
 	return c18n.M{placeholder: localizedHTML{ctx: ctx, component: component}}
 }
 
-// LocalizedM returns a c18n.M with multiple placeholder substitutions for use
-// with i18n.T. All placeholders must be provided in a single map for the
-// substitution to work correctly.
-func LocalizedM(substitutions ...c18n.M) c18n.M {
-	result := c18n.M{}
-	for _, m := range substitutions {
-		for k, v := range m {
-			result[k] = v
-		}
+// LocalizedMap converts a mapping of translation placeholder names to
+// templ.Components into a c18n.M for use with i18n.T. Each key must match a
+// %{placeholder} in the translation string:
+//
+//	i18n.T(ctx, "help.scoringFull", shared.LocalizedMap(ctx, map[string]templ.Component{
+//		"commits": text.Strong("help.commits"),
+//		"metrics": text.Span("help.metrics", "text-gray-300"),
+//	}))
+//
+// Rendering happens lazily with ctx, which must carry the active locale —
+// otherwise any i18n.T() call inside a component returns !(MISSING LOCALE).
+//
+// The components' markup is emitted as-is. Callers are responsible for
+// escaping any user-controlled text inside the components (render it through
+// templ's native text nodes, never unsafe HTML).
+func LocalizedMap(ctx context.Context, components map[string]templ.Component) c18n.M {
+	m := make(c18n.M, len(components))
+	for name, component := range components {
+		m[name] = localizedHTML{ctx: ctx, component: component}
 	}
-	return result
+	return m
 }
 
 // localizedHTML renders its component to a string when fmt formats it (which is

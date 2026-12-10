@@ -36,3 +36,10 @@
 - [x] 6.1 Implement `shared.Localized()` helper that accepts a context, placeholder name, and templ.Component, returning a c18n.M value for HTML injection, and verify behavior with unit test
 - [x] 6.2 Write unit tests verifying that injected components render as raw HTML (not escaped), render with active locale context, and handle render errors gracefully
 - [x] 6.3 Document the `shared.Localized()` API and the responsibility of callers to escape user-controlled text
+
+## 7. Shared Text Components and Injection API Refinement
+
+- [x] 7.1 Replace the duplicated `Unsafe()` helpers (help, blog, game) with `templ.Raw` at call sites
+- [x] 7.2 Add shared `text.Strong`/`text.Span`/`text.Link` components (key-based translation with optional CSS classes) and convert inline translated `<strong>`/`<span>`/`<a>` patterns across templates
+- [x] 7.3 Teach `i18nsync` to extract translation keys from the shared text components and add a CI `-check` mode that fails on keys missing from a locale
+- [x] 7.4 Replace `shared.LocalizedM()` with `shared.LocalizedMap()` so multi-placeholder injection reads as a placeholder-to-component mapping

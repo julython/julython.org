@@ -100,7 +100,10 @@ templ helpPage(user *layout.UserInfo) {
 			</p>
 			@helpHeading(i18n.T(ctx, "help.addWebhook"), "webhooks")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@templ.Raw(i18n.T(ctx, "help.webhookIntro", shared.LocalizedM(shared.Localized(ctx, "webhookLink", webhookLink()), shared.Localized(ctx, "addWebhookButton", text.Span("help.addWebhookButton", "inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono")))))
+				@templ.Raw(i18n.T(ctx, "help.webhookIntro", shared.LocalizedMap(ctx, map[string]templ.Component{
+					"webhookLink":      webhookLink(),
+					"addWebhookButton": text.Span("help.addWebhookButton", "inline-flex items-center gap-1 px-2 py-0.5 text-sm bg-gray-700 rounded border border-gray-600 text-gray-200 font-mono"),
+				})))
 			</p>
 			<div class="bg-gray-800 rounded-xl p-5 border border-purple-900 space-y-4">
 				@manualSetupText()
@@ -114,12 +117,20 @@ templ helpPage(user *layout.UserInfo) {
 			</div>
 			@helpHeading(i18n.T(ctx, "help.scoring"), "scoring")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@templ.Raw(i18n.T(ctx, "help.scoringFull", shared.LocalizedM(shared.Localized(ctx, "commits", text.Strong("help.commits")), shared.Localized(ctx, "analysis", text.Strong("help.analysis")), shared.Localized(ctx, "metrics", text.Span("help.metrics", "text-gray-300")))))
+				@templ.Raw(i18n.T(ctx, "help.scoringFull", shared.LocalizedMap(ctx, map[string]templ.Component{
+					"commits":  text.Strong("help.commits"),
+					"analysis": text.Strong("help.analysis"),
+					"metrics":  text.Span("help.metrics", "text-gray-300"),
+				})))
 				@templ.Raw(i18n.T(ctx, "help.blogLink", shared.Localized(ctx, "link", blogPostLink())))
 			</p>
 			@helpHeading(i18n.T(ctx, "help.analysisAI"), "analysis-metrics")
 			<p class="text-lg text-gray-300 leading-relaxed">
-				@templ.Raw(i18n.T(ctx, "help.analysisFull", shared.LocalizedM(shared.Localized(ctx, "serverScan", text.Strong("help.serverScan", "text-gray-200")), shared.Localized(ctx, "aiButton", text.Strong("help.aiButton", "text-gray-200")), shared.Localized(ctx, "nonZeroScore", text.Strong("help.nonZeroScore", "text-gray-200")))))
+				@templ.Raw(i18n.T(ctx, "help.analysisFull", shared.LocalizedMap(ctx, map[string]templ.Component{
+					"serverScan":   text.Strong("help.serverScan", "text-gray-200"),
+					"aiButton":     text.Strong("help.aiButton", "text-gray-200"),
+					"nonZeroScore": text.Strong("help.nonZeroScore", "text-gray-200"),
+				})))
 			</p>
 			<p class="text-gray-400 text-sm leading-relaxed">
 				@templ.Raw(i18n.T(ctx, "help.analysisRescanFull", shared.Localized(ctx, "rescanAnalysis", text.Strong("help.rescanAnalysis", "text-gray-300"))))
