@@ -185,7 +185,7 @@ func configureGitHubStubs(t *testing.T, baseURL string) {
 	jsonHeader := map[string]string{"Content-Type": "application/json"}
 	mappings := []map[string]any{
 		{
-			"request":  map[string]any{"method": "GET", "urlPath": "/user/repos"},
+			"request": map[string]any{"method": "GET", "urlPath": "/user/repos"},
 			"response": map[string]any{"status": 200, "headers": jsonHeader, "jsonBody": []map[string]any{
 				{"id": e2eRepoID, "name": e2eRepoName, "full_name": e2eRepoOwner + "/" + e2eRepoName,
 					"owner":       map[string]any{"login": e2eRepoOwner},

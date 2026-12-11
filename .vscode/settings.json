@@ -4,4 +4,7 @@
         "editor.defaultFormatter": "a-h.templ",
         "editor.formatOnSave": true
     },
+    "gopls": {
+        "buildFlags": ["-tags=e2e"]
+    },
 }

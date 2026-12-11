@@ -36,7 +36,7 @@ None.
 - `internal/services/users.go` — new account-deletion service method (anonymize + remove identifiers, transactional).
 - `internal/services/github.go` — injectable API base URL for deterministic webhook-gate tests; no production behavior change.
 - `internal/config/config.go` — `GITHUB_API_BASE_URL` config setting (empty means the production API), used to point a running app at a test double.
-- `internal/testutil/`, `internal/e2e/` — containerized end-to-end suite (build tag `e2e`): the real server binary against a testcontainers Postgres and a WireMock GitHub API double.
+- `internal/testutil/`, `test/e2e/` — containerized end-to-end suite outside the internal app (build tag `e2e`): the real server binary against a testcontainers Postgres and a WireMock GitHub API double.
 - `internal/db/queries/users.sql` — new queries for anonymization and identifier removal; regenerate with `make sqlc`. No database migration needed (reuses the existing `is_active` column).
 - `internal/i18n/locales/` — new user-facing strings, synced with `make i18n`.
 - Tests: `internal/features/profile/profile_test.go`, `internal/services/users_test.go`.
