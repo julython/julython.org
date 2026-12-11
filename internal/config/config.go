@@ -19,6 +19,10 @@ type Config struct {
 	OAuth       OAuth    `envPrefix:"JULY_OAUTH_"`
 	Webhooks    Webhooks `envPrefix:"JULY_WEBHOOK_"`
 	GitHubToken string   `env:"GITHUB_TOKEN"` // public-repo scans (optional)
+
+	// GitHubAPIBaseURL overrides the GitHub API base URL (optional).
+	// Empty means the production API; tests point it at a fake server.
+	GitHubAPIBaseURL string `env:"GITHUB_API_BASE_URL"`
 }
 
 func (c Config) IsProduction() bool  { return c.Env == "production" }

@@ -16,7 +16,8 @@ type OverviewData struct {
 }
 
 type SettingsData struct {
-	Name    string
-	Success bool
-	Error   string
+	Name        string
+	Success     bool
+	Error       string
+	DeleteError string
 }

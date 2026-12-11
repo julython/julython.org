@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -17,14 +18,15 @@ import (
 )
 
 type profileHandler struct {
-	users      *services.UserService
-	session    *scs.SessionManager
-	webhookURL string // e.g. "https://julython.org/webhooks/github"
+	users         *services.UserService
+	session       *scs.SessionManager
+	webhookURL    string // e.g. "https://julython.org/webhooks/github"
+	githubBaseURL string // GitHub API base URL override; empty means production
 }
 
 // Register mounts all profile routes on the given mux.
-func Register(mux *http.ServeMux, users *services.UserService, session *scs.SessionManager, webhookURL string) {
-	h := &profileHandler{users: users, session: session, webhookURL: webhookURL}
+func Register(mux *http.ServeMux, users *services.UserService, session *scs.SessionManager, webhookURL string, githubBaseURL string) {
+	h := &profileHandler{users: users, session: session, webhookURL: webhookURL, githubBaseURL: githubBaseURL}
 	mux.HandleFunc("GET /profile", h.Overview)
 	mux.HandleFunc("GET /profile/webhooks", h.Webhooks)
 	mux.HandleFunc("GET /profile/webhooks/repos", h.WebhookRepos)
@@ -32,6 +34,7 @@ func Register(mux *http.ServeMux, users *services.UserService, session *scs.Sess
 	mux.HandleFunc("DELETE /profile/webhooks/{repoID}/hooks/{hookID}", h.DeleteWebhook)
 	mux.HandleFunc("GET /profile/settings", h.Settings)
 	mux.HandleFunc("POST /profile/settings", h.UpdateSettings)
+	mux.HandleFunc("POST /profile/delete", h.DeleteAccount)
 }
 
 // -----------------------------------------------------------------------
@@ -121,17 +124,52 @@ func (h *profileHandler) WebhookRepos(w http.ResponseWriter, r *http.Request) {
 	repos := make([]services.RepoWithWebhook, len(ghRepos))
 	for i, gr := range ghRepos {
 		rw := services.RepoWithWebhook{GitHubRepo: gr}
-		for _, wh := range gr.Webhooks {
-			if strings.HasPrefix(wh.Config.URL, h.webhookURL) && wh.Active {
-				rw.HasWebhook = true
-				rw.WebhookID = wh.ID
-				break
-			}
+		if wh := activeJulythonWebhook(gr.Webhooks, h.webhookURL); wh != nil {
+			rw.HasWebhook = true
+			rw.WebhookID = wh.ID
 		}
 		repos[i] = rw
 	}
 
 	WebhookRepoList(repos, h.webhookURL, page, hasMore).Render(ctx, w)
+}
+
+// activeJulythonWebhook returns the first webhook that points at Julython
+// and is active, or nil when none matches.
+func activeJulythonWebhook(webhooks []services.GitHubWebhook, webhookURL string) *services.GitHubWebhook {
+	for i := range webhooks {
+		if webhooks[i].Active && strings.HasPrefix(webhooks[i].Config.URL, webhookURL) {
+			return &webhooks[i]
+		}
+	}
+	return nil
+}
+
+const (
+	webhookGatePerPage  = 100
+	webhookGateMaxPages = 10
+)
+
+// activeWebhookRepoCount counts the user's repositories that have an active
+// Julython webhook. ok is false when the check could not complete (GitHub
+// unreachable or token invalid); callers should proceed in that case.
+func (h *profileHandler) activeWebhookRepoCount(ctx context.Context, token string) (count int, ok bool) {
+	gh := services.NewGitHubServiceWithBaseURL(token, h.githubBaseURL)
+	for page := 1; page <= webhookGateMaxPages; page++ {
+		repos, err := gh.ListRepos(ctx, true, webhookGatePerPage, page)
+		if err != nil {
+			return 0, false
+		}
+		for i := range repos {
+			if activeJulythonWebhook(repos[i].Webhooks, h.webhookURL) != nil {
+				count++
+			}
+		}
+		if len(repos) < webhookGatePerPage {
+			return count, true
+		}
+	}
+	return count, true
 }
 
 // -----------------------------------------------------------------------
@@ -307,6 +345,59 @@ func (h *profileHandler) UpdateSettings(w http.ResponseWriter, r *http.Request) 
 	}
 
 	SettingsPage(h.layout(r, "Settings"), data).Render(ctx, w)
+}
+
+// -----------------------------------------------------------------------
+// Account deletion — POST /profile/delete
+// -----------------------------------------------------------------------
+
+func (h *profileHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	sess := auth.UserFromContext(ctx)
+	if sess == nil {
+		http.Redirect(w, r, "/auth/login/github", http.StatusFound)
+		return
+	}
+
+	data := SettingsData{Name: sess.Name}
+	fail := func(msg string) {
+		data.DeleteError = msg
+		SettingsPage(h.layout(r, "Settings"), data).Render(ctx, w)
+	}
+
+	if err := r.ParseForm(); err != nil {
+		fail("Invalid form data.")
+		return
+	}
+	if r.FormValue("confirm") != "delete" {
+		fail("Please confirm you want to delete your account.")
+		return
+	}
+
+	// Webhook gate: block deletion while the user still has repos with
+	// active Julython webhooks. If the check cannot complete, proceed.
+	if token, err := h.users.GetOAuthToken(ctx, sess.ID, services.IdentifierGitHub); err == nil {
+		count, ok := h.activeWebhookRepoCount(ctx, token)
+		if !ok {
+			log.Ctx(ctx).Warn().Msg("webhook pre-check could not complete; proceeding with account deletion")
+		} else if count > 0 {
+			fail(fmt.Sprintf(
+				"You have active Julython webhooks on %d of your repositories. Remove them from the webhooks page before deleting your account.",
+				count,
+			))
+			return
+		}
+	}
+
+	if err := h.users.DeleteAccount(ctx, sess.ID); err != nil {
+		log.Ctx(ctx).Error().Err(err).Msg("delete account")
+		fail("Failed to delete your account. Please try again.")
+		return
+	}
+
+	log.Ctx(ctx).Info().Str("user_id", sess.ID.String()).Msg("account deleted")
+	_ = h.session.Destroy(ctx)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 // -----------------------------------------------------------------------

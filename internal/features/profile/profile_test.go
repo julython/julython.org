@@ -1,10 +1,15 @@
 package profile_test
 
 import (
-	"net/http"
 	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"testing"
 
+	"july/internal/config"
 	"july/internal/testutil"
 
 	"github.com/stretchr/testify/assert"
@@ -237,3 +242,214 @@ func TestWebhookRepos(t *testing.T) {
 //
 // These would need a real GitHub token with an actual webhook configured on a repo,
 // making them integration tests best suited for CI with a real GitHub repo.
+
+// fakeGitHubAPI serves /user/repos and /repos/{owner}/{repo}/hooks from
+// per-test fixtures. A missing hook fixture returns 404, mirroring GitHub's
+// behavior for repos the token cannot access. failRepos makes /user/repos
+// return 500 to simulate a GitHub-side failure.
+func fakeGitHubAPI(t *testing.T, repos []map[string]any, hooks map[string][]map[string]any, failRepos bool) *httptest.Server {
+	t.Helper()
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /user/repos", func(w http.ResponseWriter, r *http.Request) {
+		if failRepos {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(repos)
+	})
+	mux.HandleFunc("GET /repos/{owner}/{repo}/hooks", func(w http.ResponseWriter, r *http.Request) {
+		key := r.PathValue("owner") + "/" + r.PathValue("repo")
+		hw, ok := hooks[key]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(hw)
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func adminRepo(name, owner string) map[string]any {
+	return map[string]any{
+		"id":          1,
+		"name":        name,
+		"owner":       map[string]any{"login": owner},
+		"permissions": map[string]any{"admin": true},
+	}
+}
+
+// julythonWebhookURL matches the default JULY_WEBHOOK_GITHUB config value.
+const julythonWebhookURL = "https://julython.org/api/v1/github"
+
+func noRedirectClient(env *testutil.TestEnv) *http.Client {
+	return &http.Client{
+		Jar: env.Client.Jar,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+}
+
+func TestDeleteAccountRoute(t *testing.T) {
+	t.Run("confirmed deletion anonymizes the user and signs out", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		user := testutil.CreateUser(t, env, "gh-deletee", "Delete Me")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "deletee@example.com", true, true)
+		env.LoginAs(t, "deletee@example.com")
+
+		client := noRedirectClient(env)
+		resp, err := client.PostForm(env.Server.URL+"/profile/delete", url.Values{"confirm": {"delete"}})
+		require.NoError(t, err)
+		defer resp.Body.Close()
+		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+		assert.Equal(t, "/", resp.Header.Get("Location"))
+
+		got, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.False(t, got.IsActive)
+		assert.Equal(t, "Deleted account", got.Name)
+
+		ids, err := env.Queries.GetUserIdentifiersByUserID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.Empty(t, ids)
+
+		// The session is destroyed: the profile page now redirects to login.
+		resp2, err := client.Get(env.Server.URL + "/profile")
+		require.NoError(t, err)
+		defer resp2.Body.Close()
+		assert.Equal(t, http.StatusFound, resp2.StatusCode)
+		assert.Contains(t, resp2.Header.Get("Location"), "/auth/login")
+	})
+
+	t.Run("unauthenticated request is rejected", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		user := testutil.CreateUser(t, env, "gh-anon", "Anon User")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "anon@example.com", true, true)
+
+		resp, err := noRedirectClient(env).PostForm(env.Server.URL+"/profile/delete", url.Values{"confirm": {"delete"}})
+		require.NoError(t, err)
+		defer resp.Body.Close()
+		assert.Equal(t, http.StatusFound, resp.StatusCode)
+		assert.Contains(t, resp.Header.Get("Location"), "/auth/login")
+
+		got, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.True(t, got.IsActive)
+	})
+
+	t.Run("missing confirmation is rejected", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		user := testutil.CreateUser(t, env, "gh-noconfirm", "No Confirm")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "noconfirm@example.com", true, true)
+		env.LoginAs(t, "noconfirm@example.com")
+
+		resp, err := env.Client.PostForm(env.Server.URL+"/profile/delete", url.Values{})
+		require.NoError(t, err)
+		body := testutil.DecodeBody(t, resp)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, "Please confirm")
+
+		got, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.True(t, got.IsActive)
+	})
+
+	t.Run("deletion is blocked while active Julython webhooks exist", func(t *testing.T) {
+		ghSrv := fakeGitHubAPI(t,
+			[]map[string]any{adminRepo("hooked-repo", "ghuser")},
+			map[string][]map[string]any{
+				"ghuser/hooked-repo": {
+					map[string]any{"id": 10, "active": true, "config": map[string]any{"url": julythonWebhookURL}},
+				},
+			},
+			false,
+		)
+		env := testutil.SetupTestEnvWithOptions(t, func(c *config.Config) {
+			c.GitHubAPIBaseURL = ghSrv.URL
+		})
+		user := testutil.CreateUser(t, env, "gh-hooked", "Hooked User")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "hooked@example.com", true, true)
+		testutil.CreateUserIdentifier(t, env, user.ID, "github", "12345", true, false)
+		testutil.CreateGitHubToken(t, env, user.ID, "ghp_fake")
+		env.LoginAs(t, "hooked@example.com")
+
+		resp, err := noRedirectClient(env).PostForm(env.Server.URL+"/profile/delete", url.Values{"confirm": {"delete"}})
+		require.NoError(t, err)
+		body := testutil.DecodeBody(t, resp)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, "webhooks")
+
+		got, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.True(t, got.IsActive, "account must not be deleted while webhooks exist")
+	})
+
+	t.Run("deletion proceeds when no active Julython webhooks", func(t *testing.T) {
+		ghSrv := fakeGitHubAPI(t,
+			[]map[string]any{adminRepo("clean-repo", "ghuser")},
+			map[string][]map[string]any{
+				"ghuser/clean-repo": {
+					map[string]any{"id": 11, "active": false, "config": map[string]any{"url": julythonWebhookURL}},
+					map[string]any{"id": 12, "active": true, "config": map[string]any{"url": "https://other.example.com/hook"}},
+				},
+			},
+			false,
+		)
+		env := testutil.SetupTestEnvWithOptions(t, func(c *config.Config) {
+			c.GitHubAPIBaseURL = ghSrv.URL
+		})
+		user := testutil.CreateUser(t, env, "gh-clean", "Clean User")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "clean@example.com", true, true)
+		testutil.CreateUserIdentifier(t, env, user.ID, "github", "12345", true, false)
+		testutil.CreateGitHubToken(t, env, user.ID, "ghp_fake")
+		env.LoginAs(t, "clean@example.com")
+
+		resp, err := noRedirectClient(env).PostForm(env.Server.URL+"/profile/delete", url.Values{"confirm": {"delete"}})
+		require.NoError(t, err)
+		defer resp.Body.Close()
+		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+
+		got, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.False(t, got.IsActive)
+	})
+
+	t.Run("deletion proceeds when the webhook check fails", func(t *testing.T) {
+		ghSrv := fakeGitHubAPI(t, nil, nil, true)
+		env := testutil.SetupTestEnvWithOptions(t, func(c *config.Config) {
+			c.GitHubAPIBaseURL = ghSrv.URL
+		})
+		user := testutil.CreateUser(t, env, "gh-checkfail", "Check Fail")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "checkfail@example.com", true, true)
+		testutil.CreateUserIdentifier(t, env, user.ID, "github", "12345", true, false)
+		testutil.CreateGitHubToken(t, env, user.ID, "ghp_fake")
+		env.LoginAs(t, "checkfail@example.com")
+
+		resp, err := noRedirectClient(env).PostForm(env.Server.URL+"/profile/delete", url.Values{"confirm": {"delete"}})
+		require.NoError(t, err)
+		defer resp.Body.Close()
+		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+
+		got, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.False(t, got.IsActive)
+	})
+
+	t.Run("settings page renders the danger zone card", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		user := testutil.CreateUser(t, env, "gh-dz", "DZ User")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "dz@example.com", true, true)
+		env.LoginAs(t, "dz@example.com")
+
+		resp, err := env.Client.Get(env.Server.URL + "/profile/settings")
+		require.NoError(t, err)
+		body := testutil.DecodeBody(t, resp)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, "Danger zone")
+		assert.Contains(t, body, "/profile/delete")
+	})
+}
