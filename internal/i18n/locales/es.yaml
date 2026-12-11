@@ -230,7 +230,10 @@ es:
         added: agregado
         adding: agregando
         dangerZone: Zona de peligro
+        deleteBlocked: Tienes webhooks activos de Julython en algunos de tus repositorios. Elimínalos de la página de webhooks antes de eliminar tu cuenta.
         deleteButton: Eliminar mi cuenta
+        deleteCheckFailed: No pudimos verificar tus repositorios en este momento. Todavía puedes eliminar tu cuenta.
+        deleteChecking: Verificando tus repositorios...
         deleteConfirm: Entiendo que esto no se puede deshacer
         deleteWarning: Eliminar su cuenta permanentemente. Su perfil se desactivará y anonimizará, sus commits y puntuaciones se conservarán, y no podrá iniciar sesión en esta cuenta de nuevo.
         displayName: nombre

@@ -21,3 +21,12 @@ type SettingsData struct {
 	Error       string
 	DeleteError string
 }
+
+type DeleteCheckState string
+
+const (
+	DeleteCheckChecking DeleteCheckState = "checking"
+	DeleteCheckClear    DeleteCheckState = "clear"
+	DeleteCheckBlocked  DeleteCheckState = "blocked"
+	DeleteCheckFailed   DeleteCheckState = "failed"
+)

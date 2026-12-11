@@ -222,7 +222,10 @@ en:
         added: added
         adding: adding
         dangerZone: Danger zone
+        deleteBlocked: You have active Julython webhooks on some of your repositories. Remove them from the webhooks page before deleting your account.
         deleteButton: Delete my account
+        deleteCheckFailed: We couldn't check your repositories right now. You can still delete your account.
+        deleteChecking: Checking your repositories…
         deleteConfirm: I understand this cannot be undone
         deleteWarning: Permanently delete your account. Your profile is deactivated and anonymized, your commits and scores remain, and you cannot sign in to this account again.
         displayName: name

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/alexedwards/scs/v2"
 	"github.com/google/uuid"
@@ -34,6 +35,7 @@ func Register(mux *http.ServeMux, users *services.UserService, session *scs.Sess
 	mux.HandleFunc("DELETE /profile/webhooks/{repoID}/hooks/{hookID}", h.DeleteWebhook)
 	mux.HandleFunc("GET /profile/settings", h.Settings)
 	mux.HandleFunc("POST /profile/settings", h.UpdateSettings)
+	mux.HandleFunc("GET /profile/delete/check", h.DeleteCheck)
 	mux.HandleFunc("POST /profile/delete", h.DeleteAccount)
 }
 
@@ -154,7 +156,20 @@ func (h *profileHandler) githubService(token string) *services.GitHubService {
 const (
 	webhookGatePerPage  = 100
 	webhookGateMaxPages = 10
+
+	sessionKeyDeleteCheck = "delete_check"
+	deleteCheckTTL        = 5 * time.Minute
+	webhookGateDeadline   = 10 * time.Second
 )
+
+// deleteCheckResult is the stored outcome of a webhook pre-check, persisted
+// in the user's session so POST /profile/delete can trust it instead of
+// re-scanning GitHub.
+type deleteCheckResult struct {
+	Status DeleteCheckState `json:"status"`
+	Count  int              `json:"count"`
+	At     time.Time        `json:"at"`
+}
 
 // activeWebhookRepoCount counts the user's repositories that have an active
 // Julython webhook. ok is false when the check could not complete (GitHub
@@ -381,18 +396,29 @@ func (h *profileHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Webhook gate: block deletion while the user still has repos with
-	// active Julython webhooks. If the check cannot complete, proceed.
-	if token, err := h.users.GetOAuthToken(ctx, sess.ID, services.IdentifierGitHub); err == nil {
-		count, ok := h.activeWebhookRepoCount(ctx, token)
-		if !ok {
+	// active Julython webhooks. Trust a fresh outcome from the settings-page
+	// background check; otherwise scan synchronously under a deadline. If
+	// the check cannot complete, proceed.
+	blocked, count := false, 0
+	if result, ok := h.freshDeleteCheck(ctx); ok {
+		blocked = result.Status == DeleteCheckBlocked
+		count = result.Count
+	} else if token, err := h.users.GetOAuthToken(ctx, sess.ID, services.IdentifierGitHub); err == nil {
+		scanCtx, cancel := context.WithTimeout(ctx, webhookGateDeadline)
+		defer cancel()
+		n, scanOK := h.activeWebhookRepoCount(scanCtx, token)
+		if !scanOK {
 			log.Ctx(ctx).Warn().Msg("webhook pre-check could not complete; proceeding with account deletion")
-		} else if count > 0 {
-			fail(fmt.Sprintf(
-				"You have active Julython webhooks on %d of your repositories. Remove them from the webhooks page before deleting your account.",
-				count,
-			))
-			return
+		} else {
+			blocked, count = n > 0, n
 		}
+	}
+	if blocked {
+		fail(fmt.Sprintf(
+			"You have active Julython webhooks on %d of your repositories. Remove them from the webhooks page before deleting your account.",
+			count,
+		))
+		return
 	}
 
 	if err := h.users.DeleteAccount(ctx, sess.ID); err != nil {
@@ -404,6 +430,75 @@ func (h *profileHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 	log.Ctx(ctx).Info().Str("user_id", sess.ID.String()).Msg("account deleted")
 	_ = h.session.Destroy(ctx)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+// -----------------------------------------------------------------------
+// Background repository check — GET /profile/delete/check
+// -----------------------------------------------------------------------
+
+// DeleteCheck runs the webhook pre-check in the background for the settings
+// page, stores the outcome in the session, and returns the HTMX fragment
+// that gates the delete button.
+func (h *profileHandler) DeleteCheck(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	sess := auth.UserFromContext(ctx)
+	if sess == nil {
+		http.Redirect(w, r, "/auth/login/github", http.StatusFound)
+		return
+	}
+
+	result := h.runDeleteCheck(ctx, sess.ID)
+	h.storeDeleteCheck(ctx, result)
+
+	DeleteCheckFragment(result.Status).Render(ctx, w)
+}
+
+// runDeleteCheck maps the gate scan to a stored outcome. Users without a
+// GitHub token skip the scan: webhooks can only exist if one was used.
+func (h *profileHandler) runDeleteCheck(ctx context.Context, userID uuid.UUID) deleteCheckResult {
+	result := deleteCheckResult{Status: DeleteCheckClear, At: time.Now()}
+
+	token, err := h.users.GetOAuthToken(ctx, userID, services.IdentifierGitHub)
+	if err != nil {
+		return result
+	}
+
+	scanCtx, cancel := context.WithTimeout(ctx, webhookGateDeadline)
+	defer cancel()
+	count, ok := h.activeWebhookRepoCount(scanCtx, token)
+	switch {
+	case !ok:
+		result.Status = DeleteCheckFailed
+	case count > 0:
+		result.Status = DeleteCheckBlocked
+		result.Count = count
+	}
+	return result
+}
+
+func (h *profileHandler) storeDeleteCheck(ctx context.Context, result deleteCheckResult) {
+	data, err := json.Marshal(result)
+	if err != nil {
+		return
+	}
+	h.session.Put(ctx, sessionKeyDeleteCheck, string(data))
+}
+
+// freshDeleteCheck returns the stored check outcome when it is younger than
+// deleteCheckTTL.
+func (h *profileHandler) freshDeleteCheck(ctx context.Context) (deleteCheckResult, bool) {
+	raw := h.session.GetString(ctx, sessionKeyDeleteCheck)
+	if raw == "" {
+		return deleteCheckResult{}, false
+	}
+	var result deleteCheckResult
+	if err := json.Unmarshal([]byte(raw), &result); err != nil {
+		return deleteCheckResult{}, false
+	}
+	if time.Since(result.At) > deleteCheckTTL {
+		return deleteCheckResult{}, false
+	}
+	return result, true
 }
 
 // -----------------------------------------------------------------------
