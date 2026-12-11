@@ -36,3 +36,24 @@ jobs:
         with:
           file: ./coverage.out
           flags: unittests
+
+  e2e:
+    name: End-to-End
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: true
+
+      - name: Setup project dependencies
+        run: |
+          make setup
+          make generate
+
+      - name: Run end-to-end tests
+        run: make test-e2e
