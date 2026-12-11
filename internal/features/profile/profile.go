@@ -108,7 +108,7 @@ func (h *profileHandler) WebhookRepos(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	gh := services.NewGitHubService(token)
+	gh := h.githubService(token)
 	ghRepos, err := gh.ListRepos(ctx, true, webhookReposPerPage+1, page)
 	if err != nil {
 		log.Ctx(ctx).Error().Err(err).Msg("list github repos")
@@ -145,6 +145,12 @@ func activeJulythonWebhook(webhooks []services.GitHubWebhook, webhookURL string)
 	return nil
 }
 
+// githubService builds a GitHub API client honoring the configured base URL
+// override (empty means the production API).
+func (h *profileHandler) githubService(token string) *services.GitHubService {
+	return services.NewGitHubServiceWithBaseURL(token, h.githubBaseURL)
+}
+
 const (
 	webhookGatePerPage  = 100
 	webhookGateMaxPages = 10
@@ -154,7 +160,7 @@ const (
 // Julython webhook. ok is false when the check could not complete (GitHub
 // unreachable or token invalid); callers should proceed in that case.
 func (h *profileHandler) activeWebhookRepoCount(ctx context.Context, token string) (count int, ok bool) {
-	gh := services.NewGitHubServiceWithBaseURL(token, h.githubBaseURL)
+	gh := h.githubService(token)
 	for page := 1; page <= webhookGateMaxPages; page++ {
 		repos, err := gh.ListRepos(ctx, true, webhookGatePerPage, page)
 		if err != nil {
@@ -203,7 +209,7 @@ func (h *profileHandler) AddWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	gh := services.NewGitHubService(token)
+	gh := h.githubService(token)
 
 	wh, err := gh.CreateWebhook(ctx, owner, repo, h.webhookURL, []string{"push"})
 	if err != nil {
@@ -259,7 +265,7 @@ func (h *profileHandler) DeleteWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	gh := services.NewGitHubService(token)
+	gh := h.githubService(token)
 
 	// Find the repo so we have owner/name for the API call.
 	repos, err := gh.ListRepos(ctx, false, 100, 1)
