@@ -166,11 +166,15 @@ tests  ?= ./...
 test:  ## Run the tests (args: e.g. make test tests=./internal/webhooks/ args="-run TestFoo/Bar")
 	gotestsum --format short -- -race $(tests) $(args)
 
+test-failed:  ## Run the tests, re-running failures until they pass (flaky mitigation; data races are not retried)
+	gotestsum --format short --rerun-fails --rerun-fails-abort-on-data-race --packages="$(tests)" -- -race $(args)
+
 test-v: test-clean  ## Run the tests with verbose output
 	gotestsum --format short-verbose -- -race $(tests) $(args)
 
-test-dots:  ## Run the tests with dot output
-	gotestsum --format dots -- -race  $(tests) $(args)
+e2e   ?= ./test/e2e
+test-e2e:  ## Run end-to-end tests (requires Docker; builds the server from source)
+	gotestsum --format short-verbose -- -race -tags=e2e $(args) $(e2e)
 
 test-cover: test-clean  ## Run tests and generate coverage report
 	gotestsum --format testname -- -coverprofile=coverage.out -coverpkg=./internal/... ./...
@@ -229,5 +233,5 @@ help:  ## Help is on the way
 
 .PHONY: help setup dev run build push deploy test clean generate sqlc templ tailwind \
         compose-up compose-down migrate-up migrate-down migrate-new migrate-status \
-        migrate-prod-up migrate-prod-down migrate-prod-status i18n test-v test-dots \
-        test-cover test-watch compile
+        migrate-prod-up migrate-prod-down migrate-prod-status i18n test-v test-failed \
+        test-e2e test-cover test-watch compile

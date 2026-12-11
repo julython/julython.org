@@ -16,6 +16,7 @@ type Querier interface {
 	ActivateGame(ctx context.Context, id uuid.UUID) error
 	ActivateProject(ctx context.Context, id uuid.UUID) error
 	AddTeamMember(ctx context.Context, arg AddTeamMemberParams) (TeamMember, error)
+	AnonymizeUser(ctx context.Context, arg AnonymizeUserParams) error
 	// ============================================
 	// Player Boards (up to 3 active boards)
 	// ============================================

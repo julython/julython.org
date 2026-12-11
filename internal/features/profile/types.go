@@ -16,7 +16,17 @@ type OverviewData struct {
 }
 
 type SettingsData struct {
-	Name    string
-	Success bool
-	Error   string
+	Name        string
+	Success     bool
+	Error       string
+	DeleteError string
 }
+
+type DeleteCheckState string
+
+const (
+	DeleteCheckChecking DeleteCheckState = "checking"
+	DeleteCheckClear    DeleteCheckState = "clear"
+	DeleteCheckBlocked  DeleteCheckState = "blocked"
+	DeleteCheckFailed   DeleteCheckState = "failed"
+)

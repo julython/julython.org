@@ -38,7 +38,7 @@ import (
 
 var (
 	sharedPool      *pgxpool.Pool
-	sharedContainer testcontainers.Container
+	sharedContainer *postgres.PostgresContainer
 	setupOnce       sync.Once
 	setupErr        error
 	sharedCfg       *config.Config
@@ -125,6 +125,13 @@ func SetupSharedEnv() error {
 // The logger routes through t so output is scoped to the test.
 func SetupTestEnv(t *testing.T) *TestEnv {
 	t.Helper()
+	return SetupTestEnvWithOptions(t)
+}
+
+// SetupTestEnvWithOptions is like SetupTestEnv but applies opts to a
+// per-test copy of the shared config before building the router.
+func SetupTestEnvWithOptions(t *testing.T, opts ...func(*config.Config)) *TestEnv {
+	t.Helper()
 
 	if setupErr != nil {
 		t.Fatalf("shared setup failed: %v", setupErr)
@@ -147,7 +154,11 @@ func SetupTestEnv(t *testing.T) *TestEnv {
 	logger := zerolog.New(zerolog.ConsoleWriter{Out: zerolog.NewTestWriter(t)}).
 		With().Timestamp().Logger()
 
-	router := api.NewRouter(sharedPool, sharedCfg, logger)
+	cfg := *sharedCfg
+	for _, opt := range opts {
+		opt(&cfg)
+	}
+	router := api.NewRouter(sharedPool, &cfg, logger)
 	server := httptest.NewServer(router)
 	t.Cleanup(server.Close)
 
@@ -159,8 +170,21 @@ func SetupTestEnv(t *testing.T) *TestEnv {
 		Server:      server,
 		Client:      server.Client(),
 		GameService: services.NewGameService(queries),
-		UserService: services.MustNewUserService(queries, sharedCfg.Database.EncKey),
+		UserService: services.MustNewUserService(queries, sharedPool, sharedCfg.Database.EncKey),
 	}
+}
+
+// SharedConnStr returns the host-reachable connection string for the shared
+// test Postgres container, starting the container if necessary. Migrations
+// have already been applied by SetupSharedEnv.
+func SharedConnStr(ctx context.Context) (string, error) {
+	if err := SetupSharedEnv(); err != nil {
+		return "", err
+	}
+	if sharedContainer == nil {
+		return "", fmt.Errorf("shared postgres container unavailable")
+	}
+	return sharedContainer.ConnectionString(ctx, "sslmode=disable")
 }
 
 // NewTestSessionManager creates a SessionManager with the given config.

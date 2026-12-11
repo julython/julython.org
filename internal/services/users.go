@@ -28,21 +28,26 @@ const (
 	IdentifierGitLab IdentifierType = "gitlab"
 )
 
+type txStarter interface {
+	Begin(ctx context.Context) (pgx.Tx, error)
+}
+
 type UserService struct {
 	queries       *db.Queries
+	pool          txStarter
 	encryptionKey []byte // 32 bytes for AES-256, from env
 }
 
-func NewUserService(queries *db.Queries, encryptionKey string) (*UserService, error) {
+func NewUserService(queries *db.Queries, pool txStarter, encryptionKey string) (*UserService, error) {
 	key, err := hex.DecodeString(encryptionKey)
 	if err != nil || len(key) != 32 {
 		return nil, errors.New("ENCRYPTION_KEY must be a hex-encoded 32-byte key")
 	}
-	return &UserService{queries: queries, encryptionKey: key}, nil
+	return &UserService{queries: queries, pool: pool, encryptionKey: key}, nil
 }
 
-func MustNewUserService(queries *db.Queries, encKey string) *UserService {
-	svc, err := NewUserService(queries, encKey)
+func MustNewUserService(queries *db.Queries, pool txStarter, encKey string) *UserService {
+	svc, err := NewUserService(queries, pool, encKey)
 	if err != nil {
 		log.Fatal().Err(err).Msg("invalid encryption key")
 	}
@@ -395,4 +400,34 @@ func (s *UserService) UpdateProfile(
 
 	// Return updated user
 	return s.FindByID(ctx, userID)
+}
+
+// DeleteAccount soft-deletes a user account: it anonymizes the user row and
+// removes all identifiers (OAuth identities, emails, tokens) in one
+// transaction, so the account can never log in again.
+func (s *UserService) DeleteAccount(ctx context.Context, userID uuid.UUID) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin transaction: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	q := s.queries.WithTx(tx)
+	anonymizedUsername := "deleted-" + hex.EncodeToString(userID[:])[:12]
+
+	if err := q.AnonymizeUser(ctx, db.AnonymizeUserParams{
+		Username: anonymizedUsername,
+		ID:       userID,
+	}); err != nil {
+		return fmt.Errorf("anonymize user: %w", err)
+	}
+
+	if err := q.DeleteUserIdentifiersByUser(ctx, userID); err != nil {
+		return fmt.Errorf("delete user identifiers: %w", err)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit transaction: %w", err)
+	}
+	return nil
 }

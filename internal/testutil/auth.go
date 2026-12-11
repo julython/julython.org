@@ -70,8 +70,19 @@ func CreateUserIdentifier(t *testing.T, env *TestEnv, userID uuid.UUID, idType, 
 
 const testPassword = "test-only-not-for-production"
 
+// TestPassword is the password the test OAuth flow helpers sign in with.
+// Exported so external tests (e.g. e2e) can create users LoginAsURL accepts.
+const TestPassword = testPassword
+
 // LoginAs authenticates the test client by walking the real OAuth flow with
-// the password provider:
+// the password provider against the env's test server.
+func (env *TestEnv) LoginAs(t *testing.T, email string) {
+	t.Helper()
+	LoginAsURL(t, env.Client, env.Server.URL, email)
+}
+
+// LoginAsURL authenticates client against baseURL by walking the real OAuth
+// flow with the password provider:
 //
 //  1. GET /auth/login/password  — sets PKCE state in session, redirects to
 //     /auth/password/authorize?state=xyz
@@ -79,9 +90,9 @@ const testPassword = "test-only-not-for-production"
 //  3. GET /auth/callback?code=<base64(email:password)>&state=xyz  — runs the
 //     full callback: state check, ExchangeToken, GetUser, session write.
 //
-// Requires cfg.Auth.PasswordLoginEnabled = true and a prior call to
-// CreateUserIdentifier so the email row exists to receive the hash.
-func (env *TestEnv) LoginAs(t *testing.T, email string) {
+// Requires the password provider to be enabled and a prior user identifier
+// so the email row exists to receive the hash.
+func LoginAsURL(t *testing.T, client *http.Client, baseURL, email string) {
 	t.Helper()
 
 	jar, err := cookiejar.New(nil)
@@ -96,7 +107,7 @@ func (env *TestEnv) LoginAs(t *testing.T, email string) {
 	}
 
 	// Step 1: initiate the OAuth flow to get the state written into the session.
-	resp, err := noFollow.Get(env.Server.URL + "/auth/login/password")
+	resp, err := noFollow.Get(baseURL + "/auth/login/password")
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	require.Equal(t, http.StatusTemporaryRedirect, resp.StatusCode,
@@ -112,7 +123,7 @@ func (env *TestEnv) LoginAs(t *testing.T, email string) {
 	code := base64.StdEncoding.EncodeToString([]byte(email + ":" + testPassword))
 
 	callbackURL := fmt.Sprintf("%s/auth/callback?code=%s&state=%s",
-		env.Server.URL,
+		baseURL,
 		url.QueryEscape(code),
 		url.QueryEscape(state),
 	)
@@ -124,9 +135,9 @@ func (env *TestEnv) LoginAs(t *testing.T, email string) {
 		"callback failed with status %d", resp2.StatusCode)
 
 	// Hand the populated jar to the main test client.
-	env.Client.Jar = jar
+	client.Jar = jar
 
-	u, _ := url.Parse(env.Server.URL)
+	u, _ := url.Parse(baseURL)
 	require.NotEmpty(t, jar.Cookies(u), "no session cookie after OAuth callback")
 }
 

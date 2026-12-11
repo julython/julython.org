@@ -13,8 +13,9 @@ import (
 const githubAPIBase = "https://api.github.com"
 
 type GitHubService struct {
-	token  string
-	client *http.Client
+	token   string
+	baseURL string
+	client  *http.Client
 }
 
 type GitHubRepo struct {
@@ -65,8 +66,18 @@ type RepoWithWebhook struct {
 }
 
 func NewGitHubService(accessToken string) *GitHubService {
+	return NewGitHubServiceWithBaseURL(accessToken, "")
+}
+
+// NewGitHubServiceWithBaseURL creates a GitHubService targeting baseURL.
+// An empty baseURL falls back to the production GitHub API URL.
+func NewGitHubServiceWithBaseURL(accessToken, baseURL string) *GitHubService {
+	if baseURL == "" {
+		baseURL = githubAPIBase
+	}
 	return &GitHubService{
-		token: accessToken,
+		token:   accessToken,
+		baseURL: baseURL,
 		client: &http.Client{
 			Timeout: 30 * time.Second,
 		},
@@ -83,7 +94,7 @@ func (s *GitHubService) do(req *http.Request) (*http.Response, error) {
 // ListRepos lists repositories the user has admin access to.
 func (s *GitHubService) ListRepos(ctx context.Context, includeWebhooks bool, perPage, page int) ([]GitHubRepo, error) {
 	url := fmt.Sprintf("%s/user/repos?per_page=%d&page=%d&sort=updated&direction=desc&affiliation=owner,organization_member",
-		githubAPIBase, perPage, page)
+		s.baseURL, perPage, page)
 
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
@@ -129,7 +140,7 @@ func (s *GitHubService) ListRepos(ctx context.Context, includeWebhooks bool, per
 
 // GetRepoWebhooks fetches webhooks for a specific repository.
 func (s *GitHubService) GetRepoWebhooks(ctx context.Context, owner, repo string) ([]GitHubWebhook, error) {
-	url := fmt.Sprintf("%s/repos/%s/%s/hooks", githubAPIBase, owner, repo)
+	url := fmt.Sprintf("%s/repos/%s/%s/hooks", s.baseURL, owner, repo)
 
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
@@ -180,7 +191,7 @@ func (s *GitHubService) CreateWebhook(ctx context.Context, owner, repo, webhookU
 		return GitHubWebhook{}, fmt.Errorf("marshal payload: %w", err)
 	}
 
-	url := fmt.Sprintf("%s/repos/%s/%s/hooks", githubAPIBase, owner, repo)
+	url := fmt.Sprintf("%s/repos/%s/%s/hooks", s.baseURL, owner, repo)
 	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewReader(body))
 	if err != nil {
 		return GitHubWebhook{}, fmt.Errorf("create request: %w", err)
@@ -208,7 +219,7 @@ func (s *GitHubService) CreateWebhook(ctx context.Context, owner, repo, webhookU
 
 // DeleteWebhook removes a webhook from a repository.
 func (s *GitHubService) DeleteWebhook(ctx context.Context, owner, repo string, hookID int) error {
-	url := fmt.Sprintf("%s/repos/%s/%s/hooks/%d", githubAPIBase, owner, repo, hookID)
+	url := fmt.Sprintf("%s/repos/%s/%s/hooks/%d", s.baseURL, owner, repo, hookID)
 
 	req, err := http.NewRequestWithContext(ctx, "DELETE", url, nil)
 	if err != nil {
@@ -230,7 +241,7 @@ func (s *GitHubService) DeleteWebhook(ctx context.Context, owner, repo string, h
 
 // PingWebhook triggers a ping event for a webhook.
 func (s *GitHubService) PingWebhook(ctx context.Context, owner, repo string, hookID int) error {
-	url := fmt.Sprintf("%s/repos/%s/%s/hooks/%d/pings", githubAPIBase, owner, repo, hookID)
+	url := fmt.Sprintf("%s/repos/%s/%s/hooks/%d/pings", s.baseURL, owner, repo, hookID)
 
 	req, err := http.NewRequestWithContext(ctx, "POST", url, nil)
 	if err != nil {

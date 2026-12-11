@@ -41,6 +41,14 @@ UPDATE users SET
     banned_reason = NULL
 WHERE id = @id;
 
+-- name: AnonymizeUser :exec
+UPDATE users SET
+    is_active = false,
+    name = 'Deleted account',
+    username = @username,
+    avatar_url = NULL
+WHERE id = @id;
+
 -- name: ListUsers :many
 SELECT * FROM users
 WHERE is_active = true

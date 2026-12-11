@@ -37,7 +37,7 @@ func buildMux(pool *pgxpool.Pool, cfg *config.Config) (
 
 	// Services
 	queries := db.New(pool)
-	userSvc := services.MustNewUserService(queries, cfg.Database.EncKey)
+	userSvc := services.MustNewUserService(queries, pool, cfg.Database.EncKey)
 	gameSvc := services.NewGameService(queries)
 	scanner := metrics.NewScanner(queries, pool, cfg.GitHubToken)
 
@@ -86,7 +86,7 @@ func buildMux(pool *pgxpool.Pool, cfg *config.Config) (
 	help.Register(mux)
 
 	// Profiles
-	profile.Register(mux, userSvc, sessionMgr.SessionManager, cfg.Webhooks.GitHub)
+	profile.Register(mux, userSvc, sessionMgr.SessionManager, cfg.Webhooks.GitHub, cfg.GitHubAPIBaseURL)
 
 	// Assets (favicon, etc.)
 	assets.Register(mux)
