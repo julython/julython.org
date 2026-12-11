@@ -38,7 +38,7 @@ import (
 
 var (
 	sharedPool      *pgxpool.Pool
-	sharedContainer testcontainers.Container
+	sharedContainer *postgres.PostgresContainer
 	setupOnce       sync.Once
 	setupErr        error
 	sharedCfg       *config.Config
@@ -172,6 +172,19 @@ func SetupTestEnvWithOptions(t *testing.T, opts ...func(*config.Config)) *TestEn
 		GameService: services.NewGameService(queries),
 		UserService: services.MustNewUserService(queries, sharedPool, sharedCfg.Database.EncKey),
 	}
+}
+
+// SharedConnStr returns the host-reachable connection string for the shared
+// test Postgres container, starting the container if necessary. Migrations
+// have already been applied by SetupSharedEnv.
+func SharedConnStr(ctx context.Context) (string, error) {
+	if err := SetupSharedEnv(); err != nil {
+		return "", err
+	}
+	if sharedContainer == nil {
+		return "", fmt.Errorf("shared postgres container unavailable")
+	}
+	return sharedContainer.ConnectionString(ctx, "sslmode=disable")
 }
 
 // NewTestSessionManager creates a SessionManager with the given config.

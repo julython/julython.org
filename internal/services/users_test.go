@@ -165,3 +165,35 @@ func TestDeleteAccount(t *testing.T) {
 		assert.Equal(t, int32(42), player.Points)
 	})
 }
+
+func TestReLoginAfterDeleteCreatesNewAccount(t *testing.T) {
+	env := testutil.SetupTestEnv(t)
+	ctx := context.Background()
+
+	oauthUser := services.OAuthUser{
+		Provider:  "github",
+		Username:  "gh-relogin",
+		ID:        "55555",
+		Name:      "Relogin User",
+		AvatarURL: "https://github.com/relogin.png",
+		Emails: []services.EmailAddress{
+			{Email: "relogin@example.com", Primary: true, Verified: true},
+		},
+		Data: map[string]any{
+			"access_token": "ghp_relogin",
+			"scope":        "user:email",
+		},
+	}
+
+	first, created, err := env.UserService.OAuthLoginOrRegister(ctx, oauthUser)
+	require.NoError(t, err)
+	require.True(t, created)
+
+	require.NoError(t, env.UserService.DeleteAccount(ctx, first.ID))
+
+	second, created, err := env.UserService.OAuthLoginOrRegister(ctx, oauthUser)
+	require.NoError(t, err)
+	assert.True(t, created, "same GitHub identity should register a new account after deletion")
+	assert.NotEqual(t, first.ID, second.ID)
+	assert.Equal(t, "gh-relogin", second.Username)
+}
