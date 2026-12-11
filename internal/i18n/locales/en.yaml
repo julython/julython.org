@@ -221,6 +221,10 @@ en:
         addWebhook: add webhook
         added: added
         adding: adding
+        dangerZone: Danger zone
+        deleteButton: Delete my account
+        deleteConfirm: I understand this cannot be undone
+        deleteWarning: Permanently delete your account. Your profile is deactivated and anonymized, your commits and scores remain, and you cannot sign in to this account again.
         displayName: name
         emails: emails
         namePlaceholder: your name

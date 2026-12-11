@@ -229,6 +229,10 @@ pt:
         addWebhook: adicionar webhook
         added: adicionado
         adding: adicionando
+        dangerZone: Zona de perigo
+        deleteButton: Excluir minha conta
+        deleteConfirm: Eu entendo que isso não pode ser desfeito
+        deleteWarning: Excluir permanentemente sua conta. Seu perfil é desativado e anonimizado, seus commits e pontuações permanecem, e você não poderá fazer login nesta conta novamente.
         displayName: nome
         emails: e-mails
         namePlaceholder: seu nome

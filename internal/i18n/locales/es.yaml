@@ -229,6 +229,10 @@ es:
         addWebhook: Agregar webhook
         added: agregado
         adding: agregando
+        dangerZone: Zona de peligro
+        deleteButton: Eliminar mi cuenta
+        deleteConfirm: Entiendo que esto no se puede deshacer
+        deleteWarning: Eliminar su cuenta permanentemente. Su perfil se desactivará y anonimizará, sus commits y puntuaciones se conservarán, y no podrá iniciar sesión en esta cuenta de nuevo.
         displayName: nombre
         emails: correos
         namePlaceholder: su nombre
