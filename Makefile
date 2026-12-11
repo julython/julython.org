@@ -172,6 +172,9 @@ test-v: test-clean  ## Run the tests with verbose output
 test-dots:  ## Run the tests with dot output
 	gotestsum --format dots -- -race  $(tests) $(args)
 
+test-e2e:  ## Run end-to-end tests (requires Docker; builds the server from source)
+	gotestsum --format short -- -race -tags=e2e ./internal/e2e/
+
 test-cover: test-clean  ## Run tests and generate coverage report
 	gotestsum --format testname -- -coverprofile=coverage.out -coverpkg=./internal/... ./...
 	go tool cover -func=coverage.out | grep -v 100.0
