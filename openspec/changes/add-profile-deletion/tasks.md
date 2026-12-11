@@ -22,6 +22,11 @@
 - [x] 4.2 Add the containerized end-to-end suite `internal/e2e` (build tag `e2e`, run via `make test-e2e`): build the server from source and run it against a testcontainers Postgres plus a WireMock container standing in for the GitHub API through the `GITHUB_API_BASE_URL` config setting. Exercise the full flow: sign in, add a webhook through the app, confirm deletion is blocked with a message directing to the webhooks page, remove the webhook, delete the account, confirm in the database that the user row is inactive/anonymized with no identifiers left, and confirm the deleted account can no longer sign in. Verify: `make test-e2e` passes.
 - [x] 4.3 Run the full `make test` suite and `openspec validate add-profile-deletion`. Verify: all tests green and the change validates.
 
+## 5. Background repository check
+
+- [ ] 5.1 Add `GET /profile/delete/check` in `internal/features/profile`: run the webhook gate scan under a 10s context deadline, store the outcome (`blocked`/`clear`/`failed`, count, timestamp) as a JSON string in the user's session, and render an HTMX fragment that enables the delete button only when the outcome permits deletion. Rework `POST /profile/delete` to trust a session outcome younger than 5 minutes and otherwise re-run the scan synchronously under the same deadline. Add handler tests: check-endpoint states (blocked, clear, failed, no-token), POST trusting a fresh session outcome, and POST falling back to the scan when no outcome exists. Verify: `make test tests=./internal/features/profile/` passes.
+- [ ] 5.2 Gate the danger-zone delete button in `settings.templ`: render the button disabled inside an HTMX region (`hx-trigger="load"`, matching the webhooks repo-list pattern) that swaps in the check fragment; add status copy for checking/blocked/failed states, add the i18n keys, and run `make i18n`. Verify: `make templ` regenerates cleanly, the settings page renders the disabled-until-checked button, and the profile tests pass.
+
 ## Workflow follow-up
 
 - Archive the change once implementation is verified and reviewed (`openspec-archive-change`).

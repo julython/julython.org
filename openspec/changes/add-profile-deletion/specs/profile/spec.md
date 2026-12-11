@@ -40,6 +40,11 @@ The system SHALL check the user's GitHub repositories for active Julython webhoo
 - **WHEN** the webhook check fails because GitHub is unreachable or the stored token is invalid
 - **THEN** the deletion proceeds and the check failure is logged
 
+#### Scenario: Delete action gated on repository check
+
+- **WHEN** the profile settings page loads
+- **THEN** the delete action is unavailable until the background repository check completes, and remains unavailable with guidance to remove the webhooks when active Julython webhooks are found
+
 ### Requirement: Anonymized soft delete
 
 The system SHALL delete an account by deactivating and anonymizing it rather than removing the row: the user is marked inactive, their name, username, and avatar are replaced with non-identifying placeholders, and the original username is freed for reuse. Existing commits, scores, and teams SHALL remain, attributed to the anonymized account.
