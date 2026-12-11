@@ -12,6 +12,25 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const anonymizeUser = `-- name: AnonymizeUser :exec
+UPDATE users SET
+    is_active = false,
+    name = 'Deleted account',
+    username = $1,
+    avatar_url = NULL
+WHERE id = $2
+`
+
+type AnonymizeUserParams struct {
+	Username string    `json:"username"`
+	ID       uuid.UUID `json:"id"`
+}
+
+func (q *Queries) AnonymizeUser(ctx context.Context, arg AnonymizeUserParams) error {
+	_, err := q.db.Exec(ctx, anonymizeUser, arg.Username, arg.ID)
+	return err
+}
+
 const createUser = `-- name: CreateUser :one
 
 INSERT INTO users (id, name, username, avatar_url, role)
