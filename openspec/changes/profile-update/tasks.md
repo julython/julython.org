@@ -8,10 +8,10 @@
 
 ## 2. Manual Testing (Optional)
 
-- [ ] 2.1 Start the dev server with `make dev` and navigate to /profile/settings
-- [ ] 2.2 Update the display name and verify it persists after page reload
-- [ ] 2.3 Verify the updated name appears in the profile overview page
-- [ ] 2.4 Test validation: submit empty name and name over 120 characters, verify error messages appear
+- [x] 2.1 Start the dev server with `make dev` and navigate to /profile/settings
+- [x] 2.2 Update the display name and verify it persists after page reload
+- [x] 2.3 Verify the updated name appears in the profile overview page
+- [x] 2.4 Test validation: submit empty name and name over 120 characters, verify error messages appear
 
 ## 3. Code Review
 
