@@ -70,10 +70,10 @@ func TestOAuthLoginWebhookUser(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "github:12345", ghID.Value, "should have github identifier")
 
-		// 7. Verify: name was updated from OAuth data
+		// 7. Verify: name was NOT updated from OAuth data (preserves local changes)
 		actualUser, err := env.Queries.GetUserByID(ctx, resultUser.ID)
 		require.NoError(t, err)
-		assert.Equal(t, "Test User OAuth", actualUser.Name, "name should be updated from OAuth data")
+		assert.Equal(t, "Webhook User", actualUser.Name, "name should preserve local changes")
 	})
 
 	t.Run("new OAuth user creates fresh account", func(t *testing.T) {

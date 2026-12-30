@@ -149,10 +149,9 @@ func (s *UserService) OAuthLoginOrRegister(ctx context.Context, oauth OAuthUser)
 
 	// 1. Check for existing OAuth identity
 	if user, err := s.FindByKey(ctx, oauth.Key()); err == nil {
-		// Update user info
+		// Update user info (preserve local name changes, only update avatar)
 		err = s.queries.UpdateUser(ctx, db.UpdateUserParams{
 			ID:        user.ID,
-			Name:      db.Text(coalesce(oauth.Name, user.Name)),
 			AvatarUrl: db.Text(coalesce(oauth.AvatarURL, db.StringFromNull(user.AvatarUrl))),
 		})
 		if err != nil {
@@ -204,10 +203,9 @@ func (s *UserService) OAuthLoginOrRegister(ctx context.Context, oauth OAuthUser)
 				return db.User{}, false, err
 			}
 
-			// Update name and avatar from OAuth data
+			// Update avatar from OAuth data (preserve local name changes)
 			if err := s.queries.UpdateUser(ctx, db.UpdateUserParams{
 				ID:        user.ID,
-				Name:      db.Text(coalesce(oauth.Name, user.Name)),
 				AvatarUrl: db.Text(coalesce(oauth.AvatarURL, db.StringFromNull(user.AvatarUrl))),
 			}); err != nil {
 				return db.User{}, false, err
