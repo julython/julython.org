@@ -148,6 +148,32 @@ func TestUpdateSettings(t *testing.T) {
 		// The input value shows the newly saved name.
 		testutil.BodyContains(t, resp, "Settings", "New Name")
 	})
+
+	t.Run("name update persists to database", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		user := testutil.CreateUser(t, env, "testuser", "Old Name")
+		testutil.CreateUserIdentifier(t, env, user.ID, "email", "test@example.com", true, true)
+		env.LoginAs(t, "test@example.com")
+
+		// Update the name
+		resp := testutil.PostJSON(t, env, "/profile/settings", map[string]string{
+			"name": "Updated Name",
+		})
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+		resp.Body.Close()
+
+		// Verify the database was updated
+		updatedUser, err := env.Queries.GetUserByID(context.Background(), user.ID)
+		require.NoError(t, err)
+		assert.Equal(t, "Updated Name", updatedUser.Name)
+
+		// Verify the profile overview shows the new name
+		resp2, err := env.Client.Get(env.Server.URL + "/profile")
+		require.NoError(t, err)
+		defer resp2.Body.Close()
+		require.Equal(t, http.StatusOK, resp2.StatusCode)
+		testutil.BodyContains(t, resp2, "Updated Name")
+	})
 }
 
 // ── Profile /webhooks (page shell) ──────────────────────────────────
