@@ -15,6 +15,6 @@
 
 ## 3. Code Review
 
-- [ ] 3.1 Review the UpdateProfile service method to confirm it updates the database correctly
-- [ ] 3.2 Review the UpdateUser SQL query to confirm it updates the name column
+- [x] 3.1 Review the UpdateProfile service method to confirm it updates the database correctly
+- [x] 3.2 Review the UpdateUser SQL query to confirm it updates the name column
 - [ ] 3.3 Review the session update logic to confirm the updated name is stored correctly
