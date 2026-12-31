@@ -36,6 +36,20 @@ func TestBlogPostPageHTTP(t *testing.T) {
 	assert.NotContains(t, b, "--- date:")
 }
 
+func TestBlogPostGettingStartedHTTP(t *testing.T) {
+	env := testutil.SetupTestEnv(t)
+	resp, err := env.Client.Get(env.Server.URL + "/blog/getting-started")
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	b := strings.ToLower(string(body))
+	assert.Contains(t, b, "getting started with julython")
+	assert.Contains(t, b, "step 1: sign in")
+	assert.NotContains(t, b, "--- date:")
+}
+
 func TestBlogPostGoRewriteHTTP(t *testing.T) {
 	env := testutil.SetupTestEnv(t)
 	resp, err := env.Client.Get(env.Server.URL + "/blog/rewrite-python-go")

@@ -10,3 +10,4 @@ rules:
     - "Record the placement decision: which internal/features capability or internal/services / internal/shared package owns the change."
   tasks:
     - Keep each task independently verifiable and include a verification step.
+    - When a change alters user-facing behavior or content, include a task to update the affected docs (help/about/privacy pages, docs/, blog posts) and sync i18n with `make i18n`.
