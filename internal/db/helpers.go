@@ -19,6 +19,12 @@ func NullText() pgtype.Text {
 	return pgtype.Text{}
 }
 
+// Bool converts a bool to a valid pgtype.Bool.
+// Use this when building params structs that contain nullable BOOLEAN fields.
+func Bool(b bool) pgtype.Bool {
+	return pgtype.Bool{Bool: b, Valid: true}
+}
+
 func BigInt(i int64) pgtype.Int8 {
 	return pgtype.Int8{Int64: i, Valid: true}
 }

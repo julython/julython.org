@@ -351,8 +351,8 @@ func (h *profileHandler) UpdateSettings(w http.ResponseWriter, r *http.Request) 
 			data.Error = "Failed to save. Please try again."
 		} else {
 			sess.Name = name
-			// persist back to the session store
-			h.session.Put(ctx, "user_name", name)
+			// Update the session user object so the new name persists
+			h.session.Put(ctx, auth.SessionKeyUser, *sess)
 			data.Success = true
 		}
 	}

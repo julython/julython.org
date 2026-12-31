@@ -185,18 +185,19 @@ type TeamMember struct {
 }
 
 type User struct {
-	ID           uuid.UUID          `json:"id"`
-	Name         string             `json:"name"`
-	Username     string             `json:"username"`
-	AvatarUrl    pgtype.Text        `json:"avatar_url"`
-	Role         string             `json:"role"`
-	IsActive     bool               `json:"is_active"`
-	IsBanned     bool               `json:"is_banned"`
-	BannedReason pgtype.Text        `json:"banned_reason"`
-	BannedAt     pgtype.Timestamptz `json:"banned_at"`
-	LastSeen     pgtype.Timestamptz `json:"last_seen"`
-	CreatedAt    time.Time          `json:"created_at"`
-	UpdatedAt    time.Time          `json:"updated_at"`
+	ID             uuid.UUID          `json:"id"`
+	Name           string             `json:"name"`
+	Username       string             `json:"username"`
+	AvatarUrl      pgtype.Text        `json:"avatar_url"`
+	Role           string             `json:"role"`
+	IsActive       bool               `json:"is_active"`
+	IsBanned       bool               `json:"is_banned"`
+	BannedReason   pgtype.Text        `json:"banned_reason"`
+	BannedAt       pgtype.Timestamptz `json:"banned_at"`
+	LastSeen       pgtype.Timestamptz `json:"last_seen"`
+	CreatedAt      time.Time          `json:"created_at"`
+	UpdatedAt      time.Time          `json:"updated_at"`
+	NameOverridden bool               `json:"name_overridden"`
 }
 
 type UserIdentifier struct {

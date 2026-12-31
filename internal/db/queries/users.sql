@@ -19,7 +19,8 @@ UPDATE users SET
     name = COALESCE(sqlc.narg('name'), name),
     username = COALESCE(sqlc.narg('username'), username),
     avatar_url = COALESCE(sqlc.narg('avatar_url'), avatar_url),
-    last_seen = COALESCE(sqlc.narg('last_seen'), last_seen)
+    last_seen = COALESCE(sqlc.narg('last_seen'), last_seen),
+    name_overridden = COALESCE(sqlc.narg('name_overridden'), name_overridden)
 WHERE id = @id;
 
 -- name: UpdateUserLastSeen :exec
