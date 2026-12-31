@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN name_overridden BOOLEAN NOT NULL DEFAULT false;

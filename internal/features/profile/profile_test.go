@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"july/internal/config"
+	"july/internal/services"
 	"july/internal/testutil"
 
 	"github.com/stretchr/testify/assert"
@@ -173,6 +174,61 @@ func TestUpdateSettings(t *testing.T) {
 		defer resp2.Body.Close()
 		require.Equal(t, http.StatusOK, resp2.StatusCode)
 		testutil.BodyContains(t, resp2, "Updated Name")
+	})
+
+	t.Run("saved name survives OAuth re-login, unsaved name syncs", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		ctx := context.Background()
+
+		// User with a GitHub identity who saves a local name via settings.
+		savedUser := testutil.CreateUser(t, env, "gh-savedname", "Old Name")
+		testutil.CreateUserIdentifier(t, env, savedUser.ID, "email", "savedname@example.com", true, true)
+		testutil.CreateUserIdentifier(t, env, savedUser.ID, "github", "77777", true, false)
+		env.LoginAs(t, "savedname@example.com")
+
+		resp := testutil.PostJSON(t, env, "/profile/settings", map[string]string{
+			"name": "My Custom Name",
+		})
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+		resp.Body.Close()
+
+		// User without a saved local name (never overridden).
+		plainUser := testutil.CreateUser(t, env, "gh-plainname", "Plain Name")
+		testutil.CreateUserIdentifier(t, env, plainUser.ID, "github", "88888", true, false)
+
+		oauthUser := services.OAuthUser{
+			Provider:  "github",
+			Username:  "gh-savedname",
+			ID:        "77777",
+			Name:      "GitHub Name",
+			AvatarURL: "https://github.com/savedname.png",
+			Data:      map[string]any{"access_token": "ghp_test"},
+		}
+
+		_, _, err := env.UserService.OAuthLoginOrRegister(ctx, oauthUser)
+		require.NoError(t, err)
+
+		gotSaved, err := env.Queries.GetUserByID(ctx, savedUser.ID)
+		require.NoError(t, err)
+		assert.Equal(t, "My Custom Name", gotSaved.Name, "saved name should survive re-login")
+		assert.True(t, gotSaved.NameOverridden)
+
+		oauthPlain := services.OAuthUser{
+			Provider:  "github",
+			Username:  "gh-plainname",
+			ID:        "88888",
+			Name:      "GitHub Plain Name",
+			AvatarURL: "https://github.com/plainname.png",
+			Data:      map[string]any{"access_token": "ghp_test2"},
+		}
+
+		_, _, err = env.UserService.OAuthLoginOrRegister(ctx, oauthPlain)
+		require.NoError(t, err)
+
+		gotPlain, err := env.Queries.GetUserByID(ctx, plainUser.ID)
+		require.NoError(t, err)
+		assert.Equal(t, "GitHub Plain Name", gotPlain.Name, "unsaved name should sync from provider")
+		assert.False(t, gotPlain.NameOverridden)
 	})
 }
 

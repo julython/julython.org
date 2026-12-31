@@ -149,11 +149,17 @@ func (s *UserService) OAuthLoginOrRegister(ctx context.Context, oauth OAuthUser)
 
 	// 1. Check for existing OAuth identity
 	if user, err := s.FindByKey(ctx, oauth.Key()); err == nil {
-		// Update user info (preserve local name changes, only update avatar)
-		err = s.queries.UpdateUser(ctx, db.UpdateUserParams{
+		// Update user info. The name syncs from the provider only until the
+		// user saves a local name (name_overridden); after that the local
+		// name is preserved.
+		params := db.UpdateUserParams{
 			ID:        user.ID,
 			AvatarUrl: db.Text(coalesce(oauth.AvatarURL, db.StringFromNull(user.AvatarUrl))),
-		})
+		}
+		if !user.NameOverridden && oauth.Name != "" {
+			params.Name = db.Text(oauth.Name)
+		}
+		err = s.queries.UpdateUser(ctx, params)
 		if err != nil {
 			return db.User{}, false, err
 		}
@@ -203,11 +209,16 @@ func (s *UserService) OAuthLoginOrRegister(ctx context.Context, oauth OAuthUser)
 				return db.User{}, false, err
 			}
 
-			// Update avatar from OAuth data (preserve local name changes)
-			if err := s.queries.UpdateUser(ctx, db.UpdateUserParams{
+			// Update avatar from OAuth data. The name syncs from the provider
+			// only until the user saves a local name (name_overridden).
+			params := db.UpdateUserParams{
 				ID:        user.ID,
 				AvatarUrl: db.Text(coalesce(oauth.AvatarURL, db.StringFromNull(user.AvatarUrl))),
-			}); err != nil {
+			}
+			if !user.NameOverridden && oauth.Name != "" {
+				params.Name = db.Text(oauth.Name)
+			}
+			if err := s.queries.UpdateUser(ctx, params); err != nil {
 				return db.User{}, false, err
 			}
 
@@ -386,10 +397,12 @@ func (s *UserService) UpdateProfile(
 	name string,
 ) (db.User, error) {
 	logger := log.Ctx(ctx)
-	// Update user record
+	// Update user record and mark the name as locally overridden so future
+	// OAuth sign-ins will not replace it with the provider's name.
 	err := s.queries.UpdateUser(ctx, db.UpdateUserParams{
-		ID:   userID,
-		Name: db.Text(name),
+		ID:             userID,
+		Name:           db.Text(name),
+		NameOverridden: db.Bool(true),
 	})
 	if err != nil {
 		logger.Info().Msgf("Error updating profile %s", err)

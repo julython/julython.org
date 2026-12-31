@@ -35,7 +35,7 @@ const createUser = `-- name: CreateUser :one
 
 INSERT INTO users (id, name, username, avatar_url, role)
 VALUES ($1, $2, $3, $4, $5)
-RETURNING id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at
+RETURNING id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at, name_overridden
 `
 
 type CreateUserParams struct {
@@ -71,6 +71,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.LastSeen,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.NameOverridden,
 	)
 	return i, err
 }
@@ -113,7 +114,7 @@ func (q *Queries) DeleteUserIdentifiersByUser(ctx context.Context, userID uuid.U
 }
 
 const findUserByIdentifier = `-- name: FindUserByIdentifier :one
-SELECT u.id, u.name, u.username, u.avatar_url, u.role, u.is_active, u.is_banned, u.banned_reason, u.banned_at, u.last_seen, u.created_at, u.updated_at FROM users u
+SELECT u.id, u.name, u.username, u.avatar_url, u.role, u.is_active, u.is_banned, u.banned_reason, u.banned_at, u.last_seen, u.created_at, u.updated_at, u.name_overridden FROM users u
 JOIN user_identifiers ui ON ui.user_id = u.id
 WHERE ui.value = $1
 `
@@ -134,6 +135,7 @@ func (q *Queries) FindUserByIdentifier(ctx context.Context, value string) (User,
 		&i.LastSeen,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.NameOverridden,
 	)
 	return i, err
 }
@@ -155,7 +157,7 @@ func (q *Queries) GetPasswordHash(ctx context.Context, value string) ([]byte, er
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at FROM users WHERE id = $1
+SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at, name_overridden FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
@@ -174,12 +176,13 @@ func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.LastSeen,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.NameOverridden,
 	)
 	return i, err
 }
 
 const getUserByPasswordIdentifier = `-- name: GetUserByPasswordIdentifier :one
-SELECT u.id, u.name, u.username, u.avatar_url, u.role, u.is_active, u.is_banned, u.banned_reason, u.banned_at, u.last_seen, u.created_at, u.updated_at
+SELECT u.id, u.name, u.username, u.avatar_url, u.role, u.is_active, u.is_banned, u.banned_reason, u.banned_at, u.last_seen, u.created_at, u.updated_at, u.name_overridden
 FROM users u
 JOIN user_identifiers ui ON ui.user_id = u.id
 WHERE ui.type  = 'email'
@@ -206,12 +209,13 @@ func (q *Queries) GetUserByPasswordIdentifier(ctx context.Context, value string)
 		&i.LastSeen,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.NameOverridden,
 	)
 	return i, err
 }
 
 const getUserByUsername = `-- name: GetUserByUsername :one
-SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at FROM users WHERE username = $1
+SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at, name_overridden FROM users WHERE username = $1
 `
 
 func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User, error) {
@@ -230,6 +234,7 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 		&i.LastSeen,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.NameOverridden,
 	)
 	return i, err
 }
@@ -392,7 +397,7 @@ func (q *Queries) GetVerifiedEmails(ctx context.Context, userID uuid.UUID) ([]Us
 }
 
 const listBannedUsers = `-- name: ListBannedUsers :many
-SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at FROM users
+SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at, name_overridden FROM users
 WHERE is_banned = true
 ORDER BY banned_at DESC
 LIMIT $1
@@ -420,6 +425,7 @@ func (q *Queries) ListBannedUsers(ctx context.Context, limitCount int32) ([]User
 			&i.LastSeen,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.NameOverridden,
 		); err != nil {
 			return nil, err
 		}
@@ -432,7 +438,7 @@ func (q *Queries) ListBannedUsers(ctx context.Context, limitCount int32) ([]User
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at FROM users
+SELECT id, name, username, avatar_url, role, is_active, is_banned, banned_reason, banned_at, last_seen, created_at, updated_at, name_overridden FROM users
 WHERE is_active = true
 ORDER BY created_at DESC
 LIMIT $2 OFFSET $1
@@ -465,6 +471,7 @@ func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]User, e
 			&i.LastSeen,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.NameOverridden,
 		); err != nil {
 			return nil, err
 		}
@@ -495,16 +502,18 @@ UPDATE users SET
     name = COALESCE($1, name),
     username = COALESCE($2, username),
     avatar_url = COALESCE($3, avatar_url),
-    last_seen = COALESCE($4, last_seen)
-WHERE id = $5
+    last_seen = COALESCE($4, last_seen),
+    name_overridden = COALESCE($5, name_overridden)
+WHERE id = $6
 `
 
 type UpdateUserParams struct {
-	Name      pgtype.Text        `json:"name"`
-	Username  pgtype.Text        `json:"username"`
-	AvatarUrl pgtype.Text        `json:"avatar_url"`
-	LastSeen  pgtype.Timestamptz `json:"last_seen"`
-	ID        uuid.UUID          `json:"id"`
+	Name           pgtype.Text        `json:"name"`
+	Username       pgtype.Text        `json:"username"`
+	AvatarUrl      pgtype.Text        `json:"avatar_url"`
+	LastSeen       pgtype.Timestamptz `json:"last_seen"`
+	NameOverridden pgtype.Bool        `json:"name_overridden"`
+	ID             uuid.UUID          `json:"id"`
 }
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
@@ -513,6 +522,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
 		arg.Username,
 		arg.AvatarUrl,
 		arg.LastSeen,
+		arg.NameOverridden,
 		arg.ID,
 	)
 	return err

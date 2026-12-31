@@ -70,10 +70,89 @@ func TestOAuthLoginWebhookUser(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "github:12345", ghID.Value, "should have github identifier")
 
-		// 7. Verify: name was NOT updated from OAuth data (preserves local changes)
+		// 7. Verify: name was synced from OAuth data (user never saved a local name)
 		actualUser, err := env.Queries.GetUserByID(ctx, resultUser.ID)
 		require.NoError(t, err)
-		assert.Equal(t, "Webhook User", actualUser.Name, "name should preserve local changes")
+		assert.Equal(t, "Test User OAuth", actualUser.Name, "name should sync from provider when never overridden")
+		assert.False(t, actualUser.NameOverridden, "name should not be marked overridden after provider sync")
+	})
+
+	t.Run("overridden user keeps local name on OAuth link", func(t *testing.T) {
+		// Create a webhook-created user who has saved a local name.
+		webhookUser, err := env.Queries.CreateUser(ctx, db.CreateUserParams{
+			ID:       db.NewID(),
+			Username: "gh-overridden",
+			Name:     "Local Name",
+			Role:     "user",
+		})
+		require.NoError(t, err)
+
+		// Mark the name as locally overridden (as UpdateProfile would).
+		err = env.Queries.UpdateUser(ctx, db.UpdateUserParams{
+			ID:             webhookUser.ID,
+			Name:           db.Text("Local Name"),
+			NameOverridden: db.Bool(true),
+		})
+		require.NoError(t, err)
+
+		oauthUser := services.OAuthUser{
+			Provider:  "github",
+			Username:  "gh-overridden",
+			ID:        "67890",
+			Name:      "Provider Name",
+			AvatarURL: "https://github.com/overridden.png",
+			Emails: []services.EmailAddress{
+				{Email: "overridden@example.com", Primary: true, Verified: true},
+			},
+			Data: map[string]any{
+				"access_token": "oauth-token-789",
+				"scope":        "user:email",
+			},
+		}
+
+		resultUser, created, err := env.UserService.OAuthLoginOrRegister(ctx, oauthUser)
+		require.NoError(t, err)
+		assert.False(t, created, "should link to existing webhook user")
+		assert.Equal(t, webhookUser.ID, resultUser.ID)
+
+		actualUser, err := env.Queries.GetUserByID(ctx, resultUser.ID)
+		require.NoError(t, err)
+		assert.Equal(t, "Local Name", actualUser.Name, "locally saved name should be preserved")
+		assert.True(t, actualUser.NameOverridden)
+	})
+
+	t.Run("empty provider name does not clear stored name", func(t *testing.T) {
+		webhookUser, err := env.Queries.CreateUser(ctx, db.CreateUserParams{
+			ID:       db.NewID(),
+			Username: "gh-emptyname",
+			Name:     "Existing Name",
+			Role:     "user",
+		})
+		require.NoError(t, err)
+
+		oauthUser := services.OAuthUser{
+			Provider:  "github",
+			Username:  "gh-emptyname",
+			ID:        "11111",
+			Name:      "",
+			AvatarURL: "",
+			Emails: []services.EmailAddress{
+				{Email: "emptyname@example.com", Primary: true, Verified: true},
+			},
+			Data: map[string]any{
+				"access_token": "oauth-token-empty",
+				"scope":        "user:email",
+			},
+		}
+
+		resultUser, created, err := env.UserService.OAuthLoginOrRegister(ctx, oauthUser)
+		require.NoError(t, err)
+		assert.False(t, created)
+		assert.Equal(t, webhookUser.ID, resultUser.ID)
+
+		actualUser, err := env.Queries.GetUserByID(ctx, resultUser.ID)
+		require.NoError(t, err)
+		assert.Equal(t, "Existing Name", actualUser.Name, "empty provider name should not clear the stored name")
 	})
 
 	t.Run("new OAuth user creates fresh account", func(t *testing.T) {
@@ -109,6 +188,23 @@ func TestOAuthLoginWebhookUser(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "github:99999", ghID.Value)
 	})
+}
+
+func TestUpdateProfileMarksNameOverridden(t *testing.T) {
+	env := testutil.SetupTestEnv(t)
+	ctx := context.Background()
+
+	user := testutil.CreateUser(t, env, "gh-profiletest", "Original Name")
+	require.False(t, user.NameOverridden, "new user should start unoverridden")
+
+	updated, err := env.UserService.UpdateProfile(ctx, user.ID, "Saved Name")
+	require.NoError(t, err)
+	assert.Equal(t, "Saved Name", updated.Name)
+	assert.True(t, updated.NameOverridden, "saving a name should mark it as overridden")
+
+	got, err := env.Queries.GetUserByID(ctx, user.ID)
+	require.NoError(t, err)
+	assert.True(t, got.NameOverridden)
 }
 
 func TestDeleteAccount(t *testing.T) {
