@@ -31,6 +31,11 @@ type Post struct {
 	HasMermaid bool
 }
 
+// noteBlockquoteRe matches a blockquote whose first paragraph opens with a
+// bold "NOTE:" label. We tag it so it can be styled as a callout that pops
+// more than an ordinary quote; the icon itself is injected via CSS.
+var noteBlockquoteRe = regexp.MustCompile(`(<blockquote>)([[:space:]]*<p>)((?:<strong>[[:space:]]*)?NOTE:)`)
+
 // mermaidRe matches ```mermaid...``` fenced blocks.
 // We pre-process these before goldmark so they pass through as raw HTML
 // and mermaid.js can render them client-side.
@@ -107,6 +112,8 @@ func parse(path string) (Post, error) {
 	if err := md.Convert([]byte(src), &buf); err != nil {
 		return Post{}, err
 	}
-	p.Body = buf.String()
+	// Tag NOTE blockquotes so they render as callouts that pop more than
+	// ordinary quotes; the icon itself is injected via CSS.
+	p.Body = noteBlockquoteRe.ReplaceAllString(buf.String(), `<blockquote class="note">${2}${3}`)
 	return p, nil
 }

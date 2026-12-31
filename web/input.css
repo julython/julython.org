@@ -5,7 +5,7 @@
 
 @theme {
   /* Brand colors */
-  --color-july-50:  #fdf4ff;
+  --color-july-50: #fdf4ff;
   --color-july-100: #fae8ff;
   --color-july-200: #f5d0fe;
   --color-july-300: #f0abfc;
@@ -18,8 +18,8 @@
   --color-july-950: #4a044e;
 
   /* Surface colors */
-  --color-surface:         #1a1625;
-  --color-surface-light:   #2d2640;
+  --color-surface: #1a1625;
+  --color-surface-light: #2d2640;
   --color-surface-lighter: #3d3455;
 
   /* Gray overrides — WCAG AA contrast against surface colors. */
@@ -34,47 +34,196 @@
   --color-gray-900: #111827;
 }
 
-body { background: linear-gradient(180deg, #1a1625 0%, #2d2640 100%); min-height: 100vh; }
-.nav-link { @apply text-gray-300 hover:text-white transition-colors; }
-.nav-link.active { @apply text-white font-semibold; }
-button.htmx-request .htmx-idle  { display: none; }
-button.htmx-request .htmx-busy  { display: inline-flex; }
-.htmx-busy { display: none; }
+body {
+  background: linear-gradient(180deg, #1a1625 0%, #2d2640 100%);
+  min-height: 100vh;
+}
+
+.nav-link {
+  @apply text-gray-300 hover:text-white transition-colors;
+}
+
+.nav-link.active {
+  @apply text-white font-semibold;
+}
+
+button.htmx-request .htmx-idle {
+  display: none;
+}
+
+button.htmx-request .htmx-busy {
+  display: inline-flex;
+}
+
+.htmx-busy {
+  display: none;
+}
 
 .prose {
   color: var(--color-gray-300);
   max-width: none;
 }
-.prose h1, .prose h2, .prose h3, .prose h4 {
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
   color: var(--color-july-500);
   font-weight: 700;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
-.prose h1 { font-size: 1.875rem; }
-.prose h2 { font-size: 1.5rem; }
-.prose h3 { font-size: 1.25rem; }
-.prose p  { margin-bottom: 1.25rem; line-height: 1.75; }
-.prose a  { color: var(--color-july-400); text-decoration: underline; }
-.prose ul, .prose ol { margin: 1rem 0 1.25rem 1.5rem; }
-.prose ul { list-style: disc; }
-.prose ol { list-style: decimal; }
-.prose li { margin-bottom: 0.25rem; }
+
+.prose h1 {
+  font-size: 1.875rem;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+}
+
+.prose h3 {
+  font-size: 1.25rem;
+}
+
+.prose p {
+  line-height: 1.75;
+}
+
+.prose p+p {
+  margin-top: 1.25rem;
+}
+
+.prose a {
+  color: var(--color-july-400);
+  text-decoration: underline;
+}
+
+.prose ul,
+.prose ol {
+  margin: 1rem 0 1.25rem 1.5rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin-bottom: 0.25rem;
+}
+
 .prose blockquote {
-  border-left: 3px solid var(--color-july-600);
-  padding-left: 1rem;
-  color: var(--color-gray-400);
+  border: 1px solid rgb(192 38 211 / 0.25);
+  border-left: 4px solid var(--color-july-600);
+  background: rgb(192 38 211 / 0.08);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  color: var(--color-gray-300);
+  font-size: 1.125rem;
   font-style: italic;
   margin: 1.5rem 0;
 }
 
-.prose pre { border-radius: 0.5rem; overflow-x: auto; margin: 1.5rem 0; padding: 1rem 1.25rem; }
-.prose :not(pre) > code {
+/* NOTE callouts pop more than ordinary block quotes. */
+.prose blockquote.note {
+  position: relative;
+  border: 1px solid rgb(96 165 250 / 0.25);
+  border-left: 4px solid rgb(96 165 250);
+  background: rgb(96 165 250 / 0.08);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem 1rem 4rem;
+  color: var(--color-gray-200);
+  font-size: inherit;
+  font-style: normal;
+  margin: 1.5rem 0;
+}
+
+.prose blockquote.note strong {
+  color: rgb(147 197 253);
+}
+
+.prose blockquote.note::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  background-image: url('/static/icons/note.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.prose pre {
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+}
+
+.code-wrap {
+  position: relative;
+}
+
+.copy-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--color-gray-400);
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.code-wrap:hover .copy-code,
+.copy-code:focus-visible,
+.copy-code.copied {
+  opacity: 1;
+}
+
+.copy-code:hover {
+  color: var(--color-gray-200);
+  background: rgb(255 255 255 / 0.12);
+}
+
+.copy-code svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.copy-code .copy-check {
+  display: none;
+}
+
+.copy-code.copied .copy-check {
+  display: block;
+  color: rgb(74 222 128);
+}
+
+.copy-code.copied .copy-clip {
+  display: none;
+}
+
+.prose :not(pre)>code {
   background: var(--color-surface-light);
   padding: 0.15em 0.4em;
   border-radius: 0.25rem;
   font-size: 0.875em;
 }
+
 .prose pre.mermaid {
   background: var(--color-surface-light);
   border: 1px solid rgb(255 255 255 / 0.1);
@@ -82,11 +231,13 @@ button.htmx-request .htmx-busy  { display: inline-flex; }
   display: flex;
   justify-content: center;
 }
+
 .prose table {
   width: 100%;
   border-collapse: collapse;
   margin: 1.5rem 0;
 }
+
 .prose thead th {
   background: var(--color-surface-light);
   color: var(--color-july-300);
@@ -98,14 +249,17 @@ button.htmx-request .htmx-busy  { display: inline-flex; }
   letter-spacing: 0.05em;
   border-bottom: 2px solid var(--color-july-500);
 }
+
 .prose tbody td,
 .prose tbody th {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid rgb(255 255 255 / 0.1);
 }
+
 .prose tbody tr:last-child td {
   border-bottom: none;
 }
+
 .prose tbody tr:hover {
   background: rgb(255 255 255 / 0.03);
 }

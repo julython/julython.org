@@ -64,3 +64,22 @@ func TestBlogPostGoRewriteHTTP(t *testing.T) {
 	assert.Contains(t, b, "mermaid.initialize")
 	assert.NotContains(t, b, "--- date:")
 }
+
+func TestBlogPostLocalLLMsHTTP(t *testing.T) {
+	env := testutil.SetupTestEnv(t)
+	resp, err := env.Client.Get(env.Server.URL + "/blog/using-local-llms")
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	b := strings.ToLower(string(body))
+	assert.Contains(t, b, "using local llm")
+	// The post's mermaid diagrams pull in the mermaid runtime.
+	assert.Contains(t, b, "mermaid.initialize")
+	// NOTE block quotes render as callouts that pop, with an icon.
+	assert.Contains(t, string(body), `<blockquote class="note">`)
+	// Cross-links to the rest of the blog.
+	assert.Contains(t, b, "more from the julython blog")
+	assert.NotContains(t, b, "--- date:")
+}
