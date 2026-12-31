@@ -82,6 +82,10 @@ templ blogPostLink() {
 	<a href="/blog/scoring-2026" class={ linkClass }>blog</a>
 }
 
+templ gettingStartedPostLink() {
+	<a href="/blog/getting-started" class={ linkClass }>getting started guide</a>
+}
+
 templ pyConPage() {
 	<a href="https://policies.python.org/us.pycon.org/code-of-conduct/" class={ linkClass }>PyCon</a>
 }
@@ -95,6 +99,9 @@ templ helpPage(user *layout.UserInfo) {
 					@templ.Raw(i18n.T(ctx, "help.getStartedEmailNote", shared.Localized(ctx, "editProfile", editProfileLink())))
 				</p>
 			}
+			<p class="text-gray-400">
+				@templ.Raw(i18n.T(ctx, "help.getStartedGuideNote", shared.Localized(ctx, "link", gettingStartedPostLink())))
+			</p>
 			<p class="text-gray-400">
 				@templ.Raw(i18n.T(ctx, "help.contactNotePrefix", shared.Localized(ctx, "contactEmail", contactEmailLink())))
 			</p>

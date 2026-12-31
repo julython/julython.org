@@ -145,6 +145,7 @@ es:
         editProfile: edita tu perfil
         getStarted: ¡Ayúdame a empezar!
         getStartedEmailNote: Primero %{editProfile} y añade todas las direcciones de correo electrónico que uses para hacer commits. Así es como te identificaremos, no mostraremos ni compartiremos esta información.
+        getStartedGuideNote: Nuevo en Julython? Lee nuestra %{link} para un recorrido completo, desde el inicio de sesión hasta tu primer commit.
         gitCheckSetting: 'Verifica la configuración existente:'
         gitFixLast: 'Corrige el correo electrónico del último commit:'
         gitHelp: ¿Por qué no aparecen mis commits?
