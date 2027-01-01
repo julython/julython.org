@@ -38,12 +38,13 @@
 - [x] 7.1 Add an optional project slug to the shared tile component: when set, `Grid`/`MetricTile` render as links to `/projects/{slug}?ai={metricKey}` instead of buttons; the player page passes the slug only when metric AI is enabled (add `MetricAIEnabled` to `boardInfo`), the project page keeps buttons; verify with `make templ` and `make test tests=./internal/features/players/ ./internal/features/projects/`
 - [x] 7.2 In `web/js/analyzer.ts`, read the `ai` query parameter at load, validate it against the known metric keys, and when metric AI is enabled scroll to the assistant panel and run the metric review via the existing path; verify the bundle builds via `make tailwind`
 
-## 8. Player page commit links
+## 8. Commit rows
 
 - [x] 8.1 Select the stored commit URL in `GetCommitsByUserAndGame` (`internal/db/queries/commits.sql`), regenerate SQLC, add `URL` to `RecentCommit` and a `ShortHash()` helper in `internal/features/players`, and render the short-SHA GitHub link (full hash in `title`, new tab) mirroring the project page's `CommitRow`; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/players/`
+- [ ] 8.2 Give the project page's commit rows the player page's look: left-join users in `GetCommitsByProject` for username/avatar, add `Username`/`AvatarURL` to `CommitEntry`, and redesign `CommitRow` with the avatar, "author pushed to project" line (author links to their player page when known; project name plain), card styling, and the verified/flagged badges, languages, and date retained; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/projects/`
 
 ## 9. Verification and docs
 
 - [x] 9.1 Run `make test` and verify all Go tests pass, including the new chat-context carry-over tests
-- [ ] 9.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; click a metric tile on the player page and confirm it navigates to the project page and auto-runs the review; verify each step behaves per the `projects/webchat` spec scenarios
+- [ ] 9.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; click a metric tile on the player page and confirm it navigates to the project page and auto-runs the review; check the project page's commit rows show avatars and working author/SHA links; verify each step behaves per the `projects/webchat` and `projects` spec scenarios
 - [x] 9.3 Update user-facing docs if the assistant's model list or behavior description changed (help page copy, `docs/`), add any i18n strings for the stop control, and run `make i18n` to sync
