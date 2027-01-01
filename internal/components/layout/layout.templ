@@ -25,6 +25,12 @@ templ Layout(data LayoutData) {
 			<link rel="preload" href={ shared.AssetTailwindCSS } as="style"/>
 			<link rel="preconnect" href="https://avatars.githubusercontent.com"/>
 			<link rel="stylesheet" href={ shared.AssetTailwindCSS }/>
+			<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJS9ZZV2"></script>
+			<script>
+				window.dataLayer = window.dataLayer || [];
+				function gtag(){dataLayer.push(arguments);}
+				gtag('js', new Date());
+			</script>
 		</head>
 		<body class="text-gray-100">
 			@navbar(data)
