@@ -331,6 +331,7 @@ SELECT
     c.message,
     c.timestamp,
     c.author,
+    c.url,
     u.name,
     u.username,
     u.avatar_url,
@@ -357,6 +358,7 @@ type GetCommitsByUserAndGameRow struct {
 	Message     string      `json:"message"`
 	Timestamp   time.Time   `json:"timestamp"`
 	Author      pgtype.Text `json:"author"`
+	Url         string      `json:"url"`
 	Name        pgtype.Text `json:"name"`
 	Username    pgtype.Text `json:"username"`
 	AvatarUrl   pgtype.Text `json:"avatar_url"`
@@ -384,6 +386,7 @@ func (q *Queries) GetCommitsByUserAndGame(ctx context.Context, arg GetCommitsByU
 			&i.Message,
 			&i.Timestamp,
 			&i.Author,
+			&i.Url,
 			&i.Name,
 			&i.Username,
 			&i.AvatarUrl,

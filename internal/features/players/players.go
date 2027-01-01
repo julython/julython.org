@@ -78,6 +78,14 @@ type RecentCommit struct {
 	Project     string
 	ProjectName string
 	TimeAgo     string
+	URL         string
+}
+
+func (c RecentCommit) ShortHash() string {
+	if len(c.Hash) >= 7 {
+		return c.Hash[:7]
+	}
+	return c.Hash
 }
 
 // Player handles GET /player/{username}.
@@ -274,6 +282,7 @@ func (h *handler) renderPlayerData(w http.ResponseWriter, r *http.Request, gameI
 					Project:     c.ProjectSlug,
 					ProjectName: c.ProjectName,
 					TimeAgo:     shared.TimeAgo(c.Timestamp),
+					URL:         c.Url,
 				})
 			}
 		}

@@ -40,7 +40,7 @@
 
 ## 8. Player page commit links
 
-- [ ] 8.1 Select the stored commit URL in `GetCommitsByUserAndGame` (`internal/db/queries/commits.sql`), regenerate SQLC, add `URL` to `RecentCommit` and a `ShortHash()` helper in `internal/features/players`, and render the short-SHA GitHub link (full hash in `title`, new tab) mirroring the project page's `CommitRow`; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/players/`
+- [x] 8.1 Select the stored commit URL in `GetCommitsByUserAndGame` (`internal/db/queries/commits.sql`), regenerate SQLC, add `URL` to `RecentCommit` and a `ShortHash()` helper in `internal/features/players`, and render the short-SHA GitHub link (full hash in `title`, new tab) mirroring the project page's `CommitRow`; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/players/`
 
 ## 9. Verification and docs
 

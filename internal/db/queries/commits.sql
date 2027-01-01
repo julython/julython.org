@@ -34,6 +34,7 @@ SELECT
     c.message,
     c.timestamp,
     c.author,
+    c.url,
     u.name,
     u.username,
     u.avatar_url,
