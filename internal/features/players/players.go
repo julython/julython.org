@@ -265,6 +265,7 @@ func (h *handler) renderPlayerData(w http.ResponseWriter, r *http.Request, gameI
 			pd.RecentCommits = make([]RecentCommit, 0, len(commits))
 			for _, c := range commits {
 				pd.RecentCommits = append(pd.RecentCommits, RecentCommit{
+					Username:    c.Username.String,
 					Hash:        c.Hash.String,
 					Message:     c.Message,
 					Name:        c.Author.String,
