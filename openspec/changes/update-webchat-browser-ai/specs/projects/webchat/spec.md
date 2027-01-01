@@ -79,12 +79,17 @@ Within an established session, the system SHALL send the scan-evidence context t
 
 ### Requirement: Stopping an in-progress response
 
-The system SHALL let a visitor cancel a response while it is generating, on every in-browser AI runtime, and SHALL keep any text already produced visible after cancellation.
+The system SHALL let a visitor cancel an in-progress assistant operation — including model download/loading and response generation — on every in-browser AI runtime, and SHALL keep any text already produced visible after cancellation.
 
 #### Scenario: Stop during generation
 
 - **WHEN** a visitor activates the stop control while a response is streaming
 - **THEN** generation halts, the partial answer remains in the chat log, and the input is ready for the next question
+
+#### Scenario: Stop during model loading
+
+- **WHEN** a visitor activates the stop control while the model is still downloading or loading
+- **THEN** the load halts, the control returns to its idle state without an error message, and the input is ready for the next question
 
 #### Scenario: Stop when idle
 
