@@ -95,7 +95,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
     "px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 text-sm " +
     "hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
   ) as HTMLButtonElement;
-  stopBtn.textContent = "Stop";
+  stopBtn.textContent = mount?.dataset.stopLabel || "Stop";
   stopBtn.disabled = true;
   chatRow.append(chatInput, chatBtn, stopBtn);
 

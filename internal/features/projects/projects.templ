@@ -318,6 +318,7 @@ templ projectChatPanel(data ProjectDetailData) {
 			data-llm-worker-url={ shared.AssetLLMWorker }
 			data-repo-name={ githubRepoPath(data.Project.Name) }
 			data-repo-description={ data.Project.Description }
+			data-stop-label={ i18n.T(ctx, "projects.Stop") }
 			if data.AnalysisBoard.MetricAIEnabled {
 				data-metric-ai-enabled="true"
 			}
