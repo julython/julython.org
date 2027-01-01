@@ -12,6 +12,7 @@ The project assistant ("webchat") on project detail pages runs entirely in the b
 - Reuse the loaded session across chat turns instead of destroying and recreating it on every message (web-llm engine and Chrome sessions both support multi-turn context), while keeping per-metric AI review behavior intact.
 - Add a stop control that cancels an in-progress response on both runtimes (AbortController for the Chrome Prompt API, `interruptGenerate()` for WebLLM), leaving the partial answer visible.
 - Carry the previous exchange's topic into follow-up questions: the client echoes the last `contextMetric` back to the chat-context endpoint, and the server reuses it when a follow-up matches no topic keyword instead of falling back to README.
+- Make player-page metric tiles actionable: when metric AI is available for a project, tiles on the player page link to the project page with an `?ai={metric}` parameter, and the project page scrolls to the assistant panel and starts that metric's AI review automatically.
 - Keep the existing fallback chain (Chrome Prompt API → WebLLM) and the cache-clear UI working with the new versions.
 
 Out of scope: server-side LLM providers, auth/permissions for chat, model warm-up/preloading (the download is large and many visitors never use the assistant), and any change to the analysis (L1) pipeline.
@@ -32,6 +33,7 @@ Out of scope: server-side LLM providers, auth/permissions for chat, model warm-u
 - `web/js/llm.ts`, `web/js/analyzer.ts`, `web/js/llm-worker.ts` (browser bundle sources)
 - `cmd/assetgen` unchanged unless the vendored package layout changes in 0.2.89
 - `internal/features/projects/chat_context.go` + `internal/metrics/chat_context.go` (optional `previousTopic` field on the chat-context request; topic carry-over when no keyword matches)
+- `internal/components/analysis` (shared tile component gains an optional project-slug link mode), `internal/features/players` (board cards pass the slug when metric AI is enabled)
 - `internal/features/projects/projects.templ` only if new UI controls are needed (stop button)
 - `POST /api/projects/{id}/analysis/chat-context` gains an optional request field; response shape unchanged
 - Users with cached models will re-download when the model id changes

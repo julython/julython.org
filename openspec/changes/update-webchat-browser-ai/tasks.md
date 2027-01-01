@@ -33,8 +33,13 @@
 - [x] 6.1 Accept an optional `previousTopic` field in `chatContextRequest` (`internal/features/projects/chat_context.go`); when `MatchMetricFromMessage` finds no keyword and `previousTopic` passes `isKnownMetricType`, use it as `TopicMetric` instead of the README default; add Go tests covering carry-over, keyword-wins, unknown-topic rejection, and first-question default; verify with `make test tests=./internal/features/projects/ ./internal/metrics/`
 - [x] 6.2 In `web/js/analyzer.ts`, store `contextMetric` from each chat-context response and send it as `previousTopic` on the next request; clear it on page load and model change; verify by asking a CI-keyword question followed by "how do I run that?" and confirming the response's `contextMetric` stays `ci`
 
-## 7. Verification and docs
+## 7. Player page assistant entry
 
-- [x] 7.1 Run `make test` and verify all Go tests pass, including the new chat-context carry-over tests
-- [ ] 7.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; verify each step behaves per the `projects/webchat` spec scenarios
-- [x] 7.3 Update user-facing docs if the assistant's model list or behavior description changed (help page copy, `docs/`), add any i18n strings for the stop control, and run `make i18n` to sync
+- [ ] 7.1 Add an optional project slug to the shared tile component: when set, `Grid`/`MetricTile` render as links to `/projects/{slug}?ai={metricKey}` instead of buttons; the player page passes the slug only when metric AI is enabled (add `MetricAIEnabled` to `boardInfo`), the project page keeps buttons; verify with `make templ` and `make test tests=./internal/features/players/ ./internal/features/projects/`
+- [ ] 7.2 In `web/js/analyzer.ts`, read the `ai` query parameter at load, validate it against the known metric keys, and when metric AI is enabled scroll to the assistant panel and run the metric review via the existing path; verify the bundle builds via `make tailwind`
+
+## 8. Verification and docs
+
+- [x] 8.1 Run `make test` and verify all Go tests pass, including the new chat-context carry-over tests
+- [ ] 8.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; click a metric tile on the player page and confirm it navigates to the project page and auto-runs the review; verify each step behaves per the `projects/webchat` spec scenarios
+- [x] 8.3 Update user-facing docs if the assistant's model list or behavior description changed (help page copy, `docs/`), add any i18n strings for the stop control, and run `make i18n` to sync

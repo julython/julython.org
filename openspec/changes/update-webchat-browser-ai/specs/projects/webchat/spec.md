@@ -106,6 +106,21 @@ When a visitor's message matches no topic keyword, the system SHALL reuse the to
 - **WHEN** a visitor's first message matches no topic keyword
 - **THEN** the chat context uses the README default topic as before
 
+### Requirement: Assistant entry from the player page
+
+When metric AI is available for a project, the system SHALL make that project's metric tiles on the player page navigate to the project page and start the AI review for the clicked metric, so visitors are not left with tiles that appear interactive but do nothing.
+
+#### Scenario: Tile clicked on the player page
+
+- **GIVEN** metric AI is enabled for the project behind a player-page board card
+- **WHEN** a visitor clicks a metric tile on the player page
+- **THEN** the browser navigates to that project's page and the assistant panel scrolls into view and starts the AI review for the clicked metric
+
+#### Scenario: Metric AI unavailable
+
+- **WHEN** metric AI is not available for the project
+- **THEN** the player-page tiles do not navigate
+
 ### Requirement: Model selection and download transparency
 
 The system SHALL offer a selectable list of in-browser models, SHALL warn before a model must be downloaded, and SHALL show download progress while it happens.
