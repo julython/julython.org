@@ -14,12 +14,13 @@ import (
 	"july/internal/components/layout"
 	"july/internal/db"
 	"july/internal/features/projects"
+	"july/internal/metrics"
 	"july/internal/services"
 	"july/internal/shared"
 )
 
-func Register(mux *http.ServeMux, q *db.Queries, gs *services.GameService) {
-	h := &handler{queries: q, gameService: gs, projectService: projects.NewProjectService(q)}
+func Register(mux *http.ServeMux, q *db.Queries, gs *services.GameService, l1 *metrics.Scanner) {
+	h := &handler{queries: q, gameService: gs, projectService: projects.NewProjectService(q, l1)}
 	mux.HandleFunc("GET /player/{username}", h.Player)
 	mux.HandleFunc("POST /player/{username}", h.Update)
 }
