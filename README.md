@@ -73,7 +73,7 @@ Github requires that the urls are public and have valid certs. In order to test 
 
 https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/testing-webhooks
 
-TLDR: Create a new channle on https://smee.io and then save that in your `.env` file:
+TLDR: Create a new channel on https://smee.io and then save that in your `.env` file:
 
 ```bash
 ...
