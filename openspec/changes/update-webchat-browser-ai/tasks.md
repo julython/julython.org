@@ -47,5 +47,5 @@
 ## 9. Verification and docs
 
 - [x] 9.1 Run `make test` and verify all Go tests pass, including the new chat-context carry-over tests
-- [ ] 9.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; click a metric tile on the player page and confirm it navigates to the project page and auto-runs the review; check the project page's commit rows show avatars and working author/SHA links; verify each step behaves per the `projects/webchat` and `projects` spec scenarios
+- [x] 9.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; click a metric tile on the player page and confirm it navigates to the project page and auto-runs the review; check the project page's commit rows show avatars and working author/SHA links; verify each step behaves per the `projects/webchat` and `projects` spec scenarios
 - [x] 9.3 Update user-facing docs if the assistant's model list or behavior description changed (help page copy, `docs/`), add any i18n strings for the stop control, and run `make i18n` to sync
