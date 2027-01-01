@@ -38,6 +38,25 @@ export interface LLMSession {
   destroy(): void;
 }
 
+/** Sentinel error: an in-progress creation was canceled by the user. */
+export class LLMCanceledError extends Error {
+  constructor() {
+    super("canceled");
+    this.name = "LLMCanceledError";
+  }
+}
+
+let pendingCreationCancel: (() => void) | null = null;
+
+/** Best-effort cancel of an in-progress createSession (runtime check / model load). */
+export function cancelPendingCreation(): boolean {
+  if (!pendingCreationCancel) return false;
+  const cancel = pendingCreationCancel;
+  pendingCreationCancel = null;
+  cancel();
+  return true;
+}
+
 // ── Cache helpers ─────────────────────────────────────────────────────────────
 
 /**
@@ -111,56 +130,79 @@ async function tryChromePromptAPI(
     expectedOutputs: [{ type: "text", languages: ["en"] }],
   };
 
-  const avail: string = await api.availability(options).catch(() => "unavailable");
-  if (avail === "unavailable" || avail === "no") return null;
-
-  let session = await api.create({
-    ...options,
-    initialPrompts: [{ role: "system", content: systemPrompt }],
-    monitor: (m: any) => {
-      m.addEventListener("downloadprogress", (e: any) => {
-        const total = Number(e?.total) || 0;
-        const loaded = Number(e?.loaded) || 0;
-        const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
-        onProgress?.(`Downloading built-in model: ${pct}%`);
-      });
-    },
-  }).catch((e: unknown) => {
-    console.warn("[chrome-ai] create failed:", e);
-    return null;
+  let canceled = false;
+  let rejectCancel: (() => void) | null = null;
+  const cancelPromise = new Promise<never>((_, reject) => {
+    rejectCancel = () => reject(new LLMCanceledError());
   });
-  if (!session) return null;
-
-  let controller: AbortController | null = null;
-
-  return {
-    async prompt(text, onChunk) {
-      controller = new AbortController();
-      const stream = session.promptStreaming(text, { signal: controller.signal });
-      let full = "";
-      try {
-        for await (const chunk of stream) {
-          const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");
-          if (piece.length >= full.length) {
-            full = piece;
-          } else {
-            full += piece;
-          }
-          onChunk(full);
-        }
-      } catch (e) {
-        if (!controller?.signal.aborted) throw e;
-      } finally {
-        controller = null;
-      }
-      return full;
-    },
-    cancel() { controller?.abort(); },
-    destroy() {
-      controller?.abort();
-      session.destroy();
-    },
+  cancelPromise.catch(() => {});
+  pendingCreationCancel = () => {
+    canceled = true;
+    rejectCancel!();
   };
+
+  try {
+    const avail: string = await Promise.race([
+      api.availability(options).catch(() => "unavailable"),
+      cancelPromise,
+    ]);
+    if (avail === "unavailable" || avail === "no") return null;
+
+    const createPromise = api.create({
+      ...options,
+      initialPrompts: [{ role: "system", content: systemPrompt }],
+      monitor: (m: any) => {
+        m.addEventListener("downloadprogress", (e: any) => {
+          const total = Number(e?.total) || 0;
+          const loaded = Number(e?.loaded) || 0;
+          const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
+          onProgress?.(`Downloading built-in model: ${pct}%`);
+        });
+      },
+    }).catch((e: unknown) => {
+      console.warn("[chrome-ai] create failed:", e);
+      return null;
+    });
+    createPromise.then((s: any) => {
+      if (canceled && s && typeof s.destroy === "function") s.destroy();
+    });
+
+    const session = await Promise.race([createPromise, cancelPromise]);
+    if (!session) return null;
+
+    let controller: AbortController | null = null;
+
+    return {
+      async prompt(text, onChunk) {
+        controller = new AbortController();
+        const stream = session.promptStreaming(text, { signal: controller.signal });
+        let full = "";
+        try {
+          for await (const chunk of stream) {
+            const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");
+            if (piece.length >= full.length) {
+              full = piece;
+            } else {
+              full += piece;
+            }
+            onChunk(full);
+          }
+        } catch (e) {
+          if (!controller?.signal.aborted) throw e;
+        } finally {
+          controller = null;
+        }
+        return full;
+      },
+      cancel() { controller?.abort(); },
+      destroy() {
+        controller?.abort();
+        session.destroy();
+      },
+    };
+  } finally {
+    pendingCreationCancel = null;
+  }
 }
 
 // ── WebLLM ────────────────────────────────────────────────────────────────────
@@ -184,16 +226,36 @@ async function tryWebLLM(
     if (!webllmEngine) {
       const rec = MODELS.find(m => m.id === modelId);
       onProgress?.(`Loading ${rec?.label ?? modelId}…`);
-      webllmEngine = await CreateWebWorkerMLCEngine(
-        new Worker(workerURL, { type: "module" }),
-        modelId,
-        {
-          initProgressCallback: (p) => {
-            const pct = Math.round((p.progress ?? 0) * 100);
-            onProgress?.(`Loading model: ${pct}% — ${p.text ?? ""}`);
+      const worker = new Worker(workerURL, { type: "module" });
+      let rejectCancel: (() => void) | null = null;
+      const cancelPromise = new Promise<never>((_, reject) => {
+        rejectCancel = () => reject(new LLMCanceledError());
+      });
+      cancelPromise.catch(() => {});
+      pendingCreationCancel = () => {
+        worker.terminate();
+        webllmEngine = null;
+        loadedModelId = null;
+        rejectCancel!();
+      };
+      let engine: MLCEngineInterface;
+      try {
+        const createPromise = CreateWebWorkerMLCEngine(
+          worker,
+          modelId,
+          {
+            initProgressCallback: (p) => {
+              const pct = Math.round((p.progress ?? 0) * 100);
+              onProgress?.(`Loading model: ${pct}% — ${p.text ?? ""}`);
+            },
           },
-        },
-      );
+        );
+        createPromise.catch(() => {});
+        engine = await Promise.race([createPromise, cancelPromise]);
+      } finally {
+        pendingCreationCancel = null;
+      }
+      webllmEngine = engine;
       loadedModelId = modelId;
     }
 
@@ -248,6 +310,7 @@ async function tryWebLLM(
       destroy() { /* keep engine alive across chats */ },
     };
   } catch (e) {
+    if (e instanceof LLMCanceledError) throw e;
     console.warn("WebLLM unavailable:", e);
     return null;
   }

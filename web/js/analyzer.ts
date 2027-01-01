@@ -2,6 +2,7 @@
 import {
   createSession, deleteCachedModels,
   getCachedModels, MODELS, DEFAULT_MODEL,
+  cancelPendingCreation, LLMCanceledError,
   type LLMSession,
 } from "./llm";
 
@@ -146,6 +147,10 @@ function buildUI(cfg: UIConfig): HTMLElement {
       await refreshDeleteBtn();
       return llmSession;
     } catch (e) {
+      if (e instanceof LLMCanceledError) {
+        statusBubble.closest("div")?.remove();
+        return null;
+      }
       statusBubble.textContent = (e as Error).message;
       return null;
     }
@@ -162,67 +167,68 @@ function buildUI(cfg: UIConfig): HTMLElement {
     if (!q) return;
     chatInput.value = "";
     chatBtn.disabled = true;
+    stopBtn.disabled = false;
     appendChat(chatLog, "you", q);
 
-    let bundle: { systemPrompt: string; userPrompt: string; contextMetric?: string };
     try {
-      const res = await fetch(
-        `/api/projects/${encodeURIComponent(cfg.projectID)}/analysis/chat-context`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: q,
-            ...(lastContextMetric ? { previousTopic: lastContextMetric } : {}),
-          }),
-        },
-      );
-      if (!res.ok) {
-        const raw = await res.text().catch(() => res.statusText);
-        appendChat(chatLog, "ai", formatMetricLLMHttpError(res.status, raw));
-        chatBtn.disabled = false;
-        return;
-      }
-      bundle = await res.json() as { systemPrompt: string; userPrompt: string; contextMetric?: string };
-      lastContextMetric = bundle.contextMetric ?? null;
-    } catch (e) {
-      appendChat(chatLog, "ai", `**Error:** ${(e as Error).message}`);
-      chatBtn.disabled = false;
-      return;
-    }
-
-    const modelId = modelSelect.value;
-    const sessionKey = `${modelId}\n${bundle.systemPrompt}`;
-    let sessionCreated = false;
-    if (!llmSession || llmSessionKey !== sessionKey) {
-      destroyLlmSession();
-      const statusBubble = appendChat(chatLog, "ai", "");
-      setSpinner(statusBubble, "Checking for browser AI…");
+      let bundle: { systemPrompt: string; userPrompt: string; contextMetric?: string };
       try {
-        llmSession = await createSession(
-          bundle.systemPrompt,
-          modelId,
-          cfg.llmWorkerURL,
-          (msg) => { statusBubble.textContent = msg; },
-          (info) => { statusBubble.textContent = `Downloading ${info.label} (~${info.sizeMB} MB)…`; },
+        const res = await fetch(
+          `/api/projects/${encodeURIComponent(cfg.projectID)}/analysis/chat-context`,
+          {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: q,
+              ...(lastContextMetric ? { previousTopic: lastContextMetric } : {}),
+            }),
+          },
         );
-        llmSessionKey = sessionKey;
-        sessionCreated = true;
-        statusBubble.closest("div")?.remove();
-        await refreshDeleteBtn();
+        if (!res.ok) {
+          const raw = await res.text().catch(() => res.statusText);
+          appendChat(chatLog, "ai", formatMetricLLMHttpError(res.status, raw));
+          return;
+        }
+        bundle = await res.json() as { systemPrompt: string; userPrompt: string; contextMetric?: string };
+        lastContextMetric = bundle.contextMetric ?? null;
       } catch (e) {
-        statusBubble.textContent = (e as Error).message;
-        chatBtn.disabled = false;
+        appendChat(chatLog, "ai", `**Error:** ${(e as Error).message}`);
         return;
       }
-    }
 
-    const bubble = appendChat(chatLog, "ai", "");
-    setSpinner(bubble, "Thinking…");
-    const modelInput = sessionCreated ? bundle.userPrompt : q;
-    stopBtn.disabled = false;
-    try {
+      const modelId = modelSelect.value;
+      const sessionKey = `${modelId}\n${bundle.systemPrompt}`;
+      let sessionCreated = false;
+      if (!llmSession || llmSessionKey !== sessionKey) {
+        destroyLlmSession();
+        const statusBubble = appendChat(chatLog, "ai", "");
+        setSpinner(statusBubble, "Checking for browser AI…");
+        try {
+          llmSession = await createSession(
+            bundle.systemPrompt,
+            modelId,
+            cfg.llmWorkerURL,
+            (msg) => { statusBubble.textContent = msg; },
+            (info) => { statusBubble.textContent = `Downloading ${info.label} (~${info.sizeMB} MB)…`; },
+          );
+          llmSessionKey = sessionKey;
+          sessionCreated = true;
+          statusBubble.closest("div")?.remove();
+          await refreshDeleteBtn();
+        } catch (e) {
+          if (e instanceof LLMCanceledError) {
+            statusBubble.closest("div")?.remove();
+            return;
+          }
+          statusBubble.textContent = (e as Error).message;
+          return;
+        }
+      }
+
+      const bubble = appendChat(chatLog, "ai", "");
+      setSpinner(bubble, "Thinking…");
+      const modelInput = sessionCreated ? bundle.userPrompt : q;
       await llmSession!.prompt(modelInput, (fullText) => { updateBubble(bubble, fullText); });
     } finally {
       stopBtn.disabled = true;
@@ -230,7 +236,19 @@ function buildUI(cfg: UIConfig): HTMLElement {
     }
   };
 
-  stopBtn.addEventListener("click", () => { llmSession?.cancel(); });
+  stopBtn.addEventListener("click", () => {
+    if (llmSession) {
+      llmSession.cancel();
+    } else {
+      cancelPendingCreation();
+    }
+  });
+  const metricAIAdapter: MetricAIAdapter = {
+    chatLog,
+    getOrCreateLlmSession,
+    destroyLlmSession,
+    setStopEnabled: (enabled: boolean) => { stopBtn.disabled = !enabled; },
+  };
   chatBtn.addEventListener("click", sendChat);
   chatInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendChat(); }
@@ -250,11 +268,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
       if (!tile || !document.body.contains(tile)) return;
       scrollToAssistantPanel();
       if (mount?.dataset.metricAiEnabled !== "true") return;
-      void runMetricAIReview(tile.dataset.metricKey ?? "", cfg.projectID, {
-        chatLog,
-        getOrCreateLlmSession,
-        destroyLlmSession,
-      });
+      void runMetricAIReview(tile.dataset.metricKey ?? "", cfg.projectID, metricAIAdapter);
     });
   }
 
@@ -266,11 +280,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
     mount?.dataset.metricAiEnabled === "true"
   ) {
     scrollToAssistantPanel();
-    void runMetricAIReview(aiParam, cfg.projectID, {
-      chatLog,
-      getOrCreateLlmSession,
-      destroyLlmSession,
-    });
+    void runMetricAIReview(aiParam, cfg.projectID, metricAIAdapter);
   }
 
   return root;
@@ -280,6 +290,7 @@ type MetricAIAdapter = {
   chatLog: HTMLElement;
   getOrCreateLlmSession: (systemPrompt: string) => Promise<LLMSession | null>;
   destroyLlmSession: () => void;
+  setStopEnabled: (enabled: boolean) => void;
 };
 
 async function runMetricAIReview(
@@ -291,54 +302,61 @@ async function runMetricAIReview(
 
   const label = METRIC_LABELS[metricKey] ?? metricKey;
   appendChat(a.chatLog, "you", `AI review: ${label}`);
+  a.setStopEnabled(true);
 
-  const url = `/api/projects/${encodeURIComponent(projectID)}/analysis/metrics/${encodeURIComponent(metricKey)}/llm-context`;
-  let res: Response;
   try {
-    res = await fetch(url, { credentials: "same-origin" });
-  } catch (e) {
-    appendChat(a.chatLog, "ai", `**Error:** ${(e as Error).message}`);
-    return;
-  }
-  if (!res.ok) {
-    const raw = await res.text().catch(() => res.statusText);
-    appendChat(a.chatLog, "ai", formatMetricLLMHttpError(res.status, raw));
-    return;
-  }
-  const ctx = await res.json() as {
-    repoName: string;
-    systemPrompt: string;
-    userPrompt: string;
-  };
+    const url = `/api/projects/${encodeURIComponent(projectID)}/analysis/metrics/${encodeURIComponent(metricKey)}/llm-context`;
+    let res: Response;
+    try {
+      res = await fetch(url, { credentials: "same-origin" });
+    } catch (e) {
+      appendChat(a.chatLog, "ai", `**Error:** ${(e as Error).message}`);
+      return;
+    }
+    if (!res.ok) {
+      const raw = await res.text().catch(() => res.statusText);
+      appendChat(a.chatLog, "ai", formatMetricLLMHttpError(res.status, raw));
+      return;
+    }
+    const ctx = await res.json() as {
+      repoName: string;
+      systemPrompt: string;
+      userPrompt: string;
+    };
 
-  const userPrompt = typeof ctx.userPrompt === "string" ? ctx.userPrompt.trim() : "";
-  if (!userPrompt) {
-    appendChat(a.chatLog, "ai", "**Error:** Empty analysis context from the server.");
-    return;
-  }
+    const userPrompt = typeof ctx.userPrompt === "string" ? ctx.userPrompt.trim() : "";
+    if (!userPrompt) {
+      appendChat(a.chatLog, "ai", "**Error:** Empty analysis context from the server.");
+      return;
+    }
 
-  const session = await a.getOrCreateLlmSession(ctx.systemPrompt);
-  if (!session) return;
+    const session = await a.getOrCreateLlmSession(ctx.systemPrompt);
+    if (!session) return;
 
-  const bubble = appendChat(a.chatLog, "ai", "");
-  setSpinner(bubble, "Analyzing metric…");
-  let raw = "";
-  try {
-    raw = await session.prompt(userPrompt, (full) => { updateBubble(bubble, full); });
-  } catch (e) {
-    bubble.textContent = `Error: ${(e as Error).message}`;
+    const bubble = appendChat(a.chatLog, "ai", "");
+    setSpinner(bubble, "Analyzing metric…");
+    let raw = "";
+    try {
+      raw = await session.prompt(userPrompt, (full) => { updateBubble(bubble, full); });
+    } catch (e) {
+      if (!(e instanceof LLMCanceledError)) {
+        bubble.textContent = `Error: ${(e as Error).message}`;
+      }
+      a.destroyLlmSession();
+      return;
+    }
+
+    updateBubble(
+      bubble,
+      raw.trim()
+        ? `**${label}**\n\n${raw.trim()}`
+        : "(empty response)",
+    );
+
     a.destroyLlmSession();
-    return;
+  } finally {
+    a.setStopEnabled(false);
   }
-
-  updateBubble(
-    bubble,
-    raw.trim()
-      ? `**${label}**\n\n${raw.trim()}`
-      : "(empty response)",
-  );
-
-  a.destroyLlmSession();
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
