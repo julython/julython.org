@@ -18,6 +18,12 @@ export const MODELS: ModelRecord[] = [
     sizeMB: 879,
     description: "Good balance of speed and quality",
   },
+  {
+    id: "LFM2.5-1.2B-Instruct-q4f16_1-MLC",
+    label: "LFM2.5 1.2B (~1001MB)",
+    sizeMB: 1001,
+    description: "Newer model family, optimized for on-device use",
+  },
 ];
 
 export const DEFAULT_MODEL = MODELS[0].id; // Llama 1B

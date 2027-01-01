@@ -20,7 +20,7 @@
 
 ## 4. Model registry
 
-- [ ] 4.1 Add `LFM2.5-1.2B-Instruct-q4f16_1-MLC` (~1001 MB, verified in the v0.2.89 catalog) to `MODELS` in `web/js/llm.ts`, keeping Llama 3.2 1B as the default; verify the id loads in Chrome via the assistant panel
+- [x] 4.1 Add `LFM2.5-1.2B-Instruct-q4f16_1-MLC` (~1001 MB, verified in the v0.2.89 catalog) to `MODELS` in `web/js/llm.ts`, keeping Llama 3.2 1B as the default; verify the id loads in Chrome via the assistant panel
 - [ ] 4.2 Verify the model chooser lists all registry entries, persists selection through `july-llm-model` localStorage, and that switching models destroys the session and shows the download notice for uncached models
 
 ## 5. Stop control
