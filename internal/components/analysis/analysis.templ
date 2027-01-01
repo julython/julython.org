@@ -28,7 +28,13 @@ templ MetricTile(tile AnalysisTile, projectSlug string) {
 	if projectSlug != "" {
 		<a
 			href={ "/projects/" + projectSlug + "?ai=" + tile.MetricKey }
-			class={ tileClasses(tile, true) }
+			class={
+				"metric-ai-tile w-full max-w-full rounded-lg px-2.5 py-3 lg:px-1.5 lg:py-1.5 border transition-colors min-w-0 overflow-hidden text-left cursor-pointer block",
+				"hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-july-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+				templ.KV("border-green-500/45 bg-green-500/[0.07]", tile.Level >= 3),
+				templ.KV("border-blue-500/40 bg-blue-500/[0.06]", tile.Level >= 1 && tile.Level < 3),
+				templ.KV("border-white/10 bg-white/[0.02]", tile.Level < 1),
+			}
 			aria-label={ fmt.Sprintf("%s — %s", tile.I18nKey, i18n.T(ctx, "projects.OpenAssistantPanel")) }
 		>
 			@tileBody(tile)
@@ -36,7 +42,13 @@ templ MetricTile(tile AnalysisTile, projectSlug string) {
 	} else {
 		<button
 			type="button"
-			class={ tileClasses(tile, false) }
+			class={
+				"metric-ai-tile w-full max-w-full rounded-lg px-2.5 py-3 lg:px-1.5 lg:py-1.5 border transition-colors min-w-0 overflow-hidden text-left cursor-pointer",
+				"hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-july-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+				templ.KV("border-green-500/45 bg-green-500/[0.07]", tile.Level >= 3),
+				templ.KV("border-blue-500/40 bg-blue-500/[0.06]", tile.Level >= 1 && tile.Level < 3),
+				templ.KV("border-white/10 bg-white/[0.02]", tile.Level < 1),
+			}
 			data-metric-key={ tile.MetricKey }
 			aria-label={ fmt.Sprintf("%s — %s", tile.I18nKey, i18n.T(ctx, "projects.OpenAssistantPanel")) }
 		>
@@ -74,19 +86,7 @@ templ Grid(tiles []AnalysisTile, projectSlug string) {
 	</div>
 }
 
-func tileClasses(tile AnalysisTile, isLink bool) []any {
-	classes := []any{
-		"metric-ai-tile w-full max-w-full rounded-lg px-2.5 py-3 lg:px-1.5 lg:py-1.5 border transition-colors min-w-0 overflow-hidden text-left cursor-pointer",
-		"hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-july-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-		templ.KV("border-green-500/45 bg-green-500/[0.07]", tile.Level >= 3),
-		templ.KV("border-blue-500/40 bg-blue-500/[0.06]", tile.Level >= 1 && tile.Level < 3),
-		templ.KV("border-white/10 bg-white/[0.02]", tile.Level < 1),
-	}
-	if isLink {
-		classes = append(classes, "block")
-	}
-	return classes
-}
+
 
 // ScoringBar renders the scoring bar with earned/max pts.
 templ ScoringBar(earned, maxPts int) {
