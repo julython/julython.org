@@ -95,11 +95,17 @@ async function tryChromePromptAPI(systemPrompt: string): Promise<LLMSession | nu
   const api = getLanguageModelAPI();
   if (!api) return null;
 
-  const avail: string = await api.availability().catch(() => "unavailable");
+  const options = {
+    expectedInputs: [{ type: "text", languages: ["en"] }],
+    expectedOutputs: [{ type: "text", languages: ["en"] }],
+  };
+
+  const avail: string = await api.availability(options).catch(() => "unavailable");
   if (avail === "unavailable" || avail === "no") return null;
 
   let session = await api.create({
-    expectedOutputs: [{ type: "text", languages: ["en"] }],
+    ...options,
+    initialPrompts: [{ role: "system", content: systemPrompt }],
   }).catch((e: unknown) => {
     console.warn("[chrome-ai] create failed:", e);
     return null;
@@ -108,10 +114,7 @@ async function tryChromePromptAPI(systemPrompt: string): Promise<LLMSession | nu
 
   return {
     async prompt(text, onChunk) {
-      const combined = `<instructions>\n${systemPrompt}\n</instructions>\n\n${text}`;
-      console.debug("[chrome-ai] combined prompt length:", combined.length);
-
-      const stream = session.promptStreaming(combined);
+      const stream = session.promptStreaming(text);
       let full = "";
       for await (const chunk of stream) {
         const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");

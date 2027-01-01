@@ -8,7 +8,7 @@
 
 ## 2. Chrome Prompt API fix
 
-- [ ] 2.1 Rework `tryChromePromptAPI` in `web/js/llm.ts` to pass the system prompt via `initialPrompts: [{ role: "system", content }]` at `create()` time and pass matching options to `availability()`; verify by code review that no prompt concatenation remains and the user turn contains only the user prompt
+- [x] 2.1 Rework `tryChromePromptAPI` in `web/js/llm.ts` to pass the system prompt via `initialPrompts: [{ role: "system", content }]` at `create()` time and pass matching options to `availability()`; verify by code review that no prompt concatenation remains and the user turn contains only the user prompt
 - [ ] 2.2 Wire Chrome `downloadprogress` (via the `monitor` callback) into the existing `onProgress` bubble; verify in Chrome (with the API enabled) that a first-use download shows progress in the assistant panel
 
 ## 3. Multi-turn sessions
