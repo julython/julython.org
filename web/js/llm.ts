@@ -177,22 +177,36 @@ async function tryWebLLM(
     }
 
     const sysPrompt = systemPrompt;
+    const maxHistoryMessages = 12;
+    const history: { role: "user" | "assistant"; content: string }[] = [];
+    const trim = () => {
+      while (history.length > maxHistoryMessages) history.shift();
+    };
     return {
       async prompt(text, onChunk) {
+        history.push({ role: "user", content: text });
+        trim();
         let full = "";
-        const stream = await webllmEngine!.chat.completions.create({
-          messages: [
-            { role: "system", content: sysPrompt },
-            { role: "user", content: text },
-          ],
-          stream: true,
-          temperature: 0.7,
-          max_tokens: 512,
-        });
-        for await (const chunk of stream) {
-          const token = chunk.choices[0]?.delta?.content ?? "";
-          if (token) { full += token; onChunk(full); }
+        try {
+          const stream = await webllmEngine!.chat.completions.create({
+            messages: [
+              { role: "system", content: sysPrompt },
+              ...history,
+            ],
+            stream: true,
+            temperature: 0.7,
+            max_tokens: 512,
+          });
+          for await (const chunk of stream) {
+            const token = chunk.choices[0]?.delta?.content ?? "";
+            if (token) { full += token; onChunk(full); }
+          }
+        } catch (e) {
+          history.pop();
+          throw e;
         }
+        history.push({ role: "assistant", content: full });
+        trim();
         return full;
       },
       destroy() { /* keep engine alive across chats */ },
