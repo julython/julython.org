@@ -96,6 +96,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
   root.append(chatLog, chatRow);
 
   let llmSession: LLMSession | null = null;
+  let llmSessionKey: string | null = null;
 
   function appendBrowserAiIntro() {
     appendChat(
@@ -124,8 +125,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
   void refreshDeleteBtn();
   modelSelect.addEventListener("change", () => {
     localStorage.setItem(LLM_MODEL_STORAGE_KEY, modelSelect.value);
-    llmSession?.destroy();
-    llmSession = null;
+    destroyLlmSession();
     void refreshDeleteBtn();
   });
 
@@ -141,10 +141,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
   });
 
   async function getOrCreateLlmSession(systemPrompt: string): Promise<LLMSession | null> {
-    if (llmSession) {
-      llmSession.destroy();
-      llmSession = null;
-    }
+    destroyLlmSession();
     const modelId = modelSelect.value;
     const statusBubble = appendChat(chatLog, "ai", "");
     setSpinner(statusBubble, "Checking for browser AI…");
@@ -155,6 +152,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
         cfg.llmWorkerURL,
         (msg) => { statusBubble.textContent = msg; },
       );
+      llmSessionKey = null;
       statusBubble.closest("div")?.remove();
       await refreshDeleteBtn();
       return llmSession;
@@ -167,6 +165,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
   function destroyLlmSession() {
     llmSession?.destroy();
     llmSession = null;
+    llmSessionKey = null;
   }
 
   const sendChat = async () => {
@@ -200,24 +199,27 @@ function buildUI(cfg: UIConfig): HTMLElement {
       return;
     }
 
-    destroyLlmSession();
-
     const modelId = modelSelect.value;
-    const statusBubble = appendChat(chatLog, "ai", "");
-    setSpinner(statusBubble, "Checking for browser AI…");
-    try {
-      llmSession = await createSession(
-        bundle.systemPrompt,
-        modelId,
-        cfg.llmWorkerURL,
-        (msg) => { statusBubble.textContent = msg; },
-      );
-      statusBubble.closest("div")?.remove();
-      await refreshDeleteBtn();
-    } catch (e) {
-      statusBubble.textContent = (e as Error).message;
-      chatBtn.disabled = false;
-      return;
+    const sessionKey = `${modelId}\n${bundle.systemPrompt}`;
+    if (!llmSession || llmSessionKey !== sessionKey) {
+      destroyLlmSession();
+      const statusBubble = appendChat(chatLog, "ai", "");
+      setSpinner(statusBubble, "Checking for browser AI…");
+      try {
+        llmSession = await createSession(
+          bundle.systemPrompt,
+          modelId,
+          cfg.llmWorkerURL,
+          (msg) => { statusBubble.textContent = msg; },
+        );
+        llmSessionKey = sessionKey;
+        statusBubble.closest("div")?.remove();
+        await refreshDeleteBtn();
+      } catch (e) {
+        statusBubble.textContent = (e as Error).message;
+        chatBtn.disabled = false;
+        return;
+      }
     }
 
     const bubble = appendChat(chatLog, "ai", "");
