@@ -33,6 +33,8 @@ export const DEFAULT_MODEL = MODELS[0].id; // Llama 1B
 export interface LLMSession {
   /** onChunk receives the full accumulated text so far. */
   prompt(text: string, onChunk: (fullText: string) => void): Promise<string>;
+  /** Stops an in-progress generation; the prompt resolves with partial text. */
+  cancel(): void;
   destroy(): void;
 }
 
@@ -129,22 +131,35 @@ async function tryChromePromptAPI(
   });
   if (!session) return null;
 
+  let controller: AbortController | null = null;
+
   return {
     async prompt(text, onChunk) {
-      const stream = session.promptStreaming(text);
+      controller = new AbortController();
+      const stream = session.promptStreaming(text, { signal: controller.signal });
       let full = "";
-      for await (const chunk of stream) {
-        const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");
-        if (piece.length >= full.length) {
-          full = piece;
-        } else {
-          full += piece;
+      try {
+        for await (const chunk of stream) {
+          const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");
+          if (piece.length >= full.length) {
+            full = piece;
+          } else {
+            full += piece;
+          }
+          onChunk(full);
         }
-        onChunk(full);
+      } catch (e) {
+        if (!controller?.signal.aborted) throw e;
+      } finally {
+        controller = null;
       }
       return full;
     },
-    destroy() { session.destroy(); },
+    cancel() { controller?.abort(); },
+    destroy() {
+      controller?.abort();
+      session.destroy();
+    },
   };
 }
 
@@ -188,11 +203,14 @@ async function tryWebLLM(
     const trim = () => {
       while (history.length > maxHistoryMessages) history.shift();
     };
+    let cancelled = false;
     return {
       async prompt(text, onChunk) {
+        cancelled = false;
         history.push({ role: "user", content: text });
         trim();
         let full = "";
+        let aborted = false;
         try {
           const stream = await webllmEngine!.chat.completions.create({
             messages: [
@@ -204,16 +222,28 @@ async function tryWebLLM(
             max_tokens: 512,
           });
           for await (const chunk of stream) {
+            if (cancelled) { aborted = true; break; }
             const token = chunk.choices[0]?.delta?.content ?? "";
             if (token) { full += token; onChunk(full); }
           }
         } catch (e) {
+          if (!cancelled) {
+            history.pop();
+            throw e;
+          }
+          aborted = true;
+        }
+        if (aborted) {
           history.pop();
-          throw e;
+          return full;
         }
         history.push({ role: "assistant", content: full });
         trim();
         return full;
+      },
+      cancel() {
+        cancelled = true;
+        webllmEngine?.interruptGenerate();
       },
       destroy() { /* keep engine alive across chats */ },
     };

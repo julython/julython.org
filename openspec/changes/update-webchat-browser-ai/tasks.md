@@ -25,7 +25,7 @@
 
 ## 5. Stop control
 
-- [ ] 5.1 Add `cancel()` to the `LLMSession` interface in `web/js/llm.ts`: Chrome wrapper holds an `AbortController` per prompt and passes its `signal` to `promptStreaming()`; WebLLM wrapper calls `engine.interruptGenerate()` and stops consuming the stream; verify both paths compile via `make tailwind`
+- [x] 5.1 Add `cancel()` to the `LLMSession` interface in `web/js/llm.ts`: Chrome wrapper holds an `AbortController` per prompt and passes its `signal` to `promptStreaming()`; WebLLM wrapper calls `engine.interruptGenerate()` and stops consuming the stream; verify both paths compile via `make tailwind`
 - [ ] 5.2 Add a stop button in `web/js/analyzer.ts` enabled only while a response streams; on cancel, keep the partial text in the bubble and re-enable the input; verify in Chrome that stopping mid-answer leaves the partial text visible and the next question works without a model reload
 
 ## 6. Topic carry-over
