@@ -16,7 +16,8 @@ import (
 )
 
 type chatContextRequest struct {
-	Message string `json:"message"`
+	Message       string `json:"message"`
+	PreviousTopic string `json:"previousTopic"`
 }
 
 type chatContextResponse struct {
@@ -76,22 +77,29 @@ func (h *projectHandler) PostProjectChatContext(w http.ResponseWriter, r *http.R
 	}
 
 	matchedMetric, keywordOK := metrics.MatchMetricFromMessage(msg)
+	topic := "readme"
+	carriedOver := false
+	if keywordOK {
+		topic = matchedMetric
+	} else if prev := strings.TrimSpace(reqBody.PreviousTopic); prev != "" && isKnownMetricType(prev) {
+		topic = prev
+		carriedOver = true
+	}
 	info := metrics.ChatContextInfo{
-		TopicMetric:      "readme",
-		UsedDefaultTopic: !keywordOK,
+		TopicMetric:      topic,
+		UsedDefaultTopic: !keywordOK && !carriedOver,
 	}
 	if keywordOK {
 		info.KeywordMatched = true
 		info.MatchedKeyword = matchedMetric
-		info.TopicMetric = matchedMetric
 	}
 
 	var data map[string]any
 
-	if keywordOK {
+	if keywordOK || carriedOver {
 		row, err1 := h.queries.GetAnalysisMetric(ctx, db.GetAnalysisMetricParams{
 			ProjectID:  projectUUID,
-			MetricType: matchedMetric,
+			MetricType: info.TopicMetric,
 		})
 		if err1 == nil && row.Data != nil {
 			data = row.Data

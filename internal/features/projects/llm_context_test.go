@@ -26,6 +26,14 @@ func postChatContext(t *testing.T, env *testutil.TestEnv, projectID, message str
 	})
 }
 
+func postChatContextWithPreviousTopic(t *testing.T, env *testutil.TestEnv, projectID, message, previousTopic string) *http.Response {
+	t.Helper()
+	return testutil.PostJSON(t, env, chatContextPath(projectID), map[string]any{
+		"message":       message,
+		"previousTopic": previousTopic,
+	})
+}
+
 func TestPostProjectChatContext(t *testing.T) {
 	t.Run("unauthenticated request succeeds", func(t *testing.T) {
 		env := testutil.SetupTestEnv(t)
@@ -187,6 +195,85 @@ func TestPostProjectChatContext(t *testing.T) {
 		assert.Equal(t, "ci", body["matchedMetric"])
 		assert.Equal(t, "readme", body["contextMetric"])
 		//assert.Equal(t, true, body["usedDefaultReadme"])
+	})
+}
+
+func TestPostProjectChatContext_TopicCarryOver(t *testing.T) {
+	t.Run("previousTopic is used when message matches no keyword", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		project := testutil.CreateProject(t, env, "carry-repo", "https://github.com/carry/repo")
+
+		ctx := context.Background()
+		require.NoError(t, env.Queries.UpsertAnalysisMetric(ctx, db.UpsertAnalysisMetricParams{
+			ID:         db.NewID(),
+			ProjectID:  project.ID,
+			MetricType: "ci",
+			Level:      1,
+			Score:      7,
+			Data:       db.JSONMap{"has_ci": true},
+			Sha:        "abc123",
+			UpdatedBy:  db.SystemUserID,
+		}))
+
+		resp := postChatContextWithPreviousTopic(t, env, project.ID.String(), "how do I run that?", "ci")
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var body map[string]any
+		require.NoError(t, json.NewDecoder(resp.Body).Decode(&body))
+		assert.Equal(t, "ci", body["contextMetric"])
+		assert.Equal(t, false, body["usedDefaultReadme"])
+		assert.Nil(t, body["matchedMetric"])
+	})
+
+	t.Run("keyword match wins over previousTopic", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		project := testutil.CreateProject(t, env, "carry-kw-repo", "https://github.com/carry-kw/repo")
+
+		ctx := context.Background()
+		require.NoError(t, env.Queries.UpsertAnalysisMetric(ctx, db.UpsertAnalysisMetricParams{
+			ID:         db.NewID(),
+			ProjectID:  project.ID,
+			MetricType: "ci",
+			Level:      1,
+			Score:      7,
+			Data:       db.JSONMap{"has_ci": true},
+			Sha:        "abc123",
+			UpdatedBy:  db.SystemUserID,
+		}))
+
+		resp := postChatContextWithPreviousTopic(t, env, project.ID.String(), "Can you analyze my CI status?", "tests")
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var body map[string]any
+		require.NoError(t, json.NewDecoder(resp.Body).Decode(&body))
+		assert.Equal(t, "ci", body["matchedMetric"])
+		assert.Equal(t, "ci", body["contextMetric"])
+	})
+
+	t.Run("unknown previousTopic is rejected", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		project := testutil.CreateProject(t, env, "carry-unknown-repo", "https://github.com/carry-unknown/repo")
+
+		resp := postChatContextWithPreviousTopic(t, env, project.ID.String(), "how do I run that?", "notarealmetric")
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var body map[string]any
+		require.NoError(t, json.NewDecoder(resp.Body).Decode(&body))
+		assert.Equal(t, "readme", body["contextMetric"])
+		assert.Equal(t, true, body["usedDefaultReadme"])
+	})
+
+	t.Run("first question without keywords defaults to readme", func(t *testing.T) {
+		env := testutil.SetupTestEnv(t)
+		project := testutil.CreateProject(t, env, "carry-first-repo", "https://github.com/carry-first/repo")
+
+		resp := postChatContext(t, env, project.ID.String(), "how do I run that?")
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var body map[string]any
+		require.NoError(t, json.NewDecoder(resp.Body).Decode(&body))
+		assert.Equal(t, "readme", body["contextMetric"])
+		assert.Equal(t, true, body["usedDefaultReadme"])
 	})
 }
 

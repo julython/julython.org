@@ -30,7 +30,7 @@
 
 ## 6. Topic carry-over
 
-- [ ] 6.1 Accept an optional `previousTopic` field in `chatContextRequest` (`internal/features/projects/chat_context.go`); when `MatchMetricFromMessage` finds no keyword and `previousTopic` passes `isKnownMetricType`, use it as `TopicMetric` instead of the README default; add Go tests covering carry-over, keyword-wins, unknown-topic rejection, and first-question default; verify with `make test tests=./internal/features/projects/ ./internal/metrics/`
+- [x] 6.1 Accept an optional `previousTopic` field in `chatContextRequest` (`internal/features/projects/chat_context.go`); when `MatchMetricFromMessage` finds no keyword and `previousTopic` passes `isKnownMetricType`, use it as `TopicMetric` instead of the README default; add Go tests covering carry-over, keyword-wins, unknown-topic rejection, and first-question default; verify with `make test tests=./internal/features/projects/ ./internal/metrics/`
 - [ ] 6.2 In `web/js/analyzer.ts`, store `contextMetric` from each chat-context response and send it as `previousTopic` on the next request; clear it on page load and model change; verify by asking a CI-keyword question followed by "how do I run that?" and confirming the response's `contextMetric` stays `ci`
 
 ## 7. Verification and docs
