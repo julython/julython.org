@@ -85,6 +85,9 @@ function buildUI(cfg: UIConfig): HTMLElement {
   let llmSession: LLMSession | null = null;
   let llmSessionKey: string | null = null;
   let lastContextMetric: string | null = null;
+  let inFlightAiOps = 0;
+
+  const syncStopBtn = () => { stopBtn.disabled = inFlightAiOps === 0; };
 
   function appendBrowserAiIntro() {
     appendChat(
@@ -165,9 +168,14 @@ function buildUI(cfg: UIConfig): HTMLElement {
   const sendChat = async () => {
     const q = chatInput.value.trim();
     if (!q) return;
+    if (inFlightAiOps > 0) {
+      appendChat(chatLog, "ai", "**Busy:** an AI operation is in progress — wait for it to finish, or press Stop to cancel it.");
+      return;
+    }
     chatInput.value = "";
     chatBtn.disabled = true;
-    stopBtn.disabled = false;
+    inFlightAiOps++;
+    syncStopBtn();
     appendChat(chatLog, "you", q);
 
     try {
@@ -231,7 +239,8 @@ function buildUI(cfg: UIConfig): HTMLElement {
       const modelInput = sessionCreated ? bundle.userPrompt : q;
       await llmSession!.prompt(modelInput, (fullText) => { updateBubble(bubble, fullText); });
     } finally {
-      stopBtn.disabled = true;
+      inFlightAiOps--;
+      syncStopBtn();
       chatBtn.disabled = false;
     }
   };
@@ -247,7 +256,16 @@ function buildUI(cfg: UIConfig): HTMLElement {
     chatLog,
     getOrCreateLlmSession,
     destroyLlmSession,
-    setStopEnabled: (enabled: boolean) => { stopBtn.disabled = !enabled; },
+    tryBeginAiOp: () => {
+      if (inFlightAiOps > 0) return false;
+      inFlightAiOps++;
+      syncStopBtn();
+      return true;
+    },
+    endAiOp: () => {
+      inFlightAiOps--;
+      syncStopBtn();
+    },
   };
   chatBtn.addEventListener("click", sendChat);
   chatInput.addEventListener("keydown", (e) => {
@@ -290,7 +308,8 @@ type MetricAIAdapter = {
   chatLog: HTMLElement;
   getOrCreateLlmSession: (systemPrompt: string) => Promise<LLMSession | null>;
   destroyLlmSession: () => void;
-  setStopEnabled: (enabled: boolean) => void;
+  tryBeginAiOp: () => boolean;
+  endAiOp: () => void;
 };
 
 async function runMetricAIReview(
@@ -299,10 +318,10 @@ async function runMetricAIReview(
   a: MetricAIAdapter,
 ) {
   if (!metricKey) return;
+  if (!a.tryBeginAiOp()) return;
 
   const label = METRIC_LABELS[metricKey] ?? metricKey;
   appendChat(a.chatLog, "you", `AI review: ${label}`);
-  a.setStopEnabled(true);
 
   try {
     const url = `/api/projects/${encodeURIComponent(projectID)}/analysis/metrics/${encodeURIComponent(metricKey)}/llm-context`;
@@ -355,7 +374,7 @@ async function runMetricAIReview(
 
     a.destroyLlmSession();
   } finally {
-    a.setStopEnabled(false);
+    a.endAiOp();
   }
 }
 
