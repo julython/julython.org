@@ -36,7 +36,7 @@
 ## 7. Player page assistant entry
 
 - [x] 7.1 Add an optional project slug to the shared tile component: when set, `Grid`/`MetricTile` render as links to `/projects/{slug}?ai={metricKey}` instead of buttons; the player page passes the slug only when metric AI is enabled (add `MetricAIEnabled` to `boardInfo`), the project page keeps buttons; verify with `make templ` and `make test tests=./internal/features/players/ ./internal/features/projects/`
-- [ ] 7.2 In `web/js/analyzer.ts`, read the `ai` query parameter at load, validate it against the known metric keys, and when metric AI is enabled scroll to the assistant panel and run the metric review via the existing path; verify the bundle builds via `make tailwind`
+- [x] 7.2 In `web/js/analyzer.ts`, read the `ai` query parameter at load, validate it against the known metric keys, and when metric AI is enabled scroll to the assistant panel and run the metric review via the existing path; verify the bundle builds via `make tailwind`
 
 ## 8. Verification and docs
 

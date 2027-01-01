@@ -278,6 +278,21 @@ function buildUI(cfg: UIConfig): HTMLElement {
     });
   }
 
+  const aiParam = new URLSearchParams(window.location.search).get("ai");
+  if (
+    cfg.projectID &&
+    aiParam &&
+    Object.keys(METRIC_LABELS).includes(aiParam) &&
+    mount?.dataset.metricAiEnabled === "true"
+  ) {
+    scrollToAssistantPanel();
+    void runMetricAIReview(aiParam, cfg.projectID, {
+      chatLog,
+      getOrCreateLlmSession,
+      destroyLlmSession,
+    });
+  }
+
   return root;
 }
 
