@@ -91,7 +91,10 @@ function getLanguageModelAPI(): any | null {
  * is not part of the Prompt API and is ignored, which produced empty-context replies.
  * @see https://github.com/webmachinelearning/prompt-api/blob/main/README.md#system-prompts
  */
-async function tryChromePromptAPI(systemPrompt: string): Promise<LLMSession | null> {
+async function tryChromePromptAPI(
+  systemPrompt: string,
+  onProgress?: (msg: string) => void,
+): Promise<LLMSession | null> {
   const api = getLanguageModelAPI();
   if (!api) return null;
 
@@ -106,6 +109,14 @@ async function tryChromePromptAPI(systemPrompt: string): Promise<LLMSession | nu
   let session = await api.create({
     ...options,
     initialPrompts: [{ role: "system", content: systemPrompt }],
+    monitor: (m: any) => {
+      m.addEventListener("downloadprogress", (e: any) => {
+        const total = Number(e?.total) || 0;
+        const loaded = Number(e?.loaded) || 0;
+        const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
+        onProgress?.(`Downloading built-in model: ${pct}%`);
+      });
+    },
   }).catch((e: unknown) => {
     console.warn("[chrome-ai] create failed:", e);
     return null;
@@ -204,7 +215,7 @@ export async function createSession(
 ): Promise<LLMSession> {
   onProgress?.("Checking for browser AI…");
 
-  const windowAI = await tryChromePromptAPI(systemPrompt);
+  const windowAI = await tryChromePromptAPI(systemPrompt, onProgress);
   if (windowAI) {
     onProgress?.("Using Chrome built-in AI (Gemini Nano)");
     return windowAI;
