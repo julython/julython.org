@@ -4,7 +4,7 @@
 
 - [x] 1.1 Bump `WEBLLM_VERSION` to 0.2.89 in the Makefile, run `make setup` to re-vendor, and verify `web/vendor/mlc-web-llm/lib/index.js` exists and the package version in `web/vendor/mlc-web-llm/package.json` reads 0.2.89
 - [x] 1.2 Verify the vendored package layout still matches `webLLMVendorIndex` in `cmd/assetgen/main.go`; if the entry point moved, update the constant and note it in the commit
-- [ ] 1.3 Run `make tailwind` (assetgen) and verify both `analyzer.*.js` and `llm-worker.*.js` bundles build without esbuild errors and `internal/shared/assets_gen.go` is regenerated
+- [x] 1.3 Run `make tailwind` (assetgen) and verify both `analyzer.*.js` and `llm-worker.*.js` bundles build without esbuild errors and `internal/shared/assets_gen.go` is regenerated
 
 ## 2. Chrome Prompt API fix
 
