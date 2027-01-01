@@ -35,7 +35,7 @@ endif
 TAILWIND_VERSION := 4.3.5
 HTMX_VERSION     := 2.0.8
 MERMAID_VERSION  := 11.4.1
-WEBLLM_VERSION   := 0.2.82
+WEBLLM_VERSION   := 0.2.89
 TAILWIND_BIN     := bin/tailwindcss
 TAILWIND_URL     := https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TAILWIND_VERSION)/tailwindcss-$(TAILWIND_PLATFORM)
 HTMX_URL         := https://unpkg.com/htmx.org@$(HTMX_VERSION)/dist/htmx.min.js
