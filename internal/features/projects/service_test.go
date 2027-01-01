@@ -11,6 +11,7 @@ import (
 	"july/internal/components/analysis"
 	"july/internal/db"
 	"july/internal/features/projects"
+	"july/internal/metrics"
 	"july/internal/testutil"
 )
 
@@ -20,7 +21,7 @@ func TestBuildAnalysisBoard(t *testing.T) {
 		env := testutil.SetupTestEnv(t)
 		project := testutil.CreateProject(t, env, "empty-project", "https://github.com/test/empty")
 
-		service := projects.NewProjectService(env.Queries)
+		service := projects.NewProjectService(env.Queries, metrics.NewScanner(env.Queries, env.Pool, ""))
 		board, err := service.BuildAnalysisBoard(ctx, project.ID)
 		require.NoError(t, err)
 		// BuildAnalysisBoard always returns 8 tiles (one per metric),
@@ -59,7 +60,7 @@ func TestBuildAnalysisBoard(t *testing.T) {
 			UpdatedBy:  user.ID,
 		}))
 
-		service := projects.NewProjectService(env.Queries)
+		service := projects.NewProjectService(env.Queries, metrics.NewScanner(env.Queries, env.Pool, ""))
 		board, err := service.BuildAnalysisBoard(ctx, project.ID)
 		require.NoError(t, err)
 
@@ -92,7 +93,7 @@ func TestGameActivitySummary(t *testing.T) {
 		env := testutil.SetupTestEnv(t)
 		project := testutil.CreateProject(t, env, "nogame-project", "https://github.com/test/nogame")
 
-		service := projects.NewProjectService(env.Queries)
+		service := projects.NewProjectService(env.Queries, metrics.NewScanner(env.Queries, env.Pool, ""))
 		result, err := service.GameActivitySummary(ctx, project.ID, uuid.Nil)
 		require.NoError(t, err)
 		assert.False(t, result.HasGame)
@@ -115,12 +116,36 @@ func TestGameActivitySummary(t *testing.T) {
 		})
 		require.NoError(t, err)
 
-		service := projects.NewProjectService(env.Queries)
+		service := projects.NewProjectService(env.Queries, metrics.NewScanner(env.Queries, env.Pool, ""))
 		result, err := service.GameActivitySummary(ctx, project.ID, game.ID)
 		require.NoError(t, err)
 		assert.True(t, result.HasGame)
 		assert.NotNil(t, result.Board)
 		assert.Equal(t, 5, result.Board.CommitCount)
 		assert.Equal(t, 3, result.Board.ContributorCount)
+	})
+}
+
+func TestBuildAnalysisBoard_MetricAIEnabled(t *testing.T) {
+	t.Run("github project with configured scanner enables metric AI", func(t *testing.T) {
+		ctx := context.Background()
+		env := testutil.SetupTestEnv(t)
+		project := testutil.CreateProject(t, env, "ai-enabled-project", "https://github.com/test/ai-enabled")
+
+		service := projects.NewProjectService(env.Queries, metrics.NewScanner(env.Queries, env.Pool, "test-token"))
+		board, err := service.BuildAnalysisBoard(ctx, project.ID)
+		require.NoError(t, err)
+		assert.True(t, board.MetricAIEnabled)
+	})
+
+	t.Run("unconfigured scanner disables metric AI", func(t *testing.T) {
+		ctx := context.Background()
+		env := testutil.SetupTestEnv(t)
+		project := testutil.CreateProject(t, env, "ai-disabled-project", "https://github.com/test/ai-disabled")
+
+		service := projects.NewProjectService(env.Queries, metrics.NewScanner(env.Queries, env.Pool, ""))
+		board, err := service.BuildAnalysisBoard(ctx, project.ID)
+		require.NoError(t, err)
+		assert.False(t, board.MetricAIEnabled)
 	})
 }

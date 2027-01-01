@@ -8,6 +8,8 @@ import (
 	"github.com/invopop/ctxi18n/i18n"
 
 	"july/internal/components/analysis"
+	"july/internal/components/avatar"
+	"july/internal/components/commit"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
 	"july/internal/components/text"
@@ -233,9 +235,9 @@ templ ProjectCommitList(data ProjectDetailData) {
 	if len(data.Commits) == 0 {
 		@layout.EmptyState("📭", i18n.T(ctx, "NoCommits"))
 	} else {
-		<div class="bg-surface-light rounded-xl border border-white/10 overflow-hidden divide-y divide-white/5">
+		<div>
 			for _, c := range data.Commits {
-				@CommitRow(c)
+				@CommitRow(c, data.Project.Name)
 			}
 		</div>
 		if data.HasMore {
@@ -253,14 +255,33 @@ templ ProjectCommitList(data ProjectDetailData) {
 	}
 }
 
-templ CommitRow(c CommitEntry) {
-	<div class={ "px-5 py-4 hover:bg-white/5 transition-colors", templ.KV("opacity-50", c.IsFlagged) }>
-		<div class="flex items-start justify-between gap-4">
-			<div class="min-w-0">
-				<p class="text-white text-sm font-medium truncate mb-1">{ c.ShortMessage() }</p>
-				<div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
-					<span>{ c.Author }</span>
-					<span>{ c.Timestamp.Format("Jan 2, 2006") }</span>
+templ CommitRow(c CommitEntry, projectName string) {
+	<div class={ "rounded-xl border border-white/10 bg-surface/50 mb-2 p-4 hover:bg-surface hover:border-white/20 transition-colors", templ.KV("opacity-50", c.IsFlagged) }>
+		<div class="float-right flex items-center gap-2">
+			if c.IsVerified {
+				<span class="text-xs px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 border border-green-500/20">
+					✓ { i18n.T(ctx, "Verified") }
+				</span>
+			}
+			@commit.HashLink(c.URL, c.Hash)
+		</div>
+		<div class="flex items-start gap-3 relative">
+			@avatar.AvatarFallback(c.Username, c.AvatarURL, avatar.AvatarLg, c.Author)
+			<div class="min-w-0 flex-1">
+				<p class="text-sm">
+					if c.Username != "" {
+						<a href={ templ.SafeURL(fmt.Sprintf("/player/%s", c.Username)) } class="font-medium text-white hover:text-july-400 transition-colors">
+							{ c.Author }
+						</a>
+					} else {
+						<span class="font-medium text-white">{ c.Author }</span>
+					}
+					<span class="text-gray-500">pushed to </span>
+					<span class="text-gray-300">{ projectName }</span>
+				</p>
+				<pre class="text-sm text-gray-500 truncate mt-2">{ c.Message }</pre>
+				<div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 mt-1">
+					<span class="text-gray-600">{ c.Timestamp.Format("Jan 2, 2006") }</span>
 					if len(c.Languages) > 0 {
 						<span class="text-gray-600">{ strings.Join(c.Languages, " · ") }</span>
 					}
@@ -268,22 +289,6 @@ templ CommitRow(c CommitEntry) {
 						<span class="text-red-400">⚑ { i18n.T(ctx, "Flagged") }</span>
 					}
 				</div>
-			</div>
-			<div class="shrink-0 flex items-center gap-2">
-				if c.IsVerified {
-					<span class="text-xs px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 border border-green-500/20">
-						✓ { i18n.T(ctx, "Verified") }
-					</span>
-				}
-				<a
-					href={ templ.SafeURL(c.URL) }
-					target="_blank"
-					rel="noopener noreferrer"
-					class="font-mono text-xs px-2 py-1 rounded bg-white/5 text-july-400 hover:bg-white/10 transition-colors"
-					title={ c.Hash }
-				>
-					{ c.ShortHash() }
-				</a>
 			</div>
 		</div>
 	</div>
@@ -318,6 +323,7 @@ templ projectChatPanel(data ProjectDetailData) {
 			data-llm-worker-url={ shared.AssetLLMWorker }
 			data-repo-name={ githubRepoPath(data.Project.Name) }
 			data-repo-description={ data.Project.Description }
+			data-stop-label={ i18n.T(ctx, "projects.Stop") }
 			if data.AnalysisBoard.MetricAIEnabled {
 				data-metric-ai-enabled="true"
 			}
@@ -392,7 +398,7 @@ templ projectAnalysisBoard(board ProjectAnalysisBoard) {
 				<p class="text-xs sm:text-sm text-gray-500 leading-snug">{ i18n.T(ctx, "projects.SelectTileForAI") }</p>
 			}
 			if len(board.Tiles) > 0 {
-				@analysis.Grid(board.Tiles)
+				@analysis.Grid(board.Tiles, "")
 			}
 			@analysis.ScoringBar(board.EarnedPts, board.MaxPts)
 			<div class="hidden md:block border-t border-white/10 pt-2.5">

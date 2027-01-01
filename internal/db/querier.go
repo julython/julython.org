@@ -76,7 +76,7 @@ type Querier interface {
 	GetCommitByHash(ctx context.Context, hash pgtype.Text) (Commit, error)
 	GetCommitByID(ctx context.Context, id uuid.UUID) (Commit, error)
 	GetCommitStats(ctx context.Context, gameID pgtype.UUID) (GetCommitStatsRow, error)
-	GetCommitsByProject(ctx context.Context, arg GetCommitsByProjectParams) ([]Commit, error)
+	GetCommitsByProject(ctx context.Context, arg GetCommitsByProjectParams) ([]GetCommitsByProjectRow, error)
 	GetCommitsByUserAndGame(ctx context.Context, arg GetCommitsByUserAndGameParams) ([]GetCommitsByUserAndGameRow, error)
 	GetDailyCommitCounts(ctx context.Context, gameID pgtype.UUID) ([]GetDailyCommitCountsRow, error)
 	GetGameByID(ctx context.Context, id uuid.UUID) (Game, error)

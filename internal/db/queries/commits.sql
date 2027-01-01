@@ -22,9 +22,11 @@ SELECT * FROM commits WHERE hash = @hash;
 SELECT * FROM commits WHERE id = @id;
 
 -- name: GetCommitsByProject :many
-SELECT * FROM commits
-WHERE project_id = @project_id
-ORDER BY id DESC
+SELECT c.*, u.username, u.avatar_url
+FROM commits c
+LEFT JOIN users u ON u.id = c.user_id
+WHERE c.project_id = @project_id
+ORDER BY c.id DESC
 LIMIT GREATEST(@limit_count, 1) OFFSET @offset_count;
 
 -- name: GetCommitsByUserAndGame :many
@@ -34,6 +36,7 @@ SELECT
     c.message,
     c.timestamp,
     c.author,
+    c.url,
     u.name,
     u.username,
     u.avatar_url,

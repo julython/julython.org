@@ -14,12 +14,13 @@ import (
 	"july/internal/components/layout"
 	"july/internal/db"
 	"july/internal/features/projects"
+	"july/internal/metrics"
 	"july/internal/services"
 	"july/internal/shared"
 )
 
-func Register(mux *http.ServeMux, q *db.Queries, gs *services.GameService) {
-	h := &handler{queries: q, gameService: gs, projectService: projects.NewProjectService(q)}
+func Register(mux *http.ServeMux, q *db.Queries, gs *services.GameService, l1 *metrics.Scanner) {
+	h := &handler{queries: q, gameService: gs, projectService: projects.NewProjectService(q, l1)}
 	mux.HandleFunc("GET /player/{username}", h.Player)
 	mux.HandleFunc("POST /player/{username}", h.Update)
 }
@@ -44,6 +45,7 @@ type boardInfo struct {
 	AnalysisMaxPts    int
 	LastAnalyzedAgo   string
 	AnalysisRunCount  int
+	MetricAIEnabled   bool
 
 	// Game activity (populated by projectService)
 	HasGame          bool
@@ -76,6 +78,7 @@ type RecentCommit struct {
 	Project     string
 	ProjectName string
 	TimeAgo     string
+	URL         string
 }
 
 // Player handles GET /player/{username}.
@@ -236,6 +239,7 @@ func (h *handler) renderPlayerData(w http.ResponseWriter, r *http.Request, gameI
 		if projData, projErr := h.projectService.BuildProjectBoardInfo(ctx, r.ProjectID, gameID); projErr == nil {
 			bd := &pd.Boards[len(pd.Boards)-1]
 			bd.AnalysisTiles = projData.AnalysisBoard.Tiles
+			bd.MetricAIEnabled = projData.AnalysisBoard.MetricAIEnabled
 			bd.AnalysisEarnedPts = projData.AnalysisBoard.EarnedPts
 			bd.AnalysisMaxPts = projData.AnalysisBoard.MaxPts
 			bd.LastAnalyzedAgo = projData.AnalysisBoard.LastAnalyzedAgo
@@ -262,6 +266,7 @@ func (h *handler) renderPlayerData(w http.ResponseWriter, r *http.Request, gameI
 			pd.RecentCommits = make([]RecentCommit, 0, len(commits))
 			for _, c := range commits {
 				pd.RecentCommits = append(pd.RecentCommits, RecentCommit{
+					Username:    c.Username.String,
 					Hash:        c.Hash.String,
 					Message:     c.Message,
 					Name:        c.Author.String,
@@ -270,6 +275,7 @@ func (h *handler) renderPlayerData(w http.ResponseWriter, r *http.Request, gameI
 					Project:     c.ProjectSlug,
 					ProjectName: c.ProjectName,
 					TimeAgo:     shared.TimeAgo(c.Timestamp),
+					URL:         c.Url,
 				})
 			}
 		}

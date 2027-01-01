@@ -286,5 +286,6 @@ pt:
         RescanL1Running: Analisando…
         SearchProjects: buscar projetos
         SelectTileForAI: Selecione um bloco para análise com IA
+        Stop: Parar
         ThisWeek: esta semana
         UniqueDirs: pastas distintas

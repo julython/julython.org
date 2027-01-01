@@ -278,5 +278,6 @@ en:
         RescanL1Running: Scanning…
         SearchProjects: search projects
         SelectTileForAI: Select a tile for AI analysis
+        Stop: Stop
         ThisWeek: this week
         UniqueDirs: unique dirs

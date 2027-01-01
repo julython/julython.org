@@ -1,0 +1,14 @@
+package commit
+
+// HashLink renders a commit hash as a pill link to the commit on its host.
+templ HashLink(url, hash string) {
+	<a
+		href={ templ.SafeURL(url) }
+		target="_blank"
+		rel="noopener noreferrer"
+		class="font-mono text-xs px-2 py-1 rounded bg-white/5 text-july-400 hover:bg-white/10 transition-colors"
+		title={ hash }
+	>
+		{ ShortHash(hash) }
+	</a>
+}

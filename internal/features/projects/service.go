@@ -11,23 +11,37 @@ import (
 
 	"july/internal/components/analysis"
 	"july/internal/db"
+	"july/internal/metrics"
 	"july/internal/shared"
 )
 
 // ProjectService holds dependencies for project-detail queries.
 type ProjectService struct {
 	Queries *db.Queries
+	Scanner *metrics.Scanner
 }
 
 // NewProjectService creates a new ProjectService.
-func NewProjectService(q *db.Queries) *ProjectService {
-	return &ProjectService{Queries: q}
+func NewProjectService(q *db.Queries, scanner *metrics.Scanner) *ProjectService {
+	return &ProjectService{Queries: q, Scanner: scanner}
+}
+
+// metricAIEnabled reports whether the browser AI review is enabled for a
+// project. It is the single source of truth for the gating rule used by the
+// project detail page and the player board page.
+func metricAIEnabled(project db.Project, scanner *metrics.Scanner) bool {
+	return project.Service == "github" && !project.IsPrivate && scanner.IsConfigured()
 }
 
 // BuildAnalysisBoard fetches analysis metrics for a project and builds the
 // tiles, scoring totals, and last-analyzed info used by the detail page and
 // the player board page.
 func (s *ProjectService) BuildAnalysisBoard(ctx context.Context, projectID uuid.UUID) (ProjectAnalysisBoard, error) {
+	project, err := s.Queries.GetProjectByID(ctx, projectID)
+	if err != nil {
+		return ProjectAnalysisBoard{}, err
+	}
+
 	analysisRows, err := s.Queries.GetAnalysisMetricsByProject(ctx, projectID)
 	if err != nil {
 		return ProjectAnalysisBoard{}, err
@@ -94,6 +108,7 @@ func (s *ProjectService) BuildAnalysisBoard(ctx context.Context, projectID uuid.
 		EarnedPts:        earned,
 		MaxPts:           analysis.AnalysisBoardMaxPts,
 		AnalysisRunCount: len(shaDistinct),
+		MetricAIEnabled:  metricAIEnabled(project, s.Scanner),
 	}
 	if haveMetricAt {
 		board.LastAnalyzedAgo = shared.TimeAgo(lastMetricAt)

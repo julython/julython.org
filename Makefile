@@ -35,7 +35,7 @@ endif
 TAILWIND_VERSION := 4.3.5
 HTMX_VERSION     := 2.0.8
 MERMAID_VERSION  := 11.4.1
-WEBLLM_VERSION   := 0.2.82
+WEBLLM_VERSION   := 0.2.89
 TAILWIND_BIN     := bin/tailwindcss
 TAILWIND_URL     := https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TAILWIND_VERSION)/tailwindcss-$(TAILWIND_PLATFORM)
 HTMX_URL         := https://unpkg.com/htmx.org@$(HTMX_VERSION)/dist/htmx.min.js
@@ -45,6 +45,7 @@ MERMAID_DEST     := web/assets/mermaid-$(MERMAID_VERSION).min.js
 WEBLLM_TGZ_URL    := https://registry.npmjs.org/@mlc-ai/web-llm/-/web-llm-$(WEBLLM_VERSION).tgz
 WEBLLM_VENDOR_DIR := web/vendor/mlc-web-llm
 WEBLLM_TGZ        := tmp/web-llm-$(WEBLLM_VERSION).tgz
+WEBLLM_STAMP      := tmp/web-llm-$(WEBLLM_VERSION).stamp
 LOCALES_DIR      := internal/i18n/locales
 DATABASE_URL     ?= postgres://postgres:postgres@localhost:5432/july?sslmode=disable
 
@@ -91,10 +92,13 @@ $(MERMAID_DEST):
 	@echo "✓ $(MERMAID_DEST)"
 
 # @mlc-ai/web-llm from npm (not committed; see web/vendor/ in .gitignore). Run make setup before make generate.
-$(WEBLLM_VENDOR_DIR)/lib/index.js:
-	@mkdir -p tmp web/vendor
+$(WEBLLM_STAMP):
+	@mkdir -p tmp
 	@echo "→ Downloading @mlc-ai/web-llm v$(WEBLLM_VERSION)..."
 	@curl -fsSL $(WEBLLM_TGZ_URL) -o $(WEBLLM_TGZ)
+	@touch $@
+
+$(WEBLLM_VENDOR_DIR)/lib/index.js: $(WEBLLM_STAMP)
 	@rm -rf $(WEBLLM_VENDOR_DIR)
 	@mkdir -p $(WEBLLM_VENDOR_DIR)
 	@tar -xzf $(WEBLLM_TGZ) -C $(WEBLLM_VENDOR_DIR) --strip-components=1 package

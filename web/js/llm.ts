@@ -18,6 +18,12 @@ export const MODELS: ModelRecord[] = [
     sizeMB: 879,
     description: "Good balance of speed and quality",
   },
+  {
+    id: "LFM2.5-1.2B-Instruct-q4f16_1-MLC",
+    label: "LFM2.5 1.2B (~1001MB)",
+    sizeMB: 1001,
+    description: "Newer model family, optimized for on-device use",
+  },
 ];
 
 export const DEFAULT_MODEL = MODELS[0].id; // Llama 1B
@@ -27,7 +33,28 @@ export const DEFAULT_MODEL = MODELS[0].id; // Llama 1B
 export interface LLMSession {
   /** onChunk receives the full accumulated text so far. */
   prompt(text: string, onChunk: (fullText: string) => void): Promise<string>;
+  /** Stops an in-progress generation; the prompt resolves with partial text. */
+  cancel(): void;
   destroy(): void;
+}
+
+/** Sentinel error: an in-progress creation was canceled by the user. */
+export class LLMCanceledError extends Error {
+  constructor() {
+    super("canceled");
+    this.name = "LLMCanceledError";
+  }
+}
+
+let pendingCreationCancel: (() => void) | null = null;
+
+/** Best-effort cancel of an in-progress createSession (runtime check / model load). */
+export function cancelPendingCreation(): boolean {
+  if (!pendingCreationCancel) return false;
+  const cancel = pendingCreationCancel;
+  pendingCreationCancel = null;
+  cancel();
+  return true;
 }
 
 // ── Cache helpers ─────────────────────────────────────────────────────────────
@@ -91,41 +118,91 @@ function getLanguageModelAPI(): any | null {
  * is not part of the Prompt API and is ignored, which produced empty-context replies.
  * @see https://github.com/webmachinelearning/prompt-api/blob/main/README.md#system-prompts
  */
-async function tryChromePromptAPI(systemPrompt: string): Promise<LLMSession | null> {
+async function tryChromePromptAPI(
+  systemPrompt: string,
+  onProgress?: (msg: string) => void,
+): Promise<LLMSession | null> {
   const api = getLanguageModelAPI();
   if (!api) return null;
 
-  const avail: string = await api.availability().catch(() => "unavailable");
-  if (avail === "unavailable" || avail === "no") return null;
-
-  let session = await api.create({
+  const options = {
+    expectedInputs: [{ type: "text", languages: ["en"] }],
     expectedOutputs: [{ type: "text", languages: ["en"] }],
-  }).catch((e: unknown) => {
-    console.warn("[chrome-ai] create failed:", e);
-    return null;
-  });
-  if (!session) return null;
-
-  return {
-    async prompt(text, onChunk) {
-      const combined = `<instructions>\n${systemPrompt}\n</instructions>\n\n${text}`;
-      console.debug("[chrome-ai] combined prompt length:", combined.length);
-
-      const stream = session.promptStreaming(combined);
-      let full = "";
-      for await (const chunk of stream) {
-        const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");
-        if (piece.length >= full.length) {
-          full = piece;
-        } else {
-          full += piece;
-        }
-        onChunk(full);
-      }
-      return full;
-    },
-    destroy() { session.destroy(); },
   };
+
+  let canceled = false;
+  let rejectCancel: (() => void) | null = null;
+  const cancelPromise = new Promise<never>((_, reject) => {
+    rejectCancel = () => reject(new LLMCanceledError());
+  });
+  cancelPromise.catch(() => {});
+  pendingCreationCancel = () => {
+    canceled = true;
+    rejectCancel!();
+  };
+
+  try {
+    const avail: string = await Promise.race([
+      api.availability(options).catch(() => "unavailable"),
+      cancelPromise,
+    ]);
+    if (avail === "unavailable" || avail === "no") return null;
+
+    const createPromise = api.create({
+      ...options,
+      initialPrompts: [{ role: "system", content: systemPrompt }],
+      monitor: (m: any) => {
+        m.addEventListener("downloadprogress", (e: any) => {
+          const total = Number(e?.total) || 0;
+          const loaded = Number(e?.loaded) || 0;
+          const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
+          onProgress?.(`Downloading built-in model: ${pct}%`);
+        });
+      },
+    }).catch((e: unknown) => {
+      console.warn("[chrome-ai] create failed:", e);
+      return null;
+    });
+    createPromise.then((s: any) => {
+      if (canceled && s && typeof s.destroy === "function") s.destroy();
+    });
+
+    const session = await Promise.race([createPromise, cancelPromise]);
+    if (!session) return null;
+
+    let controller: AbortController | null = null;
+
+    return {
+      async prompt(text, onChunk) {
+        controller = new AbortController();
+        const stream = session.promptStreaming(text, { signal: controller.signal });
+        let full = "";
+        try {
+          for await (const chunk of stream) {
+            const piece = typeof chunk === "string" ? chunk : String(chunk ?? "");
+            if (piece.length >= full.length) {
+              full = piece;
+            } else {
+              full += piece;
+            }
+            onChunk(full);
+          }
+        } catch (e) {
+          if (!controller?.signal.aborted) throw e;
+        } finally {
+          controller = null;
+        }
+        return full;
+      },
+      cancel() { controller?.abort(); },
+      destroy() {
+        controller?.abort();
+        session.destroy();
+      },
+    };
+  } finally {
+    pendingCreationCancel = null;
+  }
 }
 
 // ── WebLLM ────────────────────────────────────────────────────────────────────
@@ -149,41 +226,91 @@ async function tryWebLLM(
     if (!webllmEngine) {
       const rec = MODELS.find(m => m.id === modelId);
       onProgress?.(`Loading ${rec?.label ?? modelId}…`);
-      webllmEngine = await CreateWebWorkerMLCEngine(
-        new Worker(workerURL, { type: "module" }),
-        modelId,
-        {
-          initProgressCallback: (p) => {
-            const pct = Math.round((p.progress ?? 0) * 100);
-            onProgress?.(`Loading model: ${pct}% — ${p.text ?? ""}`);
+      const worker = new Worker(workerURL, { type: "module" });
+      let rejectCancel: (() => void) | null = null;
+      const cancelPromise = new Promise<never>((_, reject) => {
+        rejectCancel = () => reject(new LLMCanceledError());
+      });
+      cancelPromise.catch(() => {});
+      pendingCreationCancel = () => {
+        worker.terminate();
+        webllmEngine = null;
+        loadedModelId = null;
+        rejectCancel!();
+      };
+      let engine: MLCEngineInterface;
+      try {
+        const createPromise = CreateWebWorkerMLCEngine(
+          worker,
+          modelId,
+          {
+            initProgressCallback: (p) => {
+              const pct = Math.round((p.progress ?? 0) * 100);
+              onProgress?.(`Loading model: ${pct}% — ${p.text ?? ""}`);
+            },
           },
-        },
-      );
+        );
+        createPromise.catch(() => {});
+        engine = await Promise.race([createPromise, cancelPromise]);
+      } finally {
+        pendingCreationCancel = null;
+      }
+      webllmEngine = engine;
       loadedModelId = modelId;
     }
 
     const sysPrompt = systemPrompt;
+    const maxHistoryMessages = 12;
+    const history: { role: "user" | "assistant"; content: string }[] = [];
+    const trim = () => {
+      while (history.length > maxHistoryMessages) history.shift();
+    };
+    let cancelled = false;
     return {
       async prompt(text, onChunk) {
+        cancelled = false;
+        history.push({ role: "user", content: text });
+        trim();
         let full = "";
-        const stream = await webllmEngine!.chat.completions.create({
-          messages: [
-            { role: "system", content: sysPrompt },
-            { role: "user", content: text },
-          ],
-          stream: true,
-          temperature: 0.7,
-          max_tokens: 512,
-        });
-        for await (const chunk of stream) {
-          const token = chunk.choices[0]?.delta?.content ?? "";
-          if (token) { full += token; onChunk(full); }
+        let aborted = false;
+        try {
+          const stream = await webllmEngine!.chat.completions.create({
+            messages: [
+              { role: "system", content: sysPrompt },
+              ...history,
+            ],
+            stream: true,
+            temperature: 0.7,
+            max_tokens: 512,
+          });
+          for await (const chunk of stream) {
+            if (cancelled) { aborted = true; break; }
+            const token = chunk.choices[0]?.delta?.content ?? "";
+            if (token) { full += token; onChunk(full); }
+          }
+        } catch (e) {
+          if (!cancelled) {
+            history.pop();
+            throw e;
+          }
+          aborted = true;
         }
+        if (aborted) {
+          history.pop();
+          return full;
+        }
+        history.push({ role: "assistant", content: full });
+        trim();
         return full;
+      },
+      cancel() {
+        cancelled = true;
+        webllmEngine?.interruptGenerate();
       },
       destroy() { /* keep engine alive across chats */ },
     };
   } catch (e) {
+    if (e instanceof LLMCanceledError) throw e;
     console.warn("WebLLM unavailable:", e);
     return null;
   }
@@ -201,11 +328,13 @@ export async function createSession(
 ): Promise<LLMSession> {
   onProgress?.("Checking for browser AI…");
 
-  const windowAI = await tryChromePromptAPI(systemPrompt);
+  const windowAI = await tryChromePromptAPI(systemPrompt, onProgress);
   if (windowAI) {
     onProgress?.("Using Chrome built-in AI (Gemini Nano)");
     return windowAI;
   }
+
+  onProgress?.("Chrome AI unavailable, loading WebLLM…");
 
   const cached = await getCachedModels();
   const haveCached = cached.some((c) => c.modelId === modelId);
@@ -217,7 +346,6 @@ export async function createSession(
     });
   }
 
-  onProgress?.("Chrome AI unavailable, loading WebLLM…");
   const webllm = await tryWebLLM(systemPrompt, modelId, workerURL, onProgress);
   if (webllm) return webllm;
 

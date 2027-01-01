@@ -77,7 +77,7 @@ func buildMux(pool *pgxpool.Pool, cfg *config.Config) (
 	game.Register(mux, queries, gameSvc)
 
 	// Players (per-user player boards)
-	players.Register(mux, queries, gameSvc)
+	players.Register(mux, queries, gameSvc, scanner)
 
 	// Project routes
 	projects.Register(mux, queries, gameSvc, userSvc, scanner)
