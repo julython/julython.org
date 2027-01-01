@@ -103,6 +103,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
 
   let llmSession: LLMSession | null = null;
   let llmSessionKey: string | null = null;
+  let lastContextMetric: string | null = null;
 
   function appendBrowserAiIntro() {
     appendChat(
@@ -132,6 +133,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
   modelSelect.addEventListener("change", () => {
     localStorage.setItem(LLM_MODEL_STORAGE_KEY, modelSelect.value);
     destroyLlmSession();
+    lastContextMetric = null;
     void refreshDeleteBtn();
   });
 
@@ -182,7 +184,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
     chatBtn.disabled = true;
     appendChat(chatLog, "you", q);
 
-    let bundle: { systemPrompt: string; userPrompt: string };
+    let bundle: { systemPrompt: string; userPrompt: string; contextMetric?: string };
     try {
       const res = await fetch(
         `/api/projects/${encodeURIComponent(cfg.projectID)}/analysis/chat-context`,
@@ -190,7 +192,10 @@ function buildUI(cfg: UIConfig): HTMLElement {
           method: "POST",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: q }),
+          body: JSON.stringify({
+            message: q,
+            ...(lastContextMetric ? { previousTopic: lastContextMetric } : {}),
+          }),
         },
       );
       if (!res.ok) {
@@ -199,7 +204,8 @@ function buildUI(cfg: UIConfig): HTMLElement {
         chatBtn.disabled = false;
         return;
       }
-      bundle = await res.json() as { systemPrompt: string; userPrompt: string };
+      bundle = await res.json() as { systemPrompt: string; userPrompt: string; contextMetric?: string };
+      lastContextMetric = bundle.contextMetric ?? null;
     } catch (e) {
       appendChat(chatLog, "ai", `**Error:** ${(e as Error).message}`);
       chatBtn.disabled = false;
