@@ -201,6 +201,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
 
     const modelId = modelSelect.value;
     const sessionKey = `${modelId}\n${bundle.systemPrompt}`;
+    let sessionCreated = false;
     if (!llmSession || llmSessionKey !== sessionKey) {
       destroyLlmSession();
       const statusBubble = appendChat(chatLog, "ai", "");
@@ -213,6 +214,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
           (msg) => { statusBubble.textContent = msg; },
         );
         llmSessionKey = sessionKey;
+        sessionCreated = true;
         statusBubble.closest("div")?.remove();
         await refreshDeleteBtn();
       } catch (e) {
@@ -224,7 +226,8 @@ function buildUI(cfg: UIConfig): HTMLElement {
 
     const bubble = appendChat(chatLog, "ai", "");
     setSpinner(bubble, "Thinking…");
-    await llmSession!.prompt(bundle.userPrompt, (fullText) => { updateBubble(bubble, fullText); });
+    const modelInput = sessionCreated ? bundle.userPrompt : q;
+    await llmSession!.prompt(modelInput, (fullText) => { updateBubble(bubble, fullText); });
     chatBtn.disabled = false;
   };
 

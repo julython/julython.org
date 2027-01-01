@@ -14,7 +14,7 @@
 ## 3. Multi-turn sessions
 
 - [x] 3.1 Add session-key tracking (modelId + system prompt) in `web/js/analyzer.ts` so consecutive chat questions reuse the live session and only recreate it when the key changes or the model select changes; verify by sending two follow-up questions in Chrome and confirming the second answer references the first exchange
-- [ ] 3.2 Send the scan-evidence bundle only on session creation: when the fetched `systemPrompt` matches the live session's, send only the raw question to the model; on mismatch (topic change, model change) recreate the session with the full bundle; verify in Chrome that a follow-up answer still reflects the first question's scan context and that a topic-switching question gets fresh evidence
+- [x] 3.2 Send the scan-evidence bundle only on session creation: when the fetched `systemPrompt` matches the live session's, send only the raw question to the model; on mismatch (topic change, model change) recreate the session with the full bundle; verify in Chrome that a follow-up answer still reflects the first question's scan context and that a topic-switching question gets fresh evidence
 - [ ] 3.3 Add bounded message-history accumulation (last 6 turns, oldest dropped first) to the WebLLM session wrapper in `web/js/llm.ts` so follow-ups carry context on the fallback path; verify with WebLLM forced on (Chrome AI disabled) that a follow-up question is answered in context
 - [ ] 3.4 Keep metric AI review on its own create/destroy path; verify clicking a metric AI tile still produces a review and does not pollute the chat session context
 
