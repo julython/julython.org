@@ -7,26 +7,6 @@ import {
 
 const LLM_MODEL_STORAGE_KEY = "july-llm-model";
 
-// ── Bootstrap ─────────────────────────────────────────────────────────────────
-
-const mount = document.getElementById("analyzer");
-if (mount) {
-  const llmWorkerURL = mount.dataset.llmWorkerUrl;
-  const projectID = mount.dataset.projectId?.trim() ?? "";
-  const repoURL = mount.dataset.repoUrl?.trim() ?? "";
-  const repoName = mount.dataset.repoName?.trim() ?? "";
-  const repoDescription = mount.dataset.repoDescription?.trim() ?? "";
-  if (llmWorkerURL && projectID && repoURL) {
-    mount.appendChild(buildUI({
-      repoURL,
-      repoName: repoName || repoURL,
-      repoDescription,
-      projectID,
-      llmWorkerURL,
-    }));
-  }
-}
-
 const METRIC_LABELS: Record<string, string> = {
   readme: "README",
   tests: "Tests",
@@ -441,4 +421,24 @@ function el(tag: string, cls: string): HTMLElement {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   return e;
+}
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────────
+
+const mount = document.getElementById("analyzer");
+if (mount) {
+  const llmWorkerURL = mount.dataset.llmWorkerUrl;
+  const projectID = mount.dataset.projectId?.trim() ?? "";
+  const repoURL = mount.dataset.repoUrl?.trim() ?? "";
+  const repoName = mount.dataset.repoName?.trim() ?? "";
+  const repoDescription = mount.dataset.repoDescription?.trim() ?? "";
+  if (llmWorkerURL && projectID && repoURL) {
+    mount.appendChild(buildUI({
+      repoURL,
+      repoName: repoName || repoURL,
+      repoDescription,
+      projectID,
+      llmWorkerURL,
+    }));
+  }
 }
