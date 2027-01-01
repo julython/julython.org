@@ -91,7 +91,13 @@ function buildUI(cfg: UIConfig): HTMLElement {
     "hover:bg-july-500/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
   ) as HTMLButtonElement;
   chatBtn.textContent = "Send";
-  chatRow.append(chatInput, chatBtn);
+  const stopBtn = el("button",
+    "px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 text-sm " +
+    "hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+  ) as HTMLButtonElement;
+  stopBtn.textContent = "Stop";
+  stopBtn.disabled = true;
+  chatRow.append(chatInput, chatBtn, stopBtn);
 
   root.append(chatLog, chatRow);
 
@@ -229,10 +235,16 @@ function buildUI(cfg: UIConfig): HTMLElement {
     const bubble = appendChat(chatLog, "ai", "");
     setSpinner(bubble, "Thinking…");
     const modelInput = sessionCreated ? bundle.userPrompt : q;
-    await llmSession!.prompt(modelInput, (fullText) => { updateBubble(bubble, fullText); });
-    chatBtn.disabled = false;
+    stopBtn.disabled = false;
+    try {
+      await llmSession!.prompt(modelInput, (fullText) => { updateBubble(bubble, fullText); });
+    } finally {
+      stopBtn.disabled = true;
+      chatBtn.disabled = false;
+    }
   };
 
+  stopBtn.addEventListener("click", () => { llmSession?.cancel(); });
   chatBtn.addEventListener("click", sendChat);
   chatInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendChat(); }
