@@ -35,6 +35,6 @@
 
 ## 7. Verification and docs
 
-- [ ] 7.1 Run `make test` and verify all Go tests pass, including the new chat-context carry-over tests
+- [x] 7.1 Run `make test` and verify all Go tests pass, including the new chat-context carry-over tests
 - [ ] 7.2 Manual smoke test in Chrome on a project detail page: ask a question, stop mid-answer, ask a follow-up without keywords, run a metric AI review, clear the model cache, re-ask; verify each step behaves per the `projects/webchat` spec scenarios
 - [ ] 7.3 Update user-facing docs if the assistant's model list or behavior description changed (help page copy, `docs/`), add any i18n strings for the stop control, and run `make i18n` to sync
