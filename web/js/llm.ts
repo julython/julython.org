@@ -241,6 +241,8 @@ export async function createSession(
     return windowAI;
   }
 
+  onProgress?.("Chrome AI unavailable, loading WebLLM…");
+
   const cached = await getCachedModels();
   const haveCached = cached.some((c) => c.modelId === modelId);
   if (!haveCached) {
@@ -251,7 +253,6 @@ export async function createSession(
     });
   }
 
-  onProgress?.("Chrome AI unavailable, loading WebLLM…");
   const webllm = await tryWebLLM(systemPrompt, modelId, workerURL, onProgress);
   if (webllm) return webllm;
 

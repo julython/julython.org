@@ -151,6 +151,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
         modelId,
         cfg.llmWorkerURL,
         (msg) => { statusBubble.textContent = msg; },
+        (info) => { statusBubble.textContent = `Downloading ${info.label} (~${info.sizeMB} MB)…`; },
       );
       llmSessionKey = null;
       statusBubble.closest("div")?.remove();
@@ -212,6 +213,7 @@ function buildUI(cfg: UIConfig): HTMLElement {
           modelId,
           cfg.llmWorkerURL,
           (msg) => { statusBubble.textContent = msg; },
+          (info) => { statusBubble.textContent = `Downloading ${info.label} (~${info.sizeMB} MB)…`; },
         );
         llmSessionKey = sessionKey;
         sessionCreated = true;
