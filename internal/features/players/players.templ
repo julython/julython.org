@@ -100,6 +100,7 @@ templ BoardCard(b boardInfo, isOwner bool) {
 			<!-- Analysis tiles (if any analysis data exists) -->
 			if len(b.AnalysisTiles) > 0 {
 				if b.MetricAIEnabled {
+					<p class="text-xs sm:text-sm text-gray-500 leading-snug">{ i18n.T(ctx, "projects.SelectTileForAI") }</p>
 					@analysis.Grid(b.AnalysisTiles, b.ProjectSlug)
 				} else {
 					@analysis.Grid(b.AnalysisTiles, "")
