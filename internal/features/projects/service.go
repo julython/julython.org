@@ -26,6 +26,13 @@ func NewProjectService(q *db.Queries, scanner *metrics.Scanner) *ProjectService 
 	return &ProjectService{Queries: q, Scanner: scanner}
 }
 
+// metricAIEnabled reports whether the browser AI review is enabled for a
+// project. It is the single source of truth for the gating rule used by the
+// project detail page and the player board page.
+func metricAIEnabled(project db.Project, scanner *metrics.Scanner) bool {
+	return project.Service == "github" && !project.IsPrivate && scanner.IsConfigured()
+}
+
 // BuildAnalysisBoard fetches analysis metrics for a project and builds the
 // tiles, scoring totals, and last-analyzed info used by the detail page and
 // the player board page.
@@ -101,7 +108,7 @@ func (s *ProjectService) BuildAnalysisBoard(ctx context.Context, projectID uuid.
 		EarnedPts:        earned,
 		MaxPts:           analysis.AnalysisBoardMaxPts,
 		AnalysisRunCount: len(shaDistinct),
-		MetricAIEnabled:  project.Service == "github" && !project.IsPrivate && s.Scanner.IsConfigured(),
+		MetricAIEnabled:  metricAIEnabled(project, s.Scanner),
 	}
 	if haveMetricAt {
 		board.LastAnalyzedAgo = shared.TimeAgo(lastMetricAt)

@@ -60,21 +60,6 @@ type CommitEntry struct {
 	FlagReason string
 }
 
-func (c CommitEntry) ShortHash() string {
-	if len(c.Hash) >= 7 {
-		return c.Hash[:7]
-	}
-	return c.Hash
-}
-
-func (c CommitEntry) ShortMessage() string {
-	msg := strings.SplitN(c.Message, "\n", 2)[0]
-	if len(msg) > 120 {
-		return msg[:117] + "..."
-	}
-	return msg
-}
-
 // ============================================
 // Project List
 // ============================================

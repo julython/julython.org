@@ -9,6 +9,7 @@ import (
 
 	"july/internal/components/analysis"
 	"july/internal/components/avatar"
+	"july/internal/components/commit"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
 	"july/internal/components/text"
@@ -262,15 +263,7 @@ templ CommitRow(c CommitEntry, projectName string) {
 					✓ { i18n.T(ctx, "Verified") }
 				</span>
 			}
-			<a
-				href={ templ.SafeURL(c.URL) }
-				target="_blank"
-				rel="noopener noreferrer"
-				class="font-mono text-xs px-2 py-1 rounded bg-white/5 text-july-400 hover:bg-white/10 transition-colors"
-				title={ c.Hash }
-			>
-				{ c.ShortHash() }
-			</a>
+			@commit.HashLink(c.URL, c.Hash)
 		</div>
 		<div class="flex items-start gap-3 relative">
 			@avatar.AvatarFallback(c.Username, c.AvatarURL, avatar.AvatarLg, c.Author)

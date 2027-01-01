@@ -7,6 +7,7 @@ import (
 
 	"july/internal/components/analysis"
 	"july/internal/components/avatar"
+	commitui "july/internal/components/commit"
 	"july/internal/components/icons"
 	"july/internal/components/layout"
 	"july/internal/components/text"
@@ -176,15 +177,9 @@ templ CommitList(commits []RecentCommit) {
 
 templ RecentCommitRow(commit RecentCommit) {
 	<div class="rounded-xl border border-white/10 bg-surface/50 mb-2 p-4 hover:bg-surface hover:border-white/20 transition-colors">
-		<a
-			href={ templ.SafeURL(commit.URL) }
-			target="_blank"
-			rel="noopener noreferrer"
-			class="float-right font-mono text-xs px-2 py-1 rounded bg-white/5 text-july-400 hover:bg-white/10 transition-colors"
-			title={ commit.Hash }
-		>
-			{ commit.ShortHash() }
-		</a>
+		<div class="float-right">
+			@commitui.HashLink(commit.URL, commit.Hash)
+		</div>
 		<div class="flex items-start gap-3 relative">
 			@avatar.AvatarFallback(commit.Username, commit.AvatarURL, avatar.AvatarLg, commit.Author)
 			<div class="min-w-0 flex-1">

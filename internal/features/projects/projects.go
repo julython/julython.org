@@ -180,7 +180,7 @@ func (h *projectHandler) Detail(w http.ResponseWriter, r *http.Request) {
 		scoreByType[row.MetricType] = row.Score
 	}
 
-	showMetricAI := project.Service == "github" && !project.IsPrivate && h.scanner.IsConfigured()
+	showMetricAI := metricAIEnabled(project, h.scanner)
 
 	var analysisBoardSpec = []struct {
 		key     string

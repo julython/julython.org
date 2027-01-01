@@ -81,13 +81,6 @@ type RecentCommit struct {
 	URL         string
 }
 
-func (c RecentCommit) ShortHash() string {
-	if len(c.Hash) >= 7 {
-		return c.Hash[:7]
-	}
-	return c.Hash
-}
-
 // Player handles GET /player/{username}.
 func (h *handler) Player(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
