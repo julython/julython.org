@@ -44,6 +44,7 @@ type boardInfo struct {
 	AnalysisMaxPts    int
 	LastAnalyzedAgo   string
 	AnalysisRunCount  int
+	MetricAIEnabled   bool
 
 	// Game activity (populated by projectService)
 	HasGame          bool
@@ -236,6 +237,7 @@ func (h *handler) renderPlayerData(w http.ResponseWriter, r *http.Request, gameI
 		if projData, projErr := h.projectService.BuildProjectBoardInfo(ctx, r.ProjectID, gameID); projErr == nil {
 			bd := &pd.Boards[len(pd.Boards)-1]
 			bd.AnalysisTiles = projData.AnalysisBoard.Tiles
+			bd.MetricAIEnabled = projData.AnalysisBoard.MetricAIEnabled
 			bd.AnalysisEarnedPts = projData.AnalysisBoard.EarnedPts
 			bd.AnalysisMaxPts = projData.AnalysisBoard.MaxPts
 			bd.LastAnalyzedAgo = projData.AnalysisBoard.LastAnalyzedAgo

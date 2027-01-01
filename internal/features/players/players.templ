@@ -99,7 +99,11 @@ templ BoardCard(b boardInfo, isOwner bool) {
 			</div>
 			<!-- Analysis tiles (if any analysis data exists) -->
 			if len(b.AnalysisTiles) > 0 {
-				@analysis.Grid(b.AnalysisTiles)
+				if b.MetricAIEnabled {
+					@analysis.Grid(b.AnalysisTiles, b.ProjectSlug)
+				} else {
+					@analysis.Grid(b.AnalysisTiles, "")
+				}
 			}
 			<!-- Scoring bar (if analysis data exists) -->
 			if b.AnalysisMaxPts > 0 {

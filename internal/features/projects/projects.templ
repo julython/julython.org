@@ -393,7 +393,7 @@ templ projectAnalysisBoard(board ProjectAnalysisBoard) {
 				<p class="text-xs sm:text-sm text-gray-500 leading-snug">{ i18n.T(ctx, "projects.SelectTileForAI") }</p>
 			}
 			if len(board.Tiles) > 0 {
-				@analysis.Grid(board.Tiles)
+				@analysis.Grid(board.Tiles, "")
 			}
 			@analysis.ScoringBar(board.EarnedPts, board.MaxPts)
 			<div class="hidden md:block border-t border-white/10 pt-2.5">
