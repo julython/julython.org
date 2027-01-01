@@ -50,6 +50,8 @@ type CommitEntry struct {
 	Hash       string
 	Message    string
 	Author     string
+	Username   string
+	AvatarURL  string
 	URL        string
 	Timestamp  time.Time
 	Languages  []string

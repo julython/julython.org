@@ -41,7 +41,7 @@
 ## 8. Commit rows
 
 - [x] 8.1 Select the stored commit URL in `GetCommitsByUserAndGame` (`internal/db/queries/commits.sql`), regenerate SQLC, add `URL` to `RecentCommit` and a `ShortHash()` helper in `internal/features/players`, and render the short-SHA GitHub link (full hash in `title`, new tab) mirroring the project page's `CommitRow`; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/players/`
-- [ ] 8.2 Give the project page's commit rows the player page's look: left-join users in `GetCommitsByProject` for username/avatar, add `Username`/`AvatarURL` to `CommitEntry`, and redesign `CommitRow` with the avatar, "author pushed to project" line (author links to their player page when known; project name plain), card styling, and the verified/flagged badges, languages, and date retained; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/projects/`
+- [x] 8.2 Give the project page's commit rows the player page's look: left-join users in `GetCommitsByProject` for username/avatar, add `Username`/`AvatarURL` to `CommitEntry`, and redesign `CommitRow` with the avatar, "author pushed to project" line (author links to their player page when known; project name plain), card styling, and the verified/flagged badges, languages, and date retained; verify with `make sqlc`, `make templ`, and `make test tests=./internal/features/projects/`
 
 ## 9. Verification and docs
 

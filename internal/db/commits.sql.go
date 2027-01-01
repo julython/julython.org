@@ -274,9 +274,11 @@ func (q *Queries) GetCommitStats(ctx context.Context, gameID pgtype.UUID) (GetCo
 }
 
 const getCommitsByProject = `-- name: GetCommitsByProject :many
-SELECT id, hash, project_id, user_id, game_id, author, email, message, url, timestamp, languages, files, is_verified, is_flagged, flag_reason, created_at, updated_at FROM commits
-WHERE project_id = $1
-ORDER BY id DESC
+SELECT c.id, c.hash, c.project_id, c.user_id, c.game_id, c.author, c.email, c.message, c.url, c.timestamp, c.languages, c.files, c.is_verified, c.is_flagged, c.flag_reason, c.created_at, c.updated_at, u.username, u.avatar_url
+FROM commits c
+LEFT JOIN users u ON u.id = c.user_id
+WHERE c.project_id = $1
+ORDER BY c.id DESC
 LIMIT GREATEST($3, 1) OFFSET $2
 `
 
@@ -286,15 +288,37 @@ type GetCommitsByProjectParams struct {
 	LimitCount  interface{} `json:"limit_count"`
 }
 
-func (q *Queries) GetCommitsByProject(ctx context.Context, arg GetCommitsByProjectParams) ([]Commit, error) {
+type GetCommitsByProjectRow struct {
+	ID         uuid.UUID   `json:"id"`
+	Hash       pgtype.Text `json:"hash"`
+	ProjectID  uuid.UUID   `json:"project_id"`
+	UserID     pgtype.UUID `json:"user_id"`
+	GameID     pgtype.UUID `json:"game_id"`
+	Author     pgtype.Text `json:"author"`
+	Email      pgtype.Text `json:"email"`
+	Message    string      `json:"message"`
+	Url        string      `json:"url"`
+	Timestamp  time.Time   `json:"timestamp"`
+	Languages  []string    `json:"languages"`
+	Files      []byte      `json:"files"`
+	IsVerified bool        `json:"is_verified"`
+	IsFlagged  bool        `json:"is_flagged"`
+	FlagReason pgtype.Text `json:"flag_reason"`
+	CreatedAt  time.Time   `json:"created_at"`
+	UpdatedAt  time.Time   `json:"updated_at"`
+	Username   pgtype.Text `json:"username"`
+	AvatarUrl  pgtype.Text `json:"avatar_url"`
+}
+
+func (q *Queries) GetCommitsByProject(ctx context.Context, arg GetCommitsByProjectParams) ([]GetCommitsByProjectRow, error) {
 	rows, err := q.db.Query(ctx, getCommitsByProject, arg.ProjectID, arg.OffsetCount, arg.LimitCount)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Commit
+	var items []GetCommitsByProjectRow
 	for rows.Next() {
-		var i Commit
+		var i GetCommitsByProjectRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Hash,
@@ -313,6 +337,8 @@ func (q *Queries) GetCommitsByProject(ctx context.Context, arg GetCommitsByProje
 			&i.FlagReason,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Username,
+			&i.AvatarUrl,
 		); err != nil {
 			return nil, err
 		}
